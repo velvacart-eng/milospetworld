@@ -16,7 +16,7 @@ const anon = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE
 const checks = [];
 const t = async (name, fn, expectEmpty = true) => {
   try {
-    const { data, error, count } = await fn();
+    const { data, error } = await fn();
     const visible = expectEmpty ? (data ?? []).length === 0 : (data ?? []).length > 0;
     // An error (e.g. permission denied) is itself a valid denial for empty-expected checks.
     const ok = expectEmpty ? (Boolean(error) || visible) : (!error && visible);

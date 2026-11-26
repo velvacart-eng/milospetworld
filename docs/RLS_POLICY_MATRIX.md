@@ -50,6 +50,32 @@ granted to `authenticated`/`service_role` only).
 | audit_events | none | none (DML revoked) | `admin.audit.read` read; append-only |
 | system_settings / feature_flags | none | none | `admin.settings.manage` |
 
+## Column-level write restrictions (migration 0017)
+
+RLS gates rows; **column privileges** gate publication-sensitive fields.
+For `products`, `content_items`, `content_versions`, `product_offers`,
+`affiliate_programs`, `merchants` and `affiliate_networks`, table-level
+INSERT/UPDATE was replaced by explicit column grants that **exclude**
+status/lifecycle/audit columns. Those columns are writable only through
+permission-checked SECURITY DEFINER functions (all audit-logged):
+
+| Table | Restricted columns | Controlled by |
+|---|---|---|
+| products | `lifecycle_status`, `editorial_status`, `safety_review_status`, `last_reviewed_at` | `publish_product`, `archive_product`, `set_product_editorial_status`, `set_product_safety_status`, `set_product_lifecycle_status` |
+| content_items | `workflow_status`, `published_version_id`, `first_published_at`, `last_substantive_update_at` | `set_content_workflow_status`, `publish_content_item`, `unpublish_content_item` |
+| content_versions | `status`, `submitted_*`, `approved_*`, `content_item_id`, `version_number` | `submit_content_version`, `review_content_version` |
+| product_offers | `offer_status` | `set_offer_status` |
+| affiliate_programs | `status`, `partner_status` | `set_program_status`, `set_partner_status` |
+| merchants / affiliate_networks | `status` (partner_status) | `set_partner_status` (requires `affiliates.approve` — super_admin only) |
+
+`content_reviews.reviewer_id` and `affiliate_import_batches.imported_by`
+are bound to `auth.uid()` in their INSERT policies.
+
+**Convention for future tables:** any new publication-sensitive table must
+repeat this pattern (revoke table DML → grant column lists → transition
+functions). `alter default privileges` still grants full DML on *new*
+tables to `authenticated`, so column restrictions are per-table opt-in.
+
 ## Verified by tests (`tests/unit/database.test.ts`, real PostgreSQL)
 
 - anon reads of internal tables → empty or permission denied
@@ -60,6 +86,19 @@ granted to `authenticated`/`service_role` only).
 - expired offer absent from `public_product_offers`
 - `audit_events` update/delete → permission denied
 - `admin_bootstrap` requires service role; grants `super_admin` idempotently
+- `products.write` cannot UPDATE `editorial_status`/`safety_review_status`/
+  `lifecycle_status` directly; gate functions reject `'published'`/`'archived'`
+- `editorial.write` cannot set `content_items.workflow_status='published'`
+  or `content_versions.status` directly; submit/review are function-mediated
+  and `approved_by`/`reviewer_id` bind to `auth.uid()`
+- `offers.manage` cannot UPDATE `product_offers.offer_status` directly
+- `affiliates.manage` (admin) cannot change partner/program status;
+  `affiliates.approve` (super_admin only) required via `set_partner_status`
+- offer visibility matrix: offer hidden when merchant suspended, program
+  unapproved/paused, expired, unverified, stale (>180d), eligibility
+  withdrawn, market inactive, product archived/unpublished, critical
+  safety flag open, or offer paused; prohibited price hides the row,
+  conditional/unknown price exposes NULL price columns
 
 ## SECURITY DEFINER functions
 
@@ -69,6 +108,10 @@ writes: `has_permission`, `has_any_permission`, `has_role`,
 `publish_product`, `archive_product`, `offer_publication_blockers`,
 `publish_content_item`, `unpublish_content_item`, `admin_grant_role`,
 `admin_revoke_role`, `admin_bootstrap`, `write_audit_event`,
+`set_product_editorial_status`, `set_product_safety_status`,
+`set_product_lifecycle_status`, `set_content_workflow_status`,
+`submit_content_version`, `review_content_version`, `set_offer_status`,
+`set_partner_status`, `set_program_status`,
 `ai_budget_allows`, `claim_next_job`, `handle_new_user` (trigger),
 `safety_flag_blocks_product` (trigger), `content_versions_immutable`
 (trigger), `scoring_rubric_weights_valid`, `comparison_product_count_valid`,

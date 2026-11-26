@@ -249,6 +249,238 @@ describe("data integrity", () => {
   });
 });
 
+describe("publication hardening (0017)", () => {
+  // Fully-eligible fixture: published+active+cleared product, approved
+  // merchant, US market, approved+active program, active verified offer.
+  async function seedOfferFixture(tag: string) {
+    await asOwner();
+    const pet = (await q("select id from public.pet_types where key='dog'"))[0].id;
+    const market = (await q("select id from public.markets where code='US'"))[0].id;
+    const [m] = await q(
+      `insert into public.merchants (slug,name,status) values ($1,$1,'approved') returning id`,
+      [`m-${tag}`]
+    );
+    const [net] = await q(
+      `insert into public.affiliate_networks (key,name,network_type,status)
+       values ($1,$1,'direct','approved') returning id`,
+      [`n-${tag}`]
+    );
+    const [prog] = await q(
+      `insert into public.affiliate_programs (merchant_id,network_id,key,name,status,partner_status)
+       values ($1,$2,$3,$3,'active','approved') returning id`,
+      [m.id, net.id, `prog-${tag}`]
+    );
+    const [p] = await q(
+      `insert into public.products (slug,name,short_description,product_type,pet_type_id,
+         lifecycle_status,editorial_status,safety_review_status)
+       values ($1,$1,'d','physical',$2,'active','published','cleared') returning id`,
+      [`p-${tag}`, pet]
+    );
+    const [o] = await q(
+      `insert into public.product_offers (product_id,merchant_id,program_id,market_id,
+         offer_status,price_amount_minor,price_currency,price_display_eligibility,
+         availability,affiliate_url,is_affiliate_eligible,last_verified_at)
+       values ($1,$2,$3,$4,'active',2999,'USD','allowed','in_stock',
+         'https://example.com/go',true,now()) returning id`,
+      [p.id, m.id, prog.id, market]
+    );
+    return { p: p.id as string, m: m.id as string, prog: prog.id as string, o: o.id as string, market: market as string };
+  }
+
+  async function offerRows(oid: string) {
+    await asAnon(db);
+    return q("select * from public.public_product_offers where id=$1", [oid]);
+  }
+
+  it("a fully eligible offer is publicly visible with price and URL", async () => {
+    const f = await seedOfferFixture("ok");
+    const rows = await offerRows(f.o);
+    expect(rows).toHaveLength(1);
+    expect(Number(rows[0].price_amount_minor)).toBe(2999);
+    expect(rows[0].affiliate_url).toBe("https://example.com/go");
+  });
+
+  it("offer disappears when merchant, program, market, product or offer state breaks", async () => {
+    const f = await seedOfferFixture("mx");
+    const hide = async (mutate: string, restore?: string) => {
+      await asOwner();
+      await exec(mutate);
+      expect(await offerRows(f.o)).toHaveLength(0);
+      if (restore) {
+        await asOwner();
+        await exec(restore);
+        expect(await offerRows(f.o)).toHaveLength(1);
+      }
+    };
+    await hide(`update public.merchants set status='suspended' where id='${f.m}'`,
+      `update public.merchants set status='approved' where id='${f.m}'`);
+    await hide(`update public.affiliate_programs set partner_status='suspended' where id='${f.prog}'`,
+      `update public.affiliate_programs set partner_status='approved' where id='${f.prog}'`);
+    await hide(`update public.affiliate_programs set status='paused' where id='${f.prog}'`,
+      `update public.affiliate_programs set status='active' where id='${f.prog}'`);
+    await hide(`update public.product_offers set expires_at=now()-interval '1 hour' where id='${f.o}'`,
+      `update public.product_offers set expires_at=null where id='${f.o}'`);
+    await hide(`update public.product_offers set last_verified_at=null where id='${f.o}'`,
+      `update public.product_offers set last_verified_at=now() where id='${f.o}'`);
+    await hide(`update public.product_offers set last_verified_at=now()-interval '200 days' where id='${f.o}'`,
+      `update public.product_offers set last_verified_at=now() where id='${f.o}'`);
+    await hide(`update public.product_offers set is_affiliate_eligible=false where id='${f.o}'`,
+      `update public.product_offers set is_affiliate_eligible=true where id='${f.o}'`);
+    await hide(`update public.markets set is_active=false where id='${f.market}'`,
+      `update public.markets set is_active=true where id='${f.market}'`);
+    await hide(`update public.products set lifecycle_status='archived' where id='${f.p}'`,
+      `update public.products set lifecycle_status='active' where id='${f.p}'`);
+    await hide(`update public.products set editorial_status='in_review' where id='${f.p}'`,
+      `update public.products set editorial_status='published' where id='${f.p}'`);
+    await hide(`update public.product_offers set offer_status='paused' where id='${f.o}'`,
+      `update public.product_offers set offer_status='active' where id='${f.o}'`);
+    // critical safety flag raised after publication
+    await asOwner();
+    await q(
+      `insert into public.product_safety_flags (product_id, concern_type, severity, title)
+       values ($1,'choking_hazard','critical','parts')`, [f.p]
+    );
+    expect(await offerRows(f.o)).toHaveLength(0);
+    await asOwner();
+    await exec(`delete from public.product_safety_flags where product_id='${f.p}';
+                update public.products set safety_review_status='cleared' where id='${f.p}'`);
+    expect(await offerRows(f.o)).toHaveLength(1);
+  });
+
+  it("prohibited price hides offer; conditional price is visible but nulled", async () => {
+    const f = await seedOfferFixture("price");
+    await asOwner();
+    await q(`update public.product_offers set price_display_eligibility='prohibited' where id=$1`, [f.o]);
+    expect(await offerRows(f.o)).toHaveLength(0);
+    await asOwner();
+    await q(`update public.product_offers set price_display_eligibility='conditional' where id=$1`, [f.o]);
+    const rows = await offerRows(f.o);
+    expect(rows).toHaveLength(1);
+    expect(rows[0].price_amount_minor).toBeNull();
+    expect(rows[0].price_currency).toBeNull();
+  });
+
+  it("blockers report stale verification", async () => {
+    const f = await seedOfferFixture("blk");
+    await asOwner();
+    await q(`update public.product_offers set last_verified_at=now()-interval '200 days' where id=$1`, [f.o]);
+    await asService(db);
+    const b = (await q("select public.offer_publication_blockers($1) b", [f.o]))[0].b;
+    expect(b).toContain("offer_verification_stale");
+  });
+
+  it("products.write cannot bypass publication columns directly", async () => {
+    const f = await seedOfferFixture("col");
+    const admin = await makeUser("admin");
+    await asUser(db, admin);
+    await expect(
+      q(`update public.products set editorial_status='in_review' where id='${f.p}'`)
+    ).rejects.toThrow(/permission denied/i);
+    await expect(
+      q(`update public.products set safety_review_status='flagged' where id='${f.p}'`)
+    ).rejects.toThrow(/permission denied/i);
+    await expect(
+      q(`update public.products set lifecycle_status='archived' where id='${f.p}'`)
+    ).rejects.toThrow(/permission denied/i);
+    // ordinary editable columns still work
+    await q(`update public.products set short_description='new desc' where id='${f.p}'`);
+    // gate function rejects 'published' but allows workflow statuses
+    await expect(
+      exec(`select public.set_product_editorial_status('${f.p}','published')`)
+    ).rejects.toThrow(/publish_product/);
+    await exec(`select public.set_product_editorial_status('${f.p}','in_review')`);
+    await asOwner();
+    await q(`update public.products set editorial_status='published' where id='${f.p}'`);
+  });
+
+  it("safety reviewers use the controlled safety-status function", async () => {
+    const f = await seedOfferFixture("saf");
+    const researcher = await makeUser("researcher");
+    await asUser(db, researcher);
+    await exec(`select public.set_product_safety_status('${f.p}','in_review')`);
+    await asOwner();
+    const st = (await q(`select safety_review_status s from public.products where id='${f.p}'`))[0].s;
+    expect(st).toBe("in_review");
+    await q(`update public.products set safety_review_status='cleared' where id='${f.p}'`);
+  });
+
+  it("editorial workflow status is function-mediated", async () => {
+    await asOwner();
+    const [item] = await q(
+      `insert into public.content_items (kind, slug, title) values ('journal_article','wf-item','T') returning id`
+    );
+    const editor = await makeUser("editor");
+    await asUser(db, editor);
+    await expect(
+      q(`update public.content_items set workflow_status='ready_for_review' where id='${item.id}'`)
+    ).rejects.toThrow(/permission denied/i);
+    await expect(
+      exec(`select public.set_content_workflow_status('${item.id}','published')`)
+    ).rejects.toThrow(/publish_content_item/);
+    await exec(`select public.set_content_workflow_status('${item.id}','ready_for_review')`);
+  });
+
+  it("content version submit/review is function-mediated and reviewer-bound", async () => {
+    await asOwner();
+    const [item] = await q(
+      `insert into public.content_items (kind, slug, title) values ('journal_article','rev-item','T') returning id`
+    );
+    const editor = await makeUser("editor");
+    const reviewer = await makeUser("reviewer");
+    await asUser(db, editor);
+    const [v] = await q(
+      `insert into public.content_versions (content_item_id, version_number, title, body_markdown)
+       values ($1,1,'T','body') returning id`, [item.id]
+    );
+    await exec(`select public.submit_content_version('${v.id}')`);
+    await asUser(db, reviewer);
+    await expect(
+      q(`update public.content_versions set status='approved' where id='${v.id}'`)
+    ).rejects.toThrow(/permission denied/i);
+    await exec(`select public.review_content_version('${v.id}','approved','lgtm')`);
+    await asOwner();
+    const row = (await q(
+      `select cv.status, cv.approved_by, cr.reviewer_id
+       from public.content_versions cv
+       join public.content_reviews cr on cr.content_version_id = cv.id
+       where cv.id=$1`, [v.id]
+    ))[0];
+    expect(row.status).toBe("approved");
+    expect(row.approved_by).toBe(reviewer);
+    expect(row.reviewer_id).toBe(reviewer);
+  });
+
+  it("offer status and partner approval are segregated by permission", async () => {
+    const f = await seedOfferFixture("perm");
+    const admin = await makeUser("admin"); // affiliates.manage but NOT affiliates.approve
+    await asUser(db, admin);
+    await expect(
+      q(`update public.product_offers set offer_status='paused' where id='${f.o}'`)
+    ).rejects.toThrow(/permission denied/i);
+    await exec(`select public.set_offer_status('${f.o}','paused')`);
+    await exec(`select public.set_offer_status('${f.o}','active')`);
+    await expect(
+      q(`update public.merchants set status='suspended' where id='${f.m}'`)
+    ).rejects.toThrow(/permission denied/i);
+    await expect(
+      exec(`select public.set_partner_status('merchant','${f.m}','suspended')`)
+    ).rejects.toThrow(/affiliates.approve/);
+    const sa = await makeUser("super_admin");
+    await asUser(db, sa);
+    await exec(`select public.set_partner_status('merchant','${f.m}','under_review')`);
+    await exec(`select public.set_partner_status('merchant','${f.m}','approved')`);
+    await exec(`select public.set_program_status('${f.prog}','paused')`);
+    await exec(`select public.set_program_status('${f.prog}','active')`);
+  });
+
+  it("anon cannot execute transition functions directly", async () => {
+    const f = await seedOfferFixture("rpc");
+    await asAnon(db);
+    await expect(exec(`select public.set_offer_status('${f.o}','paused')`)).rejects.toThrow();
+    await expect(exec(`select public.publish_product('${f.p}')`)).rejects.toThrow();
+  });
+});
+
 describe("bootstrap & roles", () => {
   it("admin_bootstrap requires service role", async () => {
     const admin = await makeUser("admin");

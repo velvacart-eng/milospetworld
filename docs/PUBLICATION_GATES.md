@@ -31,7 +31,9 @@ role), re-evaluates the blockers inside the same transaction, then sets
 
 Everything in the product gate **plus**:
 
-- `offer_status = 'active'`, not expired, `last_verified_at` present
+- `offer_status = 'active'`, not expired, `last_verified_at` present and
+  **fresh** (≤ 180 days — stale verification hides the offer until
+  re-verified; constant in `0017`)
 - `is_affiliate_eligible`, availability ≠ `discontinued`
 - `price_display_eligibility ≠ 'prohibited'`
 - merchant `partner_status = 'approved'`
@@ -54,6 +56,26 @@ Requires `content.publish`. The version must belong to the item, have
 Editing approved content must create a new `content_versions` row —
 submitted versions are immutable (trigger-enforced), so the live version
 can never change silently.
+
+## Write-path enforcement (migration 0017)
+
+RLS is row-level only, so publication-sensitive **columns** are protected
+by column-level grants: `products.{lifecycle_status,editorial_status,
+safety_review_status,last_reviewed_at}`, `content_items.{workflow_status,
+published_version_id,first_published_at,last_substantive_update_at}`,
+`content_versions.{status,submitted_*,approved_*}`,
+`product_offers.offer_status`, `affiliate_programs.{status,
+partner_status}`, `merchants.status`, `affiliate_networks.status` cannot
+be written via plain INSERT/UPDATE by `authenticated` — even by holders
+of the corresponding manage permission. They change only through the
+permission-checked, audit-logged functions: `publish_product`,
+`archive_product`, `set_product_editorial_status` (rejects
+`published`/`archived`), `set_product_safety_status` (`safety.review`),
+`set_product_lifecycle_status`, `set_content_workflow_status` (rejects
+`published`), `submit_content_version`, `review_content_version`
+(`editorial.review`, reviewer-bound), `set_offer_status`,
+`set_program_status` (`affiliates.manage`), `set_partner_status`
+(`affiliates.approve` — super_admin only).
 
 ## Safety auto-block
 

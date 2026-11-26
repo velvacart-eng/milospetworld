@@ -12,9 +12,9 @@ Supabase Auth admin area, generated TS types, repository modules and a
 real-PostgreSQL test suite (PGlite) covering migrations, constraints, RLS,
 gates and bootstrap.
 
-**Remote Supabase verification is pending** — `.env.local` credentials were
-not present in the repo at report time. All local gates pass; remote apply
-instructions are in `docs/SUPABASE_SETUP.md`.
+**Remote Supabase verification: COMPLETE** — project `gqmnohpjnqlckvnbmpdk`,
+all 17 migrations applied, 16/16 remote RLS checks pass. Post-review
+hardening (migration `0017`) applied and re-verified remotely.
 
 ## 2. Branch & commits
 
@@ -46,11 +46,13 @@ PR opened against `main` — URL in the final message / `gh pr view`.
 | 0014 | RLS policies (all tables), grants, 5 public views, storage buckets/policies |
 | 0015 | reference data: 8 roles, 28 permissions, grants, 4 markets, dogs, 7 categories, 12 needs, 2 rubrics, 6 disabled feature flags |
 | 0016 | publication gates, safety auto-block trigger, profile bootstrap, role grant/revoke, admin_bootstrap |
+| 0017 | **post-review hardening**: column-level write restrictions on publication-sensitive tables, controlled transition functions, `affiliates.approve` permission (super_admin only), reviewer/importer identity binding, offer verification freshness (180d), `content_versions.updated_at` latent-bug fix |
 
 ## 5. Counts (verified on PGlite)
 
-- Tables: **76** · Views: **5** · Functions: **24** · RLS policies: **158**
-- Migrations apply cleanly from scratch; all 16 files verified.
+- Tables: **76** (+`_migrations` tracker on remote) · Views: **5**
+- Migrations: **17** files, apply cleanly from scratch (PGlite) and
+  incrementally on remote via `scripts/migrate-remote.mjs` tracking.
 
 ## 6. ERD
 
@@ -60,8 +62,8 @@ PR opened against `main` — URL in the final message / `gh pr view`.
 
 | Role | Permissions |
 |---|---|
-| super_admin | all 28 |
-| admin | all except `admin.roles.manage` |
+| super_admin | all 29 |
+| admin | all except `admin.roles.manage`, `affiliates.approve` |
 | researcher | research.manage, products.read_internal, safety.review |
 | editor | editorial.write, editorial.assess, products.read_internal, media.manage |
 | reviewer | editorial.review, content.publish, safety.review, media.approve, products.read_internal |
@@ -105,19 +107,34 @@ Buckets: `brand-assets`, `product-media`, `editorial-media` (public),
 `research-private` (private). MIME allowlists + size limits; writes
 permission-gated; created only when `storage` schema exists.
 
-## 13. Database tests — `tests/unit/database.test.ts` (19 tests, real PG)
+## 13. Database tests — `tests/unit/database.test.ts` (29 tests, real PG)
 
 Migrations+seeds, slugs, rubric weights (accept/reject), anon denials,
 public projections, non-admin isolation, self-escalation (table + RPC),
 publication blockers, publish authorization, safety auto-block, version
 immutability, audit append-only, 2–4 comparison rule, money checks,
 expired-offer exclusion, bootstrap guards + idempotency.
+
+**0017 hardening tests (10 new):** direct column-write denials for
+`products`/`content_items`/`content_versions`/`product_offers`/
+`merchants` status fields; controlled transition functions
+(`set_product_editorial_status` rejects `'published'`,
+`set_content_workflow_status` rejects `'published'`,
+`set_product_safety_status`, `set_offer_status`, `set_program_status`,
+`set_partner_status`); reviewer-bound `review_content_version`;
+`affiliates.approve` segregation (admin denied, super_admin allowed);
+offer visibility matrix — hidden on merchant suspension, program
+unapproved/paused, expiry, unverified, stale verification (>180d),
+eligibility withdrawal, market deactivation, product archival/
+unpublication, critical safety flag, offer pause; prohibited price hides
+the offer row entirely, conditional/unknown price exposes NULL price;
+anon cannot execute transition RPCs.
 Harness: `scripts/db-harness.mjs` (PGlite + auth/storage stubs + role
 switching so RLS genuinely applies).
 
 ## 14. Application tests
 
-- Unit: **53/53** (34 prior + 19 DB)
+- Unit: **63/63** (34 prior + 29 DB)
 - Playwright: **35/35** (33 prior + 2 admin)
 - typecheck ✅ · lint ✅ (0 errors) · `npm audit --omit=dev`: **0 vulns**
 
@@ -129,13 +146,13 @@ switching so RLS genuinely applies).
 ## 16–17. Supabase connectivity / remote migrations — VERIFIED
 
 - Project ref: `gqmnohpjnqlckvnbmpdk` (verified via `NEXT_PUBLIC_SUPABASE_URL`).
-- All 16 migrations applied remotely via `scripts/migrate-remote.mjs`
-  (DATABASE_URL pooler): 76 tables, 5 views, 158 policies, 4 storage
-  buckets created, reference data seeded, 0 enabled feature flags.
+- All 17 migrations applied remotely via `scripts/migrate-remote.mjs`
+  (DATABASE_URL pooler; `_migrations` tracking table added — earlier
+  files baselined, `0017` applied post-review): 77 tables, 5 views,
+  158 policies, 112 functions, 4 storage buckets, reference data seeded,
+  0 enabled feature flags.
 - Remote RLS verification (`scripts/verify-remote-rls.mjs`, anon key via
-  PostgREST): **16/16 checks pass** — internal tables denied/empty,
-  public projections empty-but-readable, taxonomy readable, private
-  research bucket inaccessible.
+  PostgREST): **16/16 checks pass** — re-run after 0017, still green.
 - Vercel env vars set on both projects (`milospetworld`,
   `milospetworld-qo65`), production + preview: Supabase URL, anon key,
   service-role key (server-only), site URL.
@@ -148,7 +165,22 @@ switching so RLS genuinely applies).
 Fixed during implementation: policy/function ordering in 0003, legacy
 column/policy dependencies in 0005, ambiguous array-append in gate
 functions, missing explicit grants (added in 0014 + default privileges).
-No known open findings; `npm audit --omit=dev` clean.
+
+**Post-review hardening (0017):**
+- Publication-status columns were writable by any holder of the
+  corresponding manage permission via plain INSERT/UPDATE — RLS is
+  row-level only. Fixed with column-level grants + transition functions.
+- `content_reviews.reviewer_id` / `affiliate_import_batches.imported_by`
+  were forgeable — now bound to `auth.uid()` in INSERT policies.
+- Offer verification had no freshness bound — offers verified >180 days
+  ago are now treated as stale and hidden (documented policy constant).
+- Latent bug found by new tests: `content_versions` had a
+  `set_updated_at` trigger but no `updated_at` column — every UPDATE
+  failed. Column added in 0017.
+- All 33 SECURITY DEFINER functions verified to have `set search_path`;
+  EXECUTE grants restricted to `authenticated`/`service_role` (internal
+  permission re-checks) or `service_role` only; trigger functions revoked
+  from API roles. `npm audit --omit=dev` clean.
 
 ## 19. Known limitations / deviations
 
@@ -156,11 +188,22 @@ No known open findings; `npm audit --omit=dev` clean.
   from merchant/program coverage; revisit with customer accounts).
 - Types generated via PGlite introspection (`npm run db:types:local`),
   not `supabase gen types` — reconcile once CLI-linked.
-- RLS validated on real PostgreSQL semantics via PGlite, not pgTAP on a
-  live Supabase project — remote re-verification pending.
+- RLS + column privileges validated on real PostgreSQL via PGlite and
+  re-verified remotely post-0017 (16/16 anon checks).
 - Rate limiting relies on Supabase Auth defaults (documented).
 - Storage file scanning deferred (documented requirement).
 - `profiles` had no signup trigger before; `handle_new_user` added in 0016.
+- Column-level write restrictions are per-table opt-in; `alter default
+  privileges` still grants full DML on *future* tables — new
+  publication-sensitive tables must repeat the 0017 pattern (documented
+  in `RLS_POLICY_MATRIX.md`).
+- `comparisons.status` is set directly by `comparisons.manage` (no
+  separate publish gate was specified); `public_comparisons` exposes only
+  `status='published'` rows.
+- `content_reviews` allows one review per reviewer per version
+  (unique constraint) — re-review requires a new version.
+- Offer staleness threshold (180 days) is a documented policy constant in
+  `public_product_offers`/`offer_publication_blockers`.
 
 ## 20. Required operator actions
 
