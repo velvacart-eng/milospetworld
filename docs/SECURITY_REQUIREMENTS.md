@@ -46,3 +46,25 @@ strict-origin-when-cross-origin`, `Permissions-Policy` denying
 - Never expose internal config, stack traces, or admin data publicly.
 - Never simulate successful auth/DB writes when unconfigured — fail loudly.
 - New external fetches require SSRF review before merge.
+
+## SPEC-03 additions (implemented)
+
+- RBAC: `roles`/`permissions`/`role_permissions`/`user_roles`; authorization
+  via `has_permission()`/`has_any_permission()` SECURITY DEFINER functions.
+  Users cannot self-grant (RLS `with check` + function guard). Verified by
+  real-PostgreSQL tests.
+- RLS enabled on every application table; deny-by-default; public access
+  only through five `security_barrier` projection views with explicit
+  column lists.
+- Publication gates (`publish_product`, `publish_content_item`,
+  `offer_publication_blockers`) enforced in DB; `publication_records`
+  has no write policies.
+- Critical unresolved safety flags auto-flip products to `flagged` and
+  remove them from all public projections.
+- `audit_events` append-only (no update/delete policies; DML revoked).
+- Storage: public buckets for brand/product/editorial media; private
+  `research-private` bucket staff-only; MIME/size limits configured.
+- Secrets: service-role key server-only (`server-only` imports); no
+  secrets in DB records; `system_settings.is_secret` marks sensitive keys.
+- Admin auth: Supabase SSR, server-validated sessions, safe redirects,
+  enumeration-safe errors, permission-based `/admin` guard.

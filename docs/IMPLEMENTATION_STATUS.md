@@ -59,3 +59,11 @@ _Last updated: SPEC-02 homepage + navigation (PR #2, pending merge)._
 - No products, offers, reviews, or ratings in DB or UI
 - No auth flows, admin dashboard, AI pipeline, affiliate tracking,
   checkout, accounts — all feature-flagged OFF
+
+## SPEC-03 — Database, Auth, RLS (in progress → see SPEC-03_IMPLEMENTATION_REPORT.md)
+
+- Migrations 0002–0016 applied and verified on real PostgreSQL (PGlite):
+  76 tables, 5 public views, 24 functions, 158 RLS policies.
+- Admin auth (`/admin` login/logout/reset + protected panel) implemented.
+- Generated DB types + `src/lib/db` repositories + Zod contracts.
+- Remote Supabase apply + production verification pending credentials.

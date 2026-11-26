@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- PGlite row results are dynamically typed */
 import { describe, it, expect, beforeAll } from "vitest";
 import { createTestDb, asUser, asAnon, asService } from "../../scripts/db-harness.mjs";
 
