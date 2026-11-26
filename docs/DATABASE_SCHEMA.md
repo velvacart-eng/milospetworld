@@ -1,0 +1,60 @@
+# Database Schema — Milo's Pet World (SPEC-03)
+
+PostgreSQL (Supabase) schema implemented by `supabase/migrations/0001`–`0016`.
+All domain tables use UUID primary keys, `timestamptz` timestamps (UTC),
+integer minor units for money, ISO 4217 currencies, explicit lifecycle
+statuses and prefer archive states over deletion.
+
+## Domain map
+
+| Area | Tables |
+|---|---|
+| Identity & RBAC | `profiles`, `roles`, `permissions`, `role_permissions`, `user_roles` |
+| Markets & taxonomy | `markets`, `pet_types`, `categories` (hierarchical, cycle-safe), `customer_needs`, `category_customer_needs`, `brands`, `brand_markets` |
+| Product catalogue | `products`, `product_categories`, `product_customer_needs`, `product_variants`, `product_identifiers`, `product_media`, `product_features`, `product_specifications`, `product_relationships`, `product_internal_notes` |
+| Attributes (EAV) | `attribute_definitions`, `category_attributes`, `product_attribute_values` (values distinguish `unknown` / `not_applicable` / `verified`) |
+| Merchants & affiliate | `affiliate_networks`, `merchants`, `merchant_markets`, `affiliate_programs`, `affiliate_program_markets`, `affiliate_program_terms`, `product_offers`, `offer_price_history`, `affiliate_links` |
+| Research & evidence | `research_sources`, `source_documents`, `source_snapshots`, `research_runs`, `research_tasks`, `evidence_items`, `product_claims`, `claim_evidence` |
+| Safety | `product_safety_reviews`, `product_safety_flags`, `product_recall_records` |
+| Scoring | `scoring_rubrics`, `scoring_criteria`, `editorial_assessments`, `editorial_assessment_scores`, `commercial_assessments`, `commercial_assessment_scores` (editorial ≠ commercial, always) |
+| Editorial content | `content_items`, `content_versions` (immutable after submission), `content_products`, `content_categories`, `content_citations`, `content_reviews`, `publication_records`, `content_redirects` |
+| Comparisons | `comparisons`, `comparison_products` (2–4 enforced), `comparison_criteria`, `comparison_results` |
+| AI infrastructure | `ai_providers`, `ai_models`, `ai_budget_limits`, `ai_usage_events`, `ai_prompt_versions`, `background_jobs`, `job_attempts` |
+| Analytics & audit | `affiliate_click_events`, `affiliate_conversion_events` (idempotent imports), `affiliate_import_batches`, `audit_events` (append-only), `system_settings`, `feature_flags` |
+
+## Key design decisions
+
+- **Money**: `price_amount_minor bigint` + `char(3)` ISO currency. No floats.
+- **Offers vs product type**: a physical product can carry affiliate offers
+  today and direct-commerce offers later — channel lives on `product_offers`,
+  never on `products.product_type`.
+- **Commercial partner lifecycle**: `partner_status` enum
+  (`discovered → under_review → application_pending → approved/rejected/
+  suspended/inactive`) — nothing is seeded as an approved partnership.
+- **Content workflow**: `content_items.workflow_status`
+  (draft → researching → awaiting_evidence → ready_for_review →
+  changes_requested → approved → published → archived).
+  `content_versions` become immutable once `submitted_for_review_at` is set;
+  approval binds to a specific version; publishing goes through
+  `publish_content_item()` only.
+- **Safety**: unresolved `critical` flags auto-flip
+  `products.safety_review_status` to `flagged` via trigger and block all
+  public projections until reviewed.
+- **Dropshipping-ready**: `product_identifiers` (gtin/upc/ean/asin/mpn/
+  merchant_sku) and `product_variants` are designed so supplier mappings,
+  warehouse inventory and direct-commerce offers can be added later without
+  duplicating the catalogue. Commerce feature flags ship disabled.
+
+## Public surface
+
+Anonymous/authenticated clients never read base tables for public content.
+Five security-definer views expose only approved columns:
+
+- `public_products` — published + active + safety-cleared products
+- `public_product_categories` — category links for published products
+- `public_product_offers` — verified, active, approved, unexpired offers;
+  price columns are NULL unless `price_display_eligibility = 'allowed'`
+- `public_content` — published content items + their live version
+- `public_comparisons` — published comparisons
+
+See `docs/RLS_POLICY_MATRIX.md` and `docs/DATABASE_ERD.md`.

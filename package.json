@@ -13,6 +13,8 @@
     "format:check": "prettier --check .",
     "verify": "npm run typecheck && npm run lint && npm test && npm run build",
     "test": "vitest run",
+    "test:db": "vitest run tests/unit/database.test.ts",
+    "db:types:local": "node scripts/generate-db-types.mjs",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "db:types": "supabase gen types typescript --local > src/types/database.types.ts"
@@ -31,13 +33,17 @@
     "zod": "^4.1.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.0",
     "@playwright/test": "^1.55.0",
     "@tailwindcss/postcss": "^4.1.0",
     "@types/node": "^24.0.0",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "eslint": "^9.28.0",
     "eslint-config-next": "^16.0.0",
+    "pg": "^8.23.1",
+    "pg-mem": "^3.0.14",
     "prettier": "^3.5.0",
     "tailwindcss": "^4.1.0",
     "typescript": "^5.8.0",

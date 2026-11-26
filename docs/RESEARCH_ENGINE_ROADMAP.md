@@ -62,3 +62,16 @@ Only sources we are permitted to collect from (official specs, licensed
 review datasets, public recalls databases, owner communities per their
 terms). No paywalled scraping, no ToS violations. SSRF protections required
 before any URL-fetching worker exists (see SECURITY_REQUIREMENTS).
+
+## SPEC-03 foundation (implemented)
+
+Schema now supports the future pipeline: `research_sources` →
+`source_documents`/`source_snapshots` → `research_runs`/`research_tasks` →
+`evidence_items` → `product_claims`/`claim_evidence` → assessments →
+editorial content → publication gates. AI infra tables
+(`ai_providers`/`ai_models`/`ai_budget_limits`/`ai_usage_events`/
+`ai_prompt_versions`/`background_jobs`/`job_attempts`) and job-claiming +
+budget primitives (`claim_next_job`, `ai_budget_allows`) exist but are
+**disabled** — no external AI calls are made. No scraping exists; evidence
+retains provenance (source/document/snapshot/hash/excerpt only — never
+full third-party copies).

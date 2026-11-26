@@ -59,3 +59,14 @@ _Last updated: SPEC-02 homepage + navigation (PR #2, pending merge)._
 - No products, offers, reviews, or ratings in DB or UI
 - No auth flows, admin dashboard, AI pipeline, affiliate tracking,
   checkout, accounts — all feature-flagged OFF
+
+## SPEC-03 — Database, Auth, RLS (implemented; PR #2 under review)
+
+- Migrations 0002–0017 applied and verified on real PostgreSQL (PGlite):
+  76 tables, 5 public views, 158 RLS policies, column-level write
+  restrictions on publication-sensitive tables (0017 hardening).
+- Admin auth (`/admin` login/logout/reset + protected panel) implemented.
+- Generated DB types + `src/lib/db` repositories + Zod contracts.
+- Remote Supabase VERIFIED: all 17 migrations applied to project
+  gqmnohpjnqlckvnbmpdk (with `_migrations` tracking), 16/16 anon RLS
+  checks pass post-hardening, admin bootstrapped (`super_admin`).

@@ -1,44 +1,39 @@
-# Database Roadmap
+# Database Roadmap — Milo's Pet World
 
-Status: **foundation schema applied in `supabase/migrations/0001_init.sql`**
-(SPEC-00/01). SPEC-03 owns the full schema, auth flows and RLS hardening.
+## Done (SPEC-03)
 
-## Current schema (foundation)
+- [x] Full schema: identity/RBAC, markets, taxonomy, catalogue, EAV
+      attributes, merchants/affiliate chain, research/evidence, safety,
+      dual-track scoring, editorial workflow, comparisons, AI/jobs,
+      analytics/audit (~76 tables)
+- [x] RLS everywhere + public projection views + storage buckets/policies
+- [x] Permission-based authz (`has_permission` family, no metadata trust)
+- [x] Publication & offer gates + safety auto-block (DB-enforced)
+- [x] Supabase Auth admin area: login/logout/reset/protected `/admin`
+- [x] First-admin bootstrap procedure (`admin_bootstrap`, service-role)
+- [x] Generated TS types (`src/types/database.ts` via PGlite introspection)
+- [x] Repository modules + Zod contracts (`src/lib/db/*`)
+- [x] Reference seeds: 4 markets, dogs, 7 categories, 12 needs, 2 rubrics,
+      8 roles, 28 permissions, all feature flags OFF
 
-| Table                              | Purpose                                                | Public read                 |
-| ---------------------------------- | ------------------------------------------------------ | --------------------------- |
-| `profiles`                         | User profiles + role (`user`/`editor`/`admin`)         | own row only                |
-| `categories`                       | Taxonomy, `species`-aware (dog first)                  | all                         |
-| `products`                         | Catalogue entries, `content_status` lifecycle          | `published` only            |
-| `product_categories`               | Product↔category join                                  | all                         |
-| `product_scores`                   | Per-criterion scores + evidence JSONB                  | via published products      |
-| `offers`                           | Merchant/country-specific affiliate offers             | active + published products |
-| `comparisons` / `comparison_items` | Editorial comparisons                                  | published only              |
-| `articles`                         | Guides (`type='guide'`) and journal (`type='journal'`) | published only              |
-| `affiliate_clicks`                 | Click attribution events                               | none (server writes only)   |
+## Next
 
-Conventions: `uuid` PKs (`gen_random_uuid`), `slug` uniques, `created_at` /
-`updated_at` (trigger-maintained), `content_status` enum
-(`draft → in_review → published → archived`), RLS enabled everywhere.
+- [ ] SPEC-04: product catalogue UI + category pages consuming
+      `public_products` / `public_product_offers`
+- [ ] Remote Supabase: apply migrations, verify RLS remotely, run bootstrap
+- [ ] `supabase gen types` once CLI-linked (reconcile with generated file)
+- [ ] Affiliate click redirect endpoint (disabled flag `affiliate.redirects`)
+- [ ] Conversion import pipeline (`affiliate.imports` flag)
 
-## Type generation workflow
+## Later (explicitly out of scope now)
 
-1. Apply migrations (`supabase db push` or SQL editor).
-2. `npm run db:types` → regenerates `src/types/database.types.ts`.
-3. Import types in data-access code; never hand-edit generated file.
-
-## SPEC-03 scope (not yet built)
-
-- Full auth flows (`/auth/*`), role-based admin access.
-- RLS policy audit: editor/admin write policies via `profiles.role`.
-- Storage buckets for authorized product imagery (private by default).
-- `research_sources`, `evidence`, `claims`, `product_versions` tables
-  (see RESEARCH_ENGINE_ROADMAP).
-- Seed expansion: real categories only — no fake products.
-
-## Rules
-
-- Forward-only migrations; never edit applied migrations.
-- No product/review/rating seed data until SPEC-22 (verified catalogue).
-- Country column pattern (`offers.country`) is the expansion path for
-  UK/CA/AU — default `US`.
+- [ ] Dropshipping/commerce schema: suppliers, mappings, inventory,
+      shipping, carts, orders, payments, refunds, fulfillment
+      (`commerce.dropshipping`, `commerce.checkout` flags stay OFF)
+- [ ] AI research automation (`ai.research`, `ai.content_generation` OFF —
+      no external AI calls in SPEC-03)
+- [ ] Customer accounts (`customer` role exists, zero permissions)
+- [ ] `user_market_access` — deferred until customer accounts (market
+      access currently derives from merchant/program coverage)
+- [ ] pgTAP suite on remote CI once a persistent test project exists
+      (PGlite covers the same semantics locally)

@@ -308,3 +308,18 @@ test.describe("mobile navigation", () => {
     await expect(page).toHaveURL(/\/dogs\/training/);
   });
 });
+
+test.describe("admin area (SPEC-03)", () => {
+  test("/admin redirects unauthenticated users to login", async ({ page }) => {
+    await page.goto("/admin");
+    await expect(page).toHaveURL(/\/admin\/login/);
+    await expect(page.getByRole("heading", { name: /admin/i })).toBeVisible();
+  });
+
+  test("admin pages are noindex", async ({ page }) => {
+    for (const path of ["/admin/login", "/admin/forgot-password", "/admin/reset-password"]) {
+      await page.goto(path);
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    }
+  });
+});
