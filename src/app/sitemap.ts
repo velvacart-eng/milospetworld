@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { siteConfig } from "@/config/site";
+import { dogCategories, siteConfig } from "@/config/site";
 
 const staticRoutes = [
   "",
@@ -16,7 +16,8 @@ const staticRoutes = [
 ] as const;
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return staticRoutes.map((path) => ({
+  const routes = [...staticRoutes, ...dogCategories.map((c) => c.href)];
+  return routes.map((path) => ({
     url: `${siteConfig.url}${path}`,
     lastModified: new Date(),
     changeFrequency: path === "" ? "weekly" : "monthly",

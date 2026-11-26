@@ -17,6 +17,25 @@ describe("site config", () => {
     }
   });
 
+  it("nav contains no coming-soon routes", () => {
+    const comingSoon = [
+      "/products",
+      "/shop-by-need",
+      "/best",
+      "/compare",
+      "/guides",
+      "/journal",
+      "/tools",
+    ];
+    const hrefs = navSections.flatMap((s) => [
+      s.href,
+      ...(("children" in s ? s.children?.map((c) => c.href) : []) ?? []),
+    ]);
+    for (const href of hrefs) {
+      expect(comingSoon).not.toContain(href);
+    }
+  });
+
   it("nav children point to real dog category routes", () => {
     const dogsNav = navSections.find((s) => s.label === "Dogs");
     expect(dogsNav).toBeDefined();

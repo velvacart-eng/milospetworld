@@ -8,28 +8,6 @@ export const siteConfig = {
   defaultRegion: "US",
 } as const;
 
-export const navSections = [
-  {
-    label: "Dogs",
-    href: "/dogs",
-    children: [
-      { label: "All dog categories", href: "/dogs" },
-      { label: "Training", href: "/dogs/training" },
-      { label: "Toys & Enrichment", href: "/dogs/toys-enrichment" },
-      { label: "Grooming", href: "/dogs/grooming" },
-      { label: "Feeding", href: "/dogs/feeding" },
-      { label: "Walking & Travel", href: "/dogs/walking-travel" },
-      { label: "Smart Tech", href: "/dogs/smart-tech" },
-      { label: "Beds & Comfort", href: "/dogs/beds-comfort" },
-    ],
-  },
-  { label: "Product Discovery", href: "/products" },
-  { label: "Buying Guides", href: "/guides" },
-  { label: "Comparisons", href: "/compare" },
-  { label: "Pet Tools", href: "/tools" },
-  { label: "The Happy Pet Journal", href: "/journal" },
-] as const;
-
 export const dogCategories = [
   {
     slug: "training",
@@ -45,13 +23,13 @@ export const dogCategories = [
   },
   {
     slug: "grooming",
-    name: "Grooming",
+    name: "Grooming & Hygiene",
     description: "Brushes, shampoos and coat-care essentials for every coat type.",
     href: "/dogs/grooming",
   },
   {
     slug: "feeding",
-    name: "Feeding",
+    name: "Feeding & Hydration",
     description: "Bowls, slow feeders, hydration and mealtime accessories.",
     href: "/dogs/feeding",
   },
@@ -63,7 +41,7 @@ export const dogCategories = [
   },
   {
     slug: "smart-tech",
-    name: "Smart Tech",
+    name: "Smart Pet Technology",
     description: "Trackers, cameras and tech that keeps you connected to your dog.",
     href: "/dogs/smart-tech",
   },
@@ -74,3 +52,78 @@ export const dogCategories = [
     href: "/dogs/beds-comfort",
   },
 ] as const;
+
+/**
+ * Problem-oriented discovery needs. Each maps to a genuinely relevant
+ * implemented category page — never to empty coming-soon pages.
+ */
+export const shopByNeeds = [
+  {
+    slug: "keep-my-dog-entertained",
+    name: "Keep My Dog Entertained",
+    href: "/dogs/toys-enrichment",
+  },
+  { slug: "train-my-new-puppy", name: "Train My New Puppy", href: "/dogs/training" },
+  { slug: "manage-shedding", name: "Manage Shedding", href: "/dogs/grooming" },
+  { slug: "keep-paws-clean", name: "Keep Paws Clean", href: "/dogs/grooming" },
+  { slug: "improve-feeding-routines", name: "Improve Feeding Routines", href: "/dogs/feeding" },
+  { slug: "monitor-my-dog", name: "Monitor My Dog", href: "/dogs/smart-tech" },
+  { slug: "travel-with-my-dog", name: "Travel With My Dog", href: "/dogs/walking-travel" },
+  { slug: "comfortable-space", name: "Create a Comfortable Space", href: "/dogs/beds-comfort" },
+  { slug: "improve-leash-manners", name: "Improve Leash Manners", href: "/dogs/training" },
+  { slug: "affordable-essentials", name: "Find Affordable Essentials", href: "/dogs" },
+  { slug: "prepare-for-a-new-puppy", name: "Prepare for a New Puppy", href: "/dogs/training" },
+  { slug: "gifts-for-dog-lovers", name: "Find Gifts for Dog Lovers", href: "/dogs" },
+] as const;
+
+/** Happy Pet Journal content categories (SPEC-02 §17). */
+export const journalCategories = [
+  "Training & Behavior",
+  "Play & Enrichment",
+  "Grooming & Hygiene",
+  "Feeding Routines",
+  "Walking & Travel",
+  "Pet Technology",
+  "New Puppy Essentials",
+  "Everyday Pet Care",
+] as const;
+
+export type NavItem = {
+  label: string;
+  href: string;
+  /** Render as an accessible mega-menu panel with these children. */
+  megaMenu?: boolean;
+  children?: readonly { label: string; href: string; description?: string }[];
+};
+
+type NavEntry = NavItem & {
+  /**
+   * False while the destination is a noindex coming-soon page. Planned
+   * sections rejoin navigation automatically when their routes publish
+   * real content — flip this flag, nothing else.
+   */
+  available: boolean;
+};
+
+const allNavSections: readonly NavEntry[] = [
+  {
+    label: "Dogs",
+    href: "/dogs",
+    megaMenu: true,
+    available: true,
+    children: dogCategories.map((c) => ({
+      label: c.name,
+      href: c.href,
+      description: c.description,
+    })),
+  },
+  { label: "Dog Training", href: "/dogs/training", available: true },
+  { label: "Product Discovery", href: "/products", available: false },
+  { label: "Buying Guides", href: "/guides", available: false },
+  { label: "Comparisons", href: "/compare", available: false },
+  { label: "Pet Tools", href: "/tools", available: false },
+  { label: "The Happy Pet Journal", href: "/journal", available: false },
+] as const;
+
+/** Navigation actually rendered — live sections only, no coming-soon links. */
+export const navSections: readonly NavItem[] = allNavSections.filter((s) => s.available);
