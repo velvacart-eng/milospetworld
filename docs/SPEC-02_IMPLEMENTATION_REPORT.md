@@ -17,18 +17,20 @@ features remain feature-flagged OFF.
 
 - **Repository**: `gotraveled/milospetworld` (the original
   `iamvijaymehra-code/milospetworld` remote became unreachable after the
-  GitHub account was flagged; history was pushed intact to the new repo —
-  no commits were rewritten).
+  GitHub account was flagged; history was pushed to the new repo and all
+  commits re-authored as `gotraveled <hexkeyllc@gmail.com>`).
 - **Branch**: `feat/spec-02-homepage-navigation`
 - **Foundation PR**: PR #1 (`feat/spec-00-01-foundation`) — merged into
-  `main` before this work began (`19cf624`).
+  `main` before this work began (`7af5d0e`).
 - **SPEC-02 commits on this branch**:
-  | Hash      | Message                                                                             |
-  | --------- | ----------------------------------------------------------------------------------- |
-  | `271a61e` | feat: brand assets and accessible responsive navigation                             |
-  | `5a77501` | feat: modular premium homepage with conditional content sections                    |
-  | `79e5235` | feat: complete homepage sections and professional footer per spec                   |
-  | `dcf5d81` | feat: category pages, search, markets config, perf and a11y polish (SPEC-02 §21–30) |
+  | Hash      | Message                                                                                  |
+  | --------- | ---------------------------------------------------------------------------------------- |
+  | `0110900` | feat: brand assets and accessible responsive navigation                                  |
+  | `0251b22` | feat: modular premium homepage with conditional content sections                         |
+  | `8fb3b2a` | feat: complete homepage sections and professional footer per spec                        |
+  | `5e0ffff` | feat: category pages, search, markets config, perf and a11y polish (SPEC-02 §21–30)      |
+  | `27e91a0` | docs: add SPEC-02 implementation report                                                  |
+  | `ff170df` | fix: audit gaps — sitemap categories, page canonicals, related-guides slot, e2e coverage |
 
 ## Files created
 
@@ -46,7 +48,7 @@ features remain feature-flagged OFF.
 - `scripts/capture-screenshots.mjs`
 - `tests/unit/spec02.test.ts`
 
-## Files modified (this phase, `dcf5d81`)
+## Files modified (this phase, `5e0ffff` + `ff170df`)
 
 - `src/app/(public)/dogs/[category]/page.tsx` — full editorial rebuild
 - `src/components/layout/footer.tsx` — Explore/About/Transparency groups + search
