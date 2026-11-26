@@ -34,12 +34,11 @@ _Last updated: SPEC-00/01 foundation._
 
 ## ⚠️ Partial / pending
 
-- Playwright browsers not yet installed — e2e spec written, execution pending
+- Playwright e2e — 10/10 smoke tests pass (runs against `next start`; requires `npm run build` first)
 - Supabase project not yet created — clients are safe no-ops until env set
 - CSP uses `unsafe-inline` for scripts (Next.js hydration) — nonce-based
   CSP planned for SPEC-21
-- Mobile nav is a simple disclosure panel, not a full drawer dialog —
-  adequate for foundation; revisit in SPEC-02
+- Session handling uses Next.js 16 `proxy.ts` convention (formerly middleware)
 
 ## ❌ Not started (by design — future specs)
 
