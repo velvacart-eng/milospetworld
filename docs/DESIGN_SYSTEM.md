@@ -2,8 +2,13 @@
 
 Tokens live in `src/app/globals.css` via Tailwind CSS 4 `@theme`. Components
 live in `src/components/ui/` (primitives) and feature folders
-(`components/products`, `components/content`, `components/layout`,
-`components/brand`).
+(`components/home`, `components/products`, `components/content`,
+`components/layout`, `components/brand`).
+
+SPEC-02 additions: homepage section components (`components/home/`),
+mega menu + mobile drawer + search dialog (`components/layout/`),
+`prefers-reduced-motion` global override, and `next/image` for all
+photographic slots (SVG brand marks stay `<img>`).
 
 ## Tokens
 
@@ -40,15 +45,21 @@ live in `src/components/ui/` (primitives) and feature folders
 
 ## Feature components
 
-- `ProductCard` — renders only real data fields; never fabricates price,
-  rating or offers. Shows "Under review" badge for non-published items.
-- `CategoryCard` — linked category tile.
-- `ArticleCard` — guide/journal card with read-time.
+- `ProductCard` — renders only real data fields (image, name, brand,
+  category, research status, editorial summary, verified score, authorized
+  price); never fabricates price, rating or offers.
+- `CategoryCard` — linked category tile with authorized image or original
+  icon fallback and accessible alt text.
+- `ArticleCard` — guide/journal card with image, dates, author, read-time.
 - `AffiliateDisclosure` — required wherever affiliate links appear.
-- `Wordmark` — temporary text logo (replace with approved assets later).
-- `Header`/`Footer`/`MobileNav` — public shell.
+- `Wordmark` — uses centralized brand assets (`config/assets.ts`); falls
+  back gracefully while photo slots are `null`.
+- `Header`/`Footer`/`DesktopNav`/`MobileNav`/`SearchButton`/`SearchDialog` —
+  public shell; mega menu and drawer are keyboard-accessible.
 - `ComingSoonPage` — noindex placeholder for unshipped routes.
 - `TrustPage` — shared layout for legal/editorial content pages.
+- Homepage sections (`components/home/`) — see
+  `docs/HOMEPAGE_SECTION_CONTRACTS.md` for visibility/data rules.
 
 ## Rules
 

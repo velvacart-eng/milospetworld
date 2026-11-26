@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ArrowRight, Clock } from "lucide-react";
@@ -33,13 +34,13 @@ export function ArticleCard({ article }: { article: ArticleCardData }) {
   return (
     <Card className="flex h-full flex-col overflow-hidden">
       {article.imageUrl && (
-        <div className="aspect-[16/9] w-full bg-soft-green">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+        <div className="relative aspect-[16/9] w-full overflow-hidden bg-soft-green">
+          <Image
             src={article.imageUrl}
             alt={article.title}
-            className="size-full object-cover"
-            loading="lazy"
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            className="object-cover"
           />
         </div>
       )}

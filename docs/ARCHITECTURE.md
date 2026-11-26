@@ -13,9 +13,16 @@ src/
     auth/         # Auth flows (future)
   components/     # Reusable UI — presentational, no business logic
     ui/           # Design system primitives
+    home/         # Homepage sections (see HOMEPAGE_SECTION_CONTRACTS.md)
+    layout/       # Header, footer, nav (desktop mega menu, mobile drawer),
+                  # search dialog/button, affiliate disclosure
+    products/     # ProductCard, CategoryCard (data-driven, no fabrication)
+    content/      # ArticleCard
+    brand/        # Wordmark (brand asset slots in config/assets.ts)
   features/       # Domain modules (catalogue, research, scoring, affiliates, editorial, analytics, search)
   lib/            # Infrastructure — supabase clients, env, seo, validation, jobs, ai/
-  config/         # Static site configuration
+  config/         # Static site configuration — site, assets, markets,
+                  # categories content, customer needs, search index, features
   types/          # Shared domain types + generated DB types
 ```
 
@@ -24,7 +31,9 @@ src/
 - **Server Components by default.** Client components only for interaction (mobile nav, dialogs).
 - **Secrets stay server-side.** `SUPABASE_SERVICE_ROLE_KEY` is never exposed; admin operations go through `src/lib/supabase/admin.ts`.
 - **No fabricated data.** Cards and pages only render fields backed by real data. No fake ratings, prices, or review counts.
-- **Honest unfinished states.** Planned routes render `ComingSoonPage` with `noindex` until real content ships.
+- **Honest unfinished states.** Planned routes render `ComingSoonPage` with `noindex` until real content ships; data-dependent homepage sections render `null` when empty.
+- **Static-first search.** `config/search-index.ts` indexes only implemented routes (pages, categories, needs). Product search arrives with the catalogue (SPEC-16); no external paid search service.
+- **Markets prepared, not fabricated.** `config/markets.ts` defines US (active, USD), UK (GBP), CA (CAD), AU (AUD). Only the active market may display prices — and only from authorized merchant data.
 - **Affiliate transparency.** `AffiliateDisclosure` renders wherever affiliate links appear.
 
 ## Database

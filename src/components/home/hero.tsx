@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Container } from "@/components/ui/container";
 import { ButtonLink } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -39,12 +40,16 @@ export function Hero() {
 
         {/* Visual: authorized photo when available, original fallback otherwise */}
         {brandAssets.heroImage ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={brandAssets.heroImage}
-            alt="A happy dog enjoying the outdoors"
-            className="aspect-[4/3] w-full rounded-[var(--radius-card)] object-cover shadow-[var(--shadow-card)]"
-          />
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-card)]">
+            <Image
+              src={brandAssets.heroImage}
+              alt="A happy dog enjoying the outdoors"
+              fill
+              priority
+              sizes="(max-width: 1024px) 100vw, 50vw"
+              className="object-cover"
+            />
+          </div>
         ) : (
           <HeroFallback />
         )}

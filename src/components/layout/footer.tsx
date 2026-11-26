@@ -4,6 +4,7 @@ import { Container } from "@/components/ui/container";
 import { Wordmark } from "@/components/brand/wordmark";
 import { MobileNav } from "./mobile-nav";
 import { DesktopNav } from "./desktop-nav";
+import { SearchButton } from "./search-button";
 
 export function Header() {
   return (
@@ -30,14 +31,7 @@ export function Header() {
         <DesktopNav />
 
         <div className="flex items-center gap-2">
-          {/* Search foundation — navigates to discovery once search ships */}
-          <Link
-            href="/products"
-            className="hidden h-10 items-center rounded-[var(--radius-control)] border border-border bg-white px-4 text-sm font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-charcoal sm:inline-flex"
-            aria-label="Search products"
-          >
-            Search products…
-          </Link>
+          <SearchButton />
           <MobileNav />
         </div>
       </Container>

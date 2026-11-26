@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowRight } from "lucide-react";
 import { categoryImages } from "@/config/assets";
@@ -23,12 +24,12 @@ export function CategoryCard({
       <Card className="h-full overflow-hidden transition-shadow group-hover:shadow-[var(--shadow-popover)]">
         <div className="relative aspect-[16/9] w-full bg-soft-green">
           {imageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+            <Image
               src={imageUrl}
               alt={`${name} — dog products and guides`}
-              className="size-full object-cover"
-              loading="lazy"
+              fill
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+              className="object-cover"
             />
           ) : (
             <div
