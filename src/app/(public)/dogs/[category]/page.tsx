@@ -141,12 +141,8 @@ export default async function DogCategoryPage({
                 </ul>
               </div>
 
-              {/* Future product assessments — hidden until real data exists */}
-              <p className="rounded-[var(--radius-card)] border border-dashed border-border bg-white p-6 text-sm text-muted-foreground">
-                <strong className="text-charcoal">Product assessments coming soon.</strong> Our team
-                is currently researching {cat.name.toLowerCase()} products. Published assessments
-                will appear here after human editorial review — never rushed recommendations.
-              </p>
+              {/* Featured product assessments render here once real,
+                  editorially approved products exist (SPEC-04+). */}
             </div>
           ) : (
             <p className="text-muted-foreground">
@@ -164,10 +160,7 @@ export default async function DogCategoryPage({
             <ul className="mt-4 space-y-2">
               {content.relatedGuides.map((guide) => (
                 <li key={guide.href}>
-                  <Link
-                    href={guide.href}
-                    className="font-semibold text-primary hover:underline"
-                  >
+                  <Link href={guide.href} className="font-semibold text-primary hover:underline">
                     {guide.title}
                   </Link>
                 </li>

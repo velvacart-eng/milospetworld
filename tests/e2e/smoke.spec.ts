@@ -67,7 +67,9 @@ test.describe("dog category page", () => {
     await page.goto("/dogs/training");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Training");
     await expect(page.getByRole("heading", { name: "About this category" })).toBeVisible();
-    await expect(page.getByText(/Product assessments coming soon/i)).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Related categories" })).toBeVisible();
+    // No placeholder product-assessment copy on indexable pages
+    await expect(page.getByText(/assessments coming soon/i)).toHaveCount(0);
   });
 });
 
@@ -170,6 +172,30 @@ test.describe("homepage sections", () => {
     await page.goto("/");
     for (const disabled of ["/cart", "/checkout", "/account", "/orders", "/shop"]) {
       await expect(page.locator(`a[href="${disabled}"]`)).toHaveCount(0);
+    }
+  });
+
+  test("primary nav hides coming-soon sections", async ({ page }) => {
+    await page.goto("/");
+    const primaryNav = page.getByRole("navigation", { name: "Primary" });
+    for (const planned of [
+      "Product Discovery",
+      "Buying Guides",
+      "Comparisons",
+      "Pet Tools",
+      "The Happy Pet Journal",
+    ]) {
+      await expect(primaryNav.getByRole("link", { name: planned })).toHaveCount(0);
+    }
+    // Live sections remain
+    await expect(primaryNav.getByRole("link", { name: "Dog Training" })).toBeVisible();
+  });
+
+  test("coming-soon routes still resolve with noindex", async ({ page }) => {
+    for (const path of ["/products", "/guides", "/compare", "/tools", "/journal"]) {
+      await page.goto(path);
+      const robots = await page.locator('meta[name="robots"]').getAttribute("content");
+      expect(robots).toContain("noindex");
     }
   });
 });

@@ -82,8 +82,11 @@ Full contract table: `docs/HOMEPAGE_SECTION_CONTRACTS.md`.
 ## Navigation
 
 - **Desktop**: announcement bar → logo → Dogs (mega menu: 7 categories
-  with descriptions), Dog Training, Product Discovery, Buying Guides,
-  Comparisons, Pet Tools, The Happy Pet Journal — only implemented routes.
+  with descriptions) and Dog Training — the only sections with real
+  published content. Product Discovery, Buying Guides, Comparisons,
+  Pet Tools and The Happy Pet Journal are declared in `allNavSections`
+  with `available: false` and rejoin navigation automatically when their
+  routes publish (routes + `noindex` protection remain intact).
   Mega menu opens on hover/focus/click; Escape and click-outside close;
   focus returns to trigger (reopen-suppression flag prevents Escape→reopen).
 - **Mobile**: Radix Dialog drawer — `role="dialog"`, focus trap, scroll
@@ -102,9 +105,11 @@ imagery, no fabricated licenses.
 
 All 7 rebuilt from `config/category-pages.ts`: breadcrumb + BreadcrumbList
 JSON-LD, category hero, original intro, relevant needs, "what we evaluate"
-buying considerations, safety considerations, related categories, and an
-honest "product assessments coming soon" state. Unique metadata +
-canonicals per category.
+buying considerations, safety considerations, optional related guides and
+related categories. No placeholder product copy — featured assessments
+render only when real approved products exist (SPEC-04+). Unique metadata
+
+- canonicals per category.
 
 ## Screenshots (`docs/screenshots/spec-02/`)
 
@@ -143,16 +148,20 @@ Manual screen-reader pass still recommended before launch (SPEC-21 audit).
 | ---------------------- | ------------------------------------------ |
 | `npm run typecheck`    | ✅ clean                                   |
 | `npm run lint`         | ✅ clean                                   |
-| `npm test`             | ✅ 33/33 unit tests (8 files)              |
+| `npm test`             | ✅ 34/34 unit tests (8 files)              |
 | `npm run build`        | ✅ 29 routes prerendered                   |
-| `npm run test:e2e`     | ✅ 27/27 Playwright (chromium, prod build) |
+| `npm run test:e2e`     | ✅ 33/33 Playwright (chromium, prod build) |
 | `npm audit --omit=dev` | ✅ 0 vulnerabilities                       |
 
 E2E coverage added: homepage section order, conditional hiding of
-commercial sections, all 12 needs' hrefs, no commerce links, all 7
-category pages (breadcrumb/hero/considerations), 404 on bad category,
-search dialog open/query/Escape, footer groups, noindex on coming-soon,
-horizontal overflow at 320/390/768/1024/1440/1920px, landmarks + image alts.
+commercial sections, all 12 needs' hrefs, no commerce links, primary nav
+excludes coming-soon sections while their routes stay noindex,
+hero CTA hrefs, brand fallback render, broken-image check, canonical +
+unique homepage metadata, sitemap includes all category routes, all 7
+category pages (breadcrumb/hero/considerations, no placeholder copy),
+404 on bad category, search dialog open/query/Escape, footer groups,
+noindex on coming-soon, horizontal overflow at
+320/390/768/1024/1440/1920px, landmarks + image alts.
 
 ## SEO verification
 

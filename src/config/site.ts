@@ -96,21 +96,34 @@ export type NavItem = {
   children?: readonly { label: string; href: string; description?: string }[];
 };
 
-export const navSections: readonly NavItem[] = [
+type NavEntry = NavItem & {
+  /**
+   * False while the destination is a noindex coming-soon page. Planned
+   * sections rejoin navigation automatically when their routes publish
+   * real content — flip this flag, nothing else.
+   */
+  available: boolean;
+};
+
+const allNavSections: readonly NavEntry[] = [
   {
     label: "Dogs",
     href: "/dogs",
     megaMenu: true,
+    available: true,
     children: dogCategories.map((c) => ({
       label: c.name,
       href: c.href,
       description: c.description,
     })),
   },
-  { label: "Dog Training", href: "/dogs/training" },
-  { label: "Product Discovery", href: "/products" },
-  { label: "Buying Guides", href: "/guides" },
-  { label: "Comparisons", href: "/compare" },
-  { label: "Pet Tools", href: "/tools" },
-  { label: "The Happy Pet Journal", href: "/journal" },
+  { label: "Dog Training", href: "/dogs/training", available: true },
+  { label: "Product Discovery", href: "/products", available: false },
+  { label: "Buying Guides", href: "/guides", available: false },
+  { label: "Comparisons", href: "/compare", available: false },
+  { label: "Pet Tools", href: "/tools", available: false },
+  { label: "The Happy Pet Journal", href: "/journal", available: false },
 ] as const;
+
+/** Navigation actually rendered — live sections only, no coming-soon links. */
+export const navSections: readonly NavItem[] = allNavSections.filter((s) => s.available);
