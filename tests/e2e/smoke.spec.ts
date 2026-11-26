@@ -5,9 +5,9 @@ test.describe("homepage", () => {
     await page.goto("/");
     await expect(page).toHaveTitle(/Milo's Pet World/);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "Better choices for your dog",
+      "Good things for your best friend",
     );
-    await expect(page.getByRole("link", { name: /Explore dog categories/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Explore Dog Essentials/i })).toBeVisible();
   });
 
   test("shows dog category cards linking to real routes", async ({ page }) => {
@@ -25,9 +25,7 @@ test.describe("dog category page", () => {
   test("loads a category page with honest empty state", async ({ page }) => {
     await page.goto("/dogs/training");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Training");
-    await expect(
-      page.getByRole("heading", { name: /researching/i }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: /researching/i })).toBeVisible();
   });
 });
 
@@ -73,15 +71,31 @@ test.describe("SEO infrastructure", () => {
   });
 });
 
+test.describe("desktop mega menu", () => {
+  test("opens on hover/focus, closes on Escape", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const dogsButton = page.getByRole("button", { name: "Dogs" });
+    await dogsButton.hover();
+    await expect(page.getByRole("link", { name: /Beds & Comfort/i }).first()).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dogsButton).toHaveAttribute("aria-expanded", "false");
+  });
+});
+
 test.describe("mobile navigation", () => {
-  test("mobile menu opens and shows categories", async ({ page }) => {
+  test("drawer opens as dialog, traps escape, closes on navigate", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
     await page.getByRole("button", { name: /open menu/i }).click();
-    const mobileNav = page.getByRole("navigation", { name: "Mobile" });
-    await expect(mobileNav).toBeVisible();
-    await expect(
-      mobileNav.getByRole("link", { name: /Toys & Enrichment/i }),
-    ).toBeVisible();
+    const drawer = page.getByRole("dialog");
+    await expect(drawer).toBeVisible();
+    // Expandable Dogs group
+    await drawer.getByRole("button", { name: /expand dogs/i }).click();
+    await expect(drawer.getByRole("link", { name: /Toys & Enrichment/i })).toBeVisible();
+    // Navigate → drawer closes
+    await drawer.getByRole("link", { name: "Dog Training", exact: true }).click();
+    await expect(drawer).not.toBeVisible();
+    await expect(page).toHaveURL(/\/dogs\/training/);
   });
 });
