@@ -1,0 +1,20 @@
+import { cn } from "@/lib/utils";
+import type { ComponentProps } from "react";
+
+type HeadingProps = ComponentProps<"h1"> & {
+  level?: 1 | 2 | 3 | 4;
+  variant?: "display" | "title" | "section" | "card";
+};
+
+const sizeMap = {
+  display: "text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.05]",
+  title: "text-3xl sm:text-4xl font-extrabold leading-tight",
+  section: "text-2xl sm:text-3xl font-bold leading-snug",
+  card: "text-lg font-bold leading-snug",
+} as const;
+
+export function Heading({ level = 2, variant, className, ...props }: HeadingProps) {
+  const Tag = `h${level}` as "h1" | "h2" | "h3" | "h4";
+  const resolvedVariant = variant ?? (level === 1 ? "display" : level === 2 ? "section" : "card");
+  return <Tag className={cn(sizeMap[resolvedVariant], className)} {...props} />;
+}

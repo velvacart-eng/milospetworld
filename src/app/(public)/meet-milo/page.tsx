@@ -1,0 +1,57 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { TrustPage, trustMetadata } from "@/components/content/trust-page";
+
+export const metadata: Metadata = trustMetadata(
+  "Meet Milo",
+  "The story behind Milo, the golden retriever mascot of Milo's Pet World.",
+);
+
+export default function MeetMiloPage() {
+  return (
+    <TrustPage
+      title="Meet Milo"
+      eyebrow="Our mascot"
+      intro="Milo is a friendly golden retriever — the unofficial CEO of Milo's Pet World and the reason this whole place exists."
+    >
+      <h2>The good boy behind the brand</h2>
+      <p>
+        Milo is a golden retriever who believes every dog deserves better choices: the right harness
+        for the walk, the right bed for the joints, the right toy for the brain. He wears a
+        forest-green bandana — our primary brand color — as a reminder that great products and great
+        dogs go together.
+      </p>
+      <h2>Why a dog runs a product research site</h2>
+      <p>
+        Because Milo has strong opinions. After years of testing harnesses that chafe, beds that
+        flatten by Tuesday and toys that die in an afternoon, he decided someone needed to do the
+        research properly. That someone is us — and Milo keeps us honest by testing everything (or
+        trying to).
+      </p>
+      <h2>Brand colors, decoded</h2>
+      <ul>
+        <li>
+          <strong>Forest green (#245C46)</strong> — the outdoors Milo loves, and the bandana he
+          refuses to take off.
+        </li>
+        <li>
+          <strong>Golden honey (#E7A936)</strong> — his coat, and the little spark of joy we want
+          every recommendation to carry.
+        </li>
+        <li>
+          <strong>Warm cream (#FFF8EC)</strong> — the comfortable spot on the floor where all the
+          serious decisions happen.
+        </li>
+      </ul>
+      <p>
+        Want to see what Milo&apos;s standards look like in practice? Start with our{" "}
+        <Link href="/how-we-research">research process</Link> or browse the{" "}
+        <Link href="/dogs">dog categories</Link> we&apos;re currently covering.
+      </p>
+      <p className="text-sm text-muted-foreground">
+        Note: Milo is a brand character. No AI-generated or stock pet photography is used on this
+        site — official artwork will arrive with the final brand assets.
+      </p>
+    </TrustPage>
+  );
+}
