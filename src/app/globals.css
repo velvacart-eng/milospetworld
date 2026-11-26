@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@theme {
+  /* Brand palette — Milo's Pet World */
+  --color-primary: #245c46;
+  --color-primary-foreground: #ffffff;
+  --color-primary-dark: #1b4634;
+  --color-primary-soft: #e8f0ea;
+  --color-honey: #e7a936;
+  --color-honey-light: #fdf0d8;
+  --color-cream: #fff8ec;
+  --color-charcoal: #26332e;
+  --color-soft-green: #f4f7f4;
+  --color-border: #dde5df;
+  --color-muted-foreground: #5d6b64;
+
+  --font-heading: var(--font-nunito-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 1rem;
+  --radius-control: 0.625rem;
+
+  --container-content: 90rem;
+
+  --shadow-card: 0 1px 2px rgb(38 51 46 / 0.04), 0 4px 16px rgb(38 51 46 / 0.06);
+  --shadow-popover: 0 8px 30px rgb(38 51 46 / 0.14);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-cream);
+  color: var(--color-charcoal);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
+  color: var(--color-charcoal);
+  letter-spacing: -0.01em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+::selection {
+  background-color: var(--color-honey-light);
+  color: var(--color-charcoal);
+}
