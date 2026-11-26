@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { navSections, siteConfig } from "@/config/site";
+import { dogCategories, siteConfig } from "@/config/site";
 import { Container } from "@/components/ui/container";
 import { Wordmark } from "@/components/brand/wordmark";
 import { MobileNav } from "./mobile-nav";
+import { DesktopNav } from "./desktop-nav";
 
 const trustLinks = [
   { label: "Editorial Policy", href: "/editorial-policy" },
@@ -31,37 +32,8 @@ export function Header() {
       <Container className="flex h-16 items-center justify-between gap-4">
         <Wordmark />
 
-        {/* Desktop nav */}
-        <nav aria-label="Primary" className="hidden lg:block">
-          <ul className="flex items-center gap-1">
-            {navSections.map((section) => (
-              <li key={section.label} className="group relative">
-                <Link
-                  href={section.href}
-                  className="inline-flex items-center rounded-md px-3 py-2 text-sm font-semibold text-charcoal transition-colors hover:bg-soft-green hover:text-primary"
-                >
-                  {section.label}
-                </Link>
-                {"children" in section && section.children && (
-                  <div className="invisible absolute left-0 top-full z-50 w-64 pt-2 opacity-0 transition-all group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
-                    <ul className="rounded-[var(--radius-card)] border border-border bg-white p-2 shadow-[var(--shadow-popover)]">
-                      {section.children.map((child) => (
-                        <li key={child.href}>
-                          <Link
-                            href={child.href}
-                            className="block rounded-md px-3 py-2 text-sm text-charcoal transition-colors hover:bg-soft-green hover:text-primary"
-                          >
-                            {child.label}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
-        </nav>
+        {/* Desktop nav with mega menu */}
+        <DesktopNav />
 
         <div className="flex items-center gap-2">
           {/* Search foundation — navigates to discovery once search ships */}
@@ -98,10 +70,10 @@ export function Footer() {
         <nav aria-label="Dogs">
           <h2 className="text-sm font-bold uppercase tracking-wider text-white">Dogs</h2>
           <ul className="mt-4 space-y-2.5 text-sm">
-            {navSections[0]?.children?.slice(1).map((child) => (
+            {dogCategories.map((child) => (
               <li key={child.href}>
                 <Link href={child.href} className="transition-colors hover:text-honey">
-                  {child.label}
+                  {child.name}
                 </Link>
               </li>
             ))}

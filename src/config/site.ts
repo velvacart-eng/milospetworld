@@ -8,28 +8,6 @@ export const siteConfig = {
   defaultRegion: "US",
 } as const;
 
-export const navSections = [
-  {
-    label: "Dogs",
-    href: "/dogs",
-    children: [
-      { label: "All dog categories", href: "/dogs" },
-      { label: "Training", href: "/dogs/training" },
-      { label: "Toys & Enrichment", href: "/dogs/toys-enrichment" },
-      { label: "Grooming", href: "/dogs/grooming" },
-      { label: "Feeding", href: "/dogs/feeding" },
-      { label: "Walking & Travel", href: "/dogs/walking-travel" },
-      { label: "Smart Tech", href: "/dogs/smart-tech" },
-      { label: "Beds & Comfort", href: "/dogs/beds-comfort" },
-    ],
-  },
-  { label: "Product Discovery", href: "/products" },
-  { label: "Buying Guides", href: "/guides" },
-  { label: "Comparisons", href: "/compare" },
-  { label: "Pet Tools", href: "/tools" },
-  { label: "The Happy Pet Journal", href: "/journal" },
-] as const;
-
 export const dogCategories = [
   {
     slug: "training",
@@ -45,13 +23,13 @@ export const dogCategories = [
   },
   {
     slug: "grooming",
-    name: "Grooming",
+    name: "Grooming & Hygiene",
     description: "Brushes, shampoos and coat-care essentials for every coat type.",
     href: "/dogs/grooming",
   },
   {
     slug: "feeding",
-    name: "Feeding",
+    name: "Feeding & Hydration",
     description: "Bowls, slow feeders, hydration and mealtime accessories.",
     href: "/dogs/feeding",
   },
@@ -63,7 +41,7 @@ export const dogCategories = [
   },
   {
     slug: "smart-tech",
-    name: "Smart Tech",
+    name: "Smart Pet Technology",
     description: "Trackers, cameras and tech that keeps you connected to your dog.",
     href: "/dogs/smart-tech",
   },
@@ -73,4 +51,31 @@ export const dogCategories = [
     description: "Orthopedic beds, crates and cozy spots for better rest.",
     href: "/dogs/beds-comfort",
   },
+] as const;
+
+export type NavItem = {
+  label: string;
+  href: string;
+  /** Render as an accessible mega-menu panel with these children. */
+  megaMenu?: boolean;
+  children?: readonly { label: string; href: string; description?: string }[];
+};
+
+export const navSections: readonly NavItem[] = [
+  {
+    label: "Dogs",
+    href: "/dogs",
+    megaMenu: true,
+    children: dogCategories.map((c) => ({
+      label: c.name,
+      href: c.href,
+      description: c.description,
+    })),
+  },
+  { label: "Dog Training", href: "/dogs/training" },
+  { label: "Product Discovery", href: "/products" },
+  { label: "Buying Guides", href: "/guides" },
+  { label: "Comparisons", href: "/compare" },
+  { label: "Pet Tools", href: "/tools" },
+  { label: "The Happy Pet Journal", href: "/journal" },
 ] as const;

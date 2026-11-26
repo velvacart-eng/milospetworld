@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 64" role="img" aria-label="Milo's Pet World">
+  <rect x="4" y="8" width="48" height="48" rx="14" fill="#245C46"/>
+  <!-- paw print -->
+  <g fill="#FFFFFF">
+    <ellipse cx="28" cy="36" rx="9" ry="7.5"/>
+    <ellipse cx="16" cy="26" rx="3.6" ry="4.6"/>
+    <ellipse cx="25" cy="22" rx="3.6" ry="4.6"/>
+    <ellipse cx="34" cy="22" rx="3.6" ry="4.6"/>
+    <ellipse cx="42" cy="26" rx="3.6" ry="4.6"/>
+  </g>
+  <!-- bandana accent -->
+  <path d="M10 50 L18 44 L26 50 L22 56 L14 56 Z" fill="#E7A936"/>
+  <text x="64" y="30" font-family="Nunito Sans, Arial, sans-serif" font-size="22" font-weight="800" fill="#245C46">Milo's Pet World</text>
+  <text x="64" y="48" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="2.5" fill="#E7A936">BETTER CHOICES. HAPPIER PETS.</text>
+</svg>
