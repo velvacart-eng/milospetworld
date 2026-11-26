@@ -66,4 +66,4 @@ _Last updated: SPEC-02 homepage + navigation (PR #2, pending merge)._
   76 tables, 5 public views, 24 functions, 158 RLS policies.
 - Admin auth (`/admin` login/logout/reset + protected panel) implemented.
 - Generated DB types + `src/lib/db` repositories + Zod contracts.
-- Remote Supabase apply + production verification pending credentials.
+- Remote Supabase VERIFIED: migrations applied to project gqmnohpjnqlckvnbmpdk, 16/16 anon RLS checks pass, admin bootstrapped.

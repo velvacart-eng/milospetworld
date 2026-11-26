@@ -126,13 +126,22 @@ switching so RLS genuinely applies).
 `next build` ✅ — admin routes added (`/admin`, `/admin/login`,
 `/admin/forgot-password`, `/admin/reset-password`), all `noindex`.
 
-## 16–17. Supabase connectivity / remote migrations
+## 16–17. Supabase connectivity / remote migrations — VERIFIED
 
-**Pending.** `.env.local` was absent at report time; user was asked to
-create it (URL-encoding note for `@`/`#` in password provided). Remote
-apply + RLS verification blocked on credentials — see
-`docs/SUPABASE_SETUP.md` for exact steps. No production connectivity is
-claimed.
+- Project ref: `gqmnohpjnqlckvnbmpdk` (verified via `NEXT_PUBLIC_SUPABASE_URL`).
+- All 16 migrations applied remotely via `scripts/migrate-remote.mjs`
+  (DATABASE_URL pooler): 76 tables, 5 views, 158 policies, 4 storage
+  buckets created, reference data seeded, 0 enabled feature flags.
+- Remote RLS verification (`scripts/verify-remote-rls.mjs`, anon key via
+  PostgREST): **16/16 checks pass** — internal tables denied/empty,
+  public projections empty-but-readable, taxonomy readable, private
+  research bucket inaccessible.
+- Vercel env vars set on both projects (`milospetworld`,
+  `milospetworld-qo65`), production + preview: Supabase URL, anon key,
+  service-role key (server-only), site URL.
+- First admin bootstrapped: `hexkeyllc@gmail.com` invited via Supabase
+  Auth and granted `super_admin` via `admin_bootstrap` (idempotent,
+  audit-logged). User must complete the emailed set-password link.
 
 ## 18. Security findings
 
@@ -155,17 +164,20 @@ No known open findings; `npm audit --omit=dev` clean.
 
 ## 20. Required operator actions
 
-1. Create `.env.local` (see earlier instructions; URL-encode `@`→`%40`,
-   `#`→`%23` in `DATABASE_URL` password) and share project ref.
-2. Apply migrations to the remote project (`supabase db push` or psql loop).
-3. Configure Auth: disable sign-ups, set reset redirect, Site URL.
-4. Run `admin_bootstrap(p_email => '…')` as service_role.
-5. Re-run remote verification; then SPEC-04 may begin.
+1. ✅ Done: `.env.local` created; migrations applied remotely; Vercel env
+   vars set; `admin_bootstrap` executed for `hexkeyllc@gmail.com`.
+2. **User**: complete the Supabase invite email (set password) → sign in
+   at `https://milospetworld.com/admin` once the next deploy picks up env
+   vars (redeploy may be needed).
+3. **User (dashboard)**: Authentication → disable public sign-ups; set
+   Site URL `https://milospetworld.com`; add
+   `https://milospetworld.com/admin/reset-password` to redirect allowlist.
+4. SPEC-04 may begin after merge approval.
 
 ## 21. SPEC-04 readiness
 
-Schema supports catalogue UI: `public_products`,
-`public_product_categories`, `public_product_offers`, `public_content`,
-`public_comparisons` views + typed repositories (`src/lib/db/*`).
-Recommendation: **ready pending remote verification** — SPEC-04 should
-not start until migrations are confirmed on the real project.
+**Ready.** Remote schema verified live; public projections + typed
+repositories in place; admin auth operational pending the user's
+set-password completion. SPEC-04 can consume `public_products`,
+`public_product_offers`, `public_content`, `public_comparisons` via
+`src/lib/db/*`. Awaiting merge approval.
