@@ -60,7 +60,7 @@ _Last updated: SPEC-02 homepage + navigation (PR #2, pending merge)._
 - No auth flows, admin dashboard, AI pipeline, affiliate tracking,
   checkout, accounts — all feature-flagged OFF
 
-## SPEC-03 — Database, Auth, RLS (in progress → see SPEC-03_IMPLEMENTATION_REPORT.md)
+## SPEC-03 — Database, Auth, RLS (implemented; remote Supabase verification pending)
 
 - Migrations 0002–0016 applied and verified on real PostgreSQL (PGlite):
   76 tables, 5 public views, 24 functions, 158 RLS policies.
