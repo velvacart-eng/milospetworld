@@ -156,6 +156,27 @@ export default async function DogCategoryPage({
         </Container>
       </Section>
 
+      {/* Related guides — hidden until real published guides exist */}
+      {content?.relatedGuides && content.relatedGuides.length > 0 && (
+        <Section className="pt-0">
+          <Container className="max-w-4xl">
+            <h2 className="text-xl font-bold text-charcoal">Related guides</h2>
+            <ul className="mt-4 space-y-2">
+              {content.relatedGuides.map((guide) => (
+                <li key={guide.href}>
+                  <Link
+                    href={guide.href}
+                    className="font-semibold text-primary hover:underline"
+                  >
+                    {guide.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Container>
+        </Section>
+      )}
+
       {/* Related categories */}
       {relatedCats.length > 0 && (
         <Section className="bg-white pt-0">

@@ -1,6 +1,8 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
-import { dogCategories } from "@/config/site";
+import { dogCategories, siteConfig } from "@/config/site";
+import { pageMetadata } from "@/lib/seo";
 import {
   BedDouble,
   Cpu,
@@ -12,6 +14,12 @@ import {
   Utensils,
   type LucideIcon,
 } from "lucide-react";
+
+export const metadata: Metadata = pageMetadata({
+  title: "Dog Product Categories",
+  description: `Browse all dog product categories on ${siteConfig.name} — training, toys, grooming, feeding, travel, smart tech and comfort, each researched to the same evidence standard.`,
+  path: "/dogs",
+});
 
 const categoryIcons: Record<string, LucideIcon> = {
   training: GraduationCap,

@@ -13,6 +13,8 @@ export type CategoryPageContent = {
   safetyConsiderations: string[];
   /** Slugs of related categories (must exist in dogCategories). */
   relatedCategories: string[];
+  /** Related guides — populated only when real published guides exist. */
+  relatedGuides?: { title: string; href: string }[];
 };
 
 export const categoryPageContent: Record<string, CategoryPageContent> = {

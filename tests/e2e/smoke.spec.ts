@@ -19,6 +19,45 @@ test.describe("homepage", () => {
     await page.goto("/");
     await expect(page.getByText(/Affiliate disclosure/i).first()).toBeVisible();
   });
+
+  test("hero CTAs navigate to real routes", async ({ page }) => {
+    await page.goto("/");
+    const hero = page.locator("main").first();
+    await expect(hero.getByRole("link", { name: "Explore Dog Essentials" })).toHaveAttribute(
+      "href",
+      "/dogs",
+    );
+    await expect(hero.getByRole("link", { name: "How We Research", exact: true })).toHaveAttribute(
+      "href",
+      "/how-we-research",
+    );
+  });
+
+  test("brand asset fallback renders while photography is pending", async ({ page }) => {
+    await page.goto("/");
+    // No authorized hero photo yet — original SVG/CSS fallback must render
+    await expect(page.locator("img[src='/brand/logo-horizontal.svg']").first()).toBeVisible();
+  });
+
+  test("no broken image references", async ({ page }) => {
+    await page.goto("/");
+    const broken = await page.evaluate(() =>
+      Array.from(document.images)
+        .filter((img) => !img.complete || img.naturalWidth === 0)
+        .map((img) => img.currentSrc || img.src),
+    );
+    expect(broken).toEqual([]);
+  });
+
+  test("homepage has canonical URL and unique metadata", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      /milospetworld\.com\/?$/,
+    );
+    const description = await page.locator('meta[name="description"]').getAttribute("content");
+    expect(description).toBeTruthy();
+  });
 });
 
 test.describe("dog category page", () => {
@@ -61,6 +100,8 @@ test.describe("SEO infrastructure", () => {
     expect(response?.status()).toBe(200);
     const body = await page.textContent("body");
     expect(body).toContain("/dogs");
+    expect(body).toContain("/dogs/training");
+    expect(body).toContain("/dogs/beds-comfort");
     expect(body).not.toContain("/cart");
     expect(body).not.toContain("/checkout");
   });
