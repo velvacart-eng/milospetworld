@@ -25,7 +25,9 @@ test.describe("dog category page", () => {
   test("loads a category page with honest empty state", async ({ page }) => {
     await page.goto("/dogs/training");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Training");
-    await expect(page.getByText(/currently evaluating|researching/i)).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /researching/i }),
+    ).toBeVisible();
   });
 });
 
@@ -76,7 +78,10 @@ test.describe("mobile navigation", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
     await page.getByRole("button", { name: /open menu/i }).click();
-    await expect(page.getByRole("navigation", { name: "Mobile" })).toBeVisible();
-    await expect(page.getByRole("link", { name: /Toys & Enrichment/i })).toBeVisible();
+    const mobileNav = page.getByRole("navigation", { name: "Mobile" });
+    await expect(mobileNav).toBeVisible();
+    await expect(
+      mobileNav.getByRole("link", { name: /Toys & Enrichment/i }),
+    ).toBeVisible();
   });
 });
