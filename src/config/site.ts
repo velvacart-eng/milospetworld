@@ -53,6 +53,41 @@ export const dogCategories = [
   },
 ] as const;
 
+/**
+ * Problem-oriented discovery needs. Each maps to a genuinely relevant
+ * implemented category page — never to empty coming-soon pages.
+ */
+export const shopByNeeds = [
+  {
+    slug: "keep-my-dog-entertained",
+    name: "Keep My Dog Entertained",
+    href: "/dogs/toys-enrichment",
+  },
+  { slug: "train-my-new-puppy", name: "Train My New Puppy", href: "/dogs/training" },
+  { slug: "manage-shedding", name: "Manage Shedding", href: "/dogs/grooming" },
+  { slug: "keep-paws-clean", name: "Keep Paws Clean", href: "/dogs/grooming" },
+  { slug: "improve-feeding-routines", name: "Improve Feeding Routines", href: "/dogs/feeding" },
+  { slug: "monitor-my-dog", name: "Monitor My Dog", href: "/dogs/smart-tech" },
+  { slug: "travel-with-my-dog", name: "Travel With My Dog", href: "/dogs/walking-travel" },
+  { slug: "comfortable-space", name: "Create a Comfortable Space", href: "/dogs/beds-comfort" },
+  { slug: "improve-leash-manners", name: "Improve Leash Manners", href: "/dogs/training" },
+  { slug: "affordable-essentials", name: "Find Affordable Essentials", href: "/dogs" },
+  { slug: "prepare-for-a-new-puppy", name: "Prepare for a New Puppy", href: "/dogs/training" },
+  { slug: "gifts-for-dog-lovers", name: "Find Gifts for Dog Lovers", href: "/dogs" },
+] as const;
+
+/** Happy Pet Journal content categories (SPEC-02 §17). */
+export const journalCategories = [
+  "Training & Behavior",
+  "Play & Enrichment",
+  "Grooming & Hygiene",
+  "Feeding Routines",
+  "Walking & Travel",
+  "Pet Technology",
+  "New Puppy Essentials",
+  "Everyday Pet Care",
+] as const;
+
 export type NavItem = {
   label: string;
   href: string;

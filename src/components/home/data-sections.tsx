@@ -6,6 +6,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { ProductCard, type ProductCardData } from "@/components/products/product-card";
 import { ArticleCard, type ArticleCardData } from "@/components/content/article-card";
 import { ArrowRight } from "lucide-react";
+import { journalCategories } from "@/config/site";
 
 /**
  * Data-driven homepage sections. Each returns null when it has no genuine
@@ -101,10 +102,17 @@ export function JournalSection({ articles }: { articles: ArticleCardData[] }) {
         <SectionHeader
           eyebrow="The Happy Pet Journal"
           title="Stories & field notes"
-          description="Practical dog care writing from the Milo's Pet World team."
+          description="Practical dog care writing across training, play, grooming, feeding, travel and everyday care."
           href="/journal"
           linkLabel="Visit the journal"
         />
+        <div className="mt-6 flex flex-wrap gap-2">
+          {journalCategories.map((cat) => (
+            <Badge key={cat} variant="outline">
+              {cat}
+            </Badge>
+          ))}
+        </div>
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {articles.map((a) => (
             <ArticleCard key={a.slug} article={{ ...a, basePath: "/journal" }} />
@@ -157,12 +165,13 @@ export function NewsletterSection({ enabled }: { enabled: boolean }) {
           <Badge variant="honey" className="mb-4">
             Newsletter
           </Badge>
-          <Heading level={2}>Get the good stuff, monthly</Heading>
+          <Heading level={2}>Join Milo&apos;s World</Heading>
           <p className="mx-auto mt-3 max-w-md text-muted-foreground">
-            New research, seasonal buying guides and honest product updates — no spam, unsubscribe
-            anytime.
+            Get helpful pet tips, product discoveries and practical ideas for a happier life with
+            your best friend.
           </p>
-          {/* Signup form ships with email integration (SPEC-17+) */}
+          {/* Subscription UI renders only when a consent-aware backend is configured (SPEC-17+).
+              No email capture, no fake subscriber counts. */}
         </div>
       </Container>
     </Section>

@@ -5,12 +5,6 @@ import { Wordmark } from "@/components/brand/wordmark";
 import { MobileNav } from "./mobile-nav";
 import { DesktopNav } from "./desktop-nav";
 
-const trustLinks = [
-  { label: "Editorial Policy", href: "/editorial-policy" },
-  { label: "How We Research", href: "/how-we-research" },
-  { label: "Affiliate Disclosure", href: "/affiliate-disclosure" },
-] as const;
-
 export function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-cream/95 backdrop-blur">
@@ -67,11 +61,19 @@ export function Footer() {
           </p>
         </div>
 
-        <nav aria-label="Dogs">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-white">Dogs</h2>
+        <nav aria-label="Explore">
+          <h2 className="text-sm font-bold uppercase tracking-wider text-white">Explore</h2>
           <ul className="mt-4 space-y-2.5 text-sm">
+            <li>
+              <Link
+                href="/dogs"
+                className="font-semibold text-white/90 transition-colors hover:text-honey"
+              >
+                Dogs
+              </Link>
+            </li>
             {dogCategories.map((child) => (
-              <li key={child.href}>
+              <li key={child.href} className="ml-3">
                 <Link href={child.href} className="transition-colors hover:text-honey">
                   {child.name}
                 </Link>
@@ -80,39 +82,14 @@ export function Footer() {
           </ul>
         </nav>
 
-        <nav aria-label="Discover">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-white">Discover</h2>
+        <nav aria-label="About">
+          <h2 className="text-sm font-bold uppercase tracking-wider text-white">About</h2>
           <ul className="mt-4 space-y-2.5 text-sm">
             {[
-              { label: "Product Discovery", href: "/products" },
-              { label: "Shop by Need", href: "/shop-by-need" },
-              { label: "Buying Guides", href: "/guides" },
-              { label: "Comparisons", href: "/compare" },
-              { label: "Pet Tools", href: "/tools" },
-              { label: "Happy Pet Journal", href: "/journal" },
-            ].map((link) => (
-              <li key={link.href}>
-                <Link href={link.href} className="transition-colors hover:text-honey">
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <nav aria-label="Trust">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-white">Trust</h2>
-          <ul className="mt-4 space-y-2.5 text-sm">
-            {trustLinks.map((link) => (
-              <li key={link.href}>
-                <Link href={link.href} className="transition-colors hover:text-honey">
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-            {[
-              { label: "Meet Milo", href: "/meet-milo" },
               { label: "About Us", href: "/about" },
+              { label: "Meet Milo", href: "/meet-milo" },
+              { label: "How We Research", href: "/how-we-research" },
+              { label: "Editorial Policy", href: "/editorial-policy" },
               { label: "Contact", href: "/contact" },
             ].map((link) => (
               <li key={link.href}>
@@ -122,6 +99,28 @@ export function Footer() {
               </li>
             ))}
           </ul>
+        </nav>
+
+        <nav aria-label="Transparency">
+          <h2 className="text-sm font-bold uppercase tracking-wider text-white">Transparency</h2>
+          <ul className="mt-4 space-y-2.5 text-sm">
+            {[
+              { label: "Affiliate Disclosure", href: "/affiliate-disclosure" },
+              { label: "Privacy Policy", href: "/privacy-policy" },
+              { label: "Terms", href: "/terms" },
+              { label: "Cookie Policy", href: "/cookie-policy" },
+            ].map((link) => (
+              <li key={link.href}>
+                <Link href={link.href} className="transition-colors hover:text-honey">
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 text-xs leading-relaxed text-white/50">
+            Independent dog product research. We never accept payment for placement — commissions
+            are always disclosed.
+          </p>
         </nav>
       </Container>
 

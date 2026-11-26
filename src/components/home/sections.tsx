@@ -5,15 +5,21 @@ import { Heading } from "@/components/ui/heading";
 import { ButtonLink } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { CategoryCard } from "@/components/products/category-card";
-import { dogCategories, siteConfig } from "@/config/site";
+import { dogCategories, shopByNeeds, siteConfig } from "@/config/site";
 import {
   ArrowRight,
   BookOpen,
   ClipboardCheck,
   GraduationCap,
+  HeartHandshake,
   Map,
+  Puzzle,
+  Scale,
   ShieldCheck,
   Sparkles,
+  Bone,
+  Home,
+  Gift,
   type LucideIcon,
 } from "lucide-react";
 
@@ -22,23 +28,31 @@ import {
 const principles = [
   {
     icon: ClipboardCheck,
-    title: "Researched, not guessed",
-    text: "Every recommendation is backed by documented evidence and real-world evaluation.",
+    title: "Thoughtful Research",
+    text: "Every recommendation is built on documented evidence — not hunches or commission rates.",
+    href: "/how-we-research",
+    linkLabel: "Our methodology",
   },
   {
-    icon: GraduationCap,
-    title: "Humane training first",
-    text: "Reward-based, force-free methods are the standard for every training pick.",
+    icon: HeartHandshake,
+    title: "Pet-First Approach",
+    text: "Your dog's wellbeing drives every assessment. Products serve the pet, not the other way around.",
+    href: "/about",
+    linkLabel: "Why we exist",
+  },
+  {
+    icon: Scale,
+    title: "Transparent Comparisons",
+    text: "Side-by-side verdicts show trade-offs honestly — including where cheaper wins.",
+    href: "/compare",
+    linkLabel: "How we compare",
   },
   {
     icon: ShieldCheck,
-    title: "Safety flagged early",
-    text: "Recalls, hazards and breed risks are disclosed before you ever reach a buy link.",
-  },
-  {
-    icon: Sparkles,
-    title: "Human-approved always",
-    text: "AI assists our research — a human editor approves everything we publish.",
+    title: "Honest Recommendations",
+    text: "If a product doesn't earn a spot, we say so — and we disclose exactly how we earn.",
+    href: "/affiliate-disclosure",
+    linkLabel: "How we earn",
   },
 ] as const;
 
@@ -47,19 +61,43 @@ export function PrinciplesStrip() {
     <section className="border-b border-border bg-white">
       <Container className="grid gap-6 py-10 sm:grid-cols-2 lg:grid-cols-4">
         {principles.map((p) => (
-          <div key={p.title} className="flex gap-3">
+          <Link
+            key={p.title}
+            href={p.href}
+            className="group flex gap-3 rounded-[var(--radius-card)] p-2 transition-colors hover:bg-soft-green"
+          >
             <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-soft-green text-primary">
               <p.icon className="size-5" aria-hidden />
             </span>
             <div>
-              <h2 className="text-sm font-bold text-charcoal">{p.title}</h2>
+              <h2 className="text-sm font-bold text-charcoal group-hover:text-primary">
+                {p.title}
+              </h2>
               <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{p.text}</p>
+              <span className="mt-1.5 inline-block text-xs font-semibold text-primary">
+                {p.linkLabel} →
+              </span>
             </div>
-          </div>
+          </Link>
         ))}
       </Container>
     </section>
   );
+}
+
+/** Original icon fallback per category until authorized photography ships. */
+function CategoryIcon({ slug }: { slug: string }) {
+  const icons: Record<string, LucideIcon> = {
+    training: GraduationCap,
+    "toys-enrichment": Puzzle,
+    grooming: Sparkles,
+    feeding: BookOpen,
+    "walking-travel": Map,
+    "smart-tech": ClipboardCheck,
+    "beds-comfort": Home,
+  };
+  const Icon = icons[slug] ?? ArrowRight;
+  return <Icon className="size-9 text-primary/50" aria-hidden />;
 }
 
 /* ── Explore by category ────────────────────────────────────────── */
@@ -85,7 +123,7 @@ export function ExploreByCategory() {
         </div>
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {dogCategories.map((cat) => (
-            <CategoryCard key={cat.slug} {...cat} />
+            <CategoryCard key={cat.slug} {...cat} icon={<CategoryIcon slug={cat.slug} />} />
           ))}
         </div>
       </Container>
@@ -95,67 +133,23 @@ export function ExploreByCategory() {
 
 /* ── Discover by need ───────────────────────────────────────────── */
 
-type NeedCard = {
-  title: string;
-  description: string;
-  href: string;
-  icon: LucideIcon;
-};
-
 /**
- * Problem-oriented entry points. Every card links to a real implemented
- * category page — no dead ends, no fabricated collections.
+ * Icons for each need, keyed by slug — purely decorative mapping.
  */
-const needCards: NeedCard[] = [
-  {
-    title: "Raising a puppy",
-    description: "Foundations for training, chewing and settling in — start here.",
-    href: "/dogs/training",
-    icon: GraduationCap,
-  },
-  {
-    title: "Heavy-duty play",
-    description: "Toys and enrichment built for determined chewers.",
-    href: "/dogs/toys-enrichment",
-    icon: Sparkles,
-  },
-  {
-    title: "Coat & skin care",
-    description: "Grooming routines and products for a healthy coat.",
-    href: "/dogs/grooming",
-    icon: ShieldCheck,
-  },
-  {
-    title: "Better mealtimes",
-    description: "Bowls, slow feeders and hydration for happier eating.",
-    href: "/dogs/feeding",
-    icon: BookOpen,
-  },
-  {
-    title: "Adventures outside",
-    description: "Harnesses, leashes and travel gear for every outing.",
-    href: "/dogs/walking-travel",
-    icon: Map,
-  },
-  {
-    title: "Stay connected",
-    description: "Trackers and smart tech for peace of mind.",
-    href: "/dogs/smart-tech",
-    icon: ClipboardCheck,
-  },
-  {
-    title: "Senior comfort",
-    description: "Supportive beds and cozy rest for older dogs.",
-    href: "/dogs/beds-comfort",
-    icon: ShieldCheck,
-  },
-  {
-    title: "All dog categories",
-    description: "Browse the full researched catalogue by category.",
-    href: "/dogs",
-    icon: ArrowRight,
-  },
-];
+const needIcons: Record<string, LucideIcon> = {
+  "keep-my-dog-entertained": Puzzle,
+  "train-my-new-puppy": GraduationCap,
+  "manage-shedding": Sparkles,
+  "keep-paws-clean": ShieldCheck,
+  "improve-feeding-routines": BookOpen,
+  "monitor-my-dog": ClipboardCheck,
+  "travel-with-my-dog": Map,
+  "comfortable-space": Home,
+  "improve-leash-manners": Bone,
+  "affordable-essentials": Scale,
+  "prepare-for-a-new-puppy": HeartHandshake,
+  "gifts-for-dog-lovers": Gift,
+};
 
 export function DiscoverByNeed() {
   return (
@@ -167,28 +161,28 @@ export function DiscoverByNeed() {
           </Badge>
           <Heading level={2}>Start with the problem, not the product</Heading>
           <p className="mt-3 text-muted-foreground">
-            The best dog products solve real problems. Pick where you are — we&apos;ll point you to
-            the right researched category.
+            The best dog products solve real problems. Pick what you&apos;re working on — we&apos;ll
+            point you to the right researched category.
           </p>
         </div>
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {needCards.map((need) => (
-            <Link
-              key={need.title}
-              href={need.href}
-              className="group rounded-[var(--radius-card)] border border-border bg-cream p-5 transition-shadow hover:shadow-[var(--shadow-popover)]"
-            >
-              <span className="flex size-10 items-center justify-center rounded-xl bg-soft-green text-primary">
-                <need.icon className="size-5" aria-hidden />
-              </span>
-              <h3 className="mt-3 font-bold text-charcoal group-hover:text-primary">
-                {need.title}
-              </h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                {need.description}
-              </p>
-            </Link>
-          ))}
+          {shopByNeeds.map((need) => {
+            const Icon = needIcons[need.slug] ?? ArrowRight;
+            return (
+              <Link
+                key={need.slug}
+                href={need.href}
+                className="group rounded-[var(--radius-card)] border border-border bg-cream p-5 transition-shadow hover:shadow-[var(--shadow-popover)]"
+              >
+                <span className="flex size-10 items-center justify-center rounded-xl bg-soft-green text-primary">
+                  <Icon className="size-5" aria-hidden />
+                </span>
+                <h3 className="mt-3 font-bold text-charcoal group-hover:text-primary">
+                  {need.name}
+                </h3>
+              </Link>
+            );
+          })}
         </div>
       </Container>
     </Section>
@@ -197,21 +191,30 @@ export function DiscoverByNeed() {
 
 /* ── Dog training resources ─────────────────────────────────────── */
 
-const trainingLinks = [
+const trainingTopics = [
   {
-    title: "Training products",
-    description: "Clickers, treat pouches and reward gear — researched for real-world use.",
-    href: "/dogs/training",
+    title: "Puppy training",
+    description: "First weeks and months — socialization, potty basics and early manners.",
   },
   {
-    title: "How we research",
-    description: "Our evidence methodology, from candidate selection to publication.",
-    href: "/how-we-research",
+    title: "Basic obedience",
+    description: "Sit, stay, down and leave-it — the foundation everything else builds on.",
   },
   {
-    title: "Buying guides",
-    description: "Step-by-step guides to choosing the right gear for your dog.",
-    href: "/guides",
+    title: "Reward-based training",
+    description: "Why positive reinforcement outperforms corrections — and how to use it well.",
+  },
+  {
+    title: "Recall",
+    description: "Coming-when-called that actually works around distractions.",
+  },
+  {
+    title: "Leash manners",
+    description: "Loose-leash walking without the pulling battles.",
+  },
+  {
+    title: "Enrichment activities",
+    description: "Mental exercise that tires a dog out better than another walk.",
   },
 ] as const;
 
@@ -226,25 +229,26 @@ export function TrainingResources() {
             </Badge>
             <Heading level={2}>Better training starts with better resources</Heading>
             <p className="mt-4 leading-relaxed text-muted-foreground">
-              Good training is built on humane, reward-based methods and the right tools. Our
-              training coverage focuses on what actually works — for you and your dog.
+              Good training is built on humane, reward-based methods and the right tools. We cover
+              the fundamentals dog owners actually need — and only recommend gear that survives
+              real-world use. Future training programs will pass our editorial and humane-training
+              assessment before we ever mention them.
             </p>
             <ButtonLink href="/dogs/training" className="mt-6" variant="outline">
               Explore training gear <ArrowRight className="size-4" />
             </ButtonLink>
           </div>
-          <div className="grid gap-4 sm:grid-cols-1">
-            {trainingLinks.map((link) => (
+          <div className="grid gap-3 sm:grid-cols-2">
+            {trainingTopics.map((topic) => (
               <Link
-                key={link.href}
-                href={link.href}
-                className="group flex items-center justify-between gap-4 rounded-[var(--radius-card)] border border-border bg-white p-5 shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-popover)]"
+                key={topic.title}
+                href="/dogs/training"
+                className="group rounded-[var(--radius-card)] border border-border bg-white p-5 shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-popover)]"
               >
-                <div>
-                  <h3 className="font-bold text-charcoal group-hover:text-primary">{link.title}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">{link.description}</p>
-                </div>
-                <ArrowRight className="size-5 shrink-0 text-primary transition-transform group-hover:translate-x-1" />
+                <h3 className="font-bold text-charcoal group-hover:text-primary">{topic.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                  {topic.description}
+                </p>
               </Link>
             ))}
           </div>
@@ -257,33 +261,69 @@ export function TrainingResources() {
 /* ── About strip ────────────────────────────────────────────────── */
 
 export function AboutStrip() {
+  const trustPoints = [
+    {
+      title: "What we do",
+      text: "Independent product discovery for dogs — assessments, comparisons and guides you can actually use.",
+    },
+    {
+      title: "How we research",
+      text: "Evidence first: specs, studies, owner feedback and safety data — clearly labeled by claim type. Genuine hands-on testing is always identified as such.",
+    },
+    {
+      title: "How we earn",
+      text: "Disclosed affiliate partnerships fund the research. Commissions never touch scores or rankings.",
+    },
+    {
+      title: "Why it matters",
+      text: "Pet wellbeing comes before commissions — always. If a product doesn't earn its spot, it doesn't get one.",
+    },
+  ] as const;
+
+  const trustLinks = [
+    { label: "About us", href: "/about" },
+    { label: "Editorial policy", href: "/editorial-policy" },
+    { label: "How we research", href: "/how-we-research" },
+    { label: "Affiliate disclosure", href: "/affiliate-disclosure" },
+  ] as const;
+
   return (
     <Section className="bg-charcoal text-white">
-      <Container className="grid items-center gap-8 lg:grid-cols-[1fr_auto]">
+      <Container>
         <div className="max-w-2xl">
           <Badge variant="honey" className="mb-4">
-            About {siteConfig.name}
+            Why {siteConfig.name}
           </Badge>
           <Heading level={2} className="text-white">
-            An independent research publication that happens to recommend products
+            Pet wellbeing comes before commissions
           </Heading>
           <p className="mt-4 leading-relaxed text-white/75">
-            We&apos;re dog people who got tired of guessing. {siteConfig.name} researches, compares
-            and explains dog products — funded by disclosed affiliate partnerships, governed by a
-            strict editorial policy, and always honest about how we earn.
+            {siteConfig.name} is an independent research publication for dog owners. We evaluate
+            products against evidence — not affiliate payouts — and every assessment states plainly
+            what we tested ourselves versus what we sourced.
           </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <ButtonLink href="/about" variant="honey">
-              Our story
-            </ButtonLink>
-            <ButtonLink
-              href="/meet-milo"
-              variant="outline"
-              className="border-white/25 bg-transparent text-white hover:bg-white/10"
+        </div>
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {trustPoints.map((point) => (
+            <div
+              key={point.title}
+              className="rounded-[var(--radius-card)] border border-white/10 bg-white/5 p-5"
             >
-              Meet Milo
-            </ButtonLink>
-          </div>
+              <h3 className="font-bold text-white">{point.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-white/70">{point.text}</p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3">
+          {trustLinks.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className="text-sm font-semibold text-honey hover:underline"
+            >
+              {link.label} →
+            </Link>
+          ))}
         </div>
       </Container>
     </Section>
