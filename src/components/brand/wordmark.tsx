@@ -19,7 +19,7 @@ export function Wordmark({ className }: { className?: string }) {
         alt={siteConfig.name}
         width={722}
         height={204}
-        className="h-9 w-auto sm:h-10"
+        className="h-10 w-auto sm:h-11"
         priority={false}
       />
       <span className="hidden text-[10px] font-bold uppercase tracking-[0.18em] text-honey lg:block">

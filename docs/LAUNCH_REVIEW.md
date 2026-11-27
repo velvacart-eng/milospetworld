@@ -74,3 +74,9 @@ Full UUIDs in DB (`media_generation_assets`). Licenses verified at source; manif
 7. Post-launch: re-run recall check quarterly; re-verify prices when affiliate accounts go live.
 
 No paid services used; no merges or publishing performed.
+
+## 5. Assessment drafts (2026-11-27)
+
+10 draft `product_assessment` content items created via `scripts/draft-assessments.mjs` — all `workflow_status=draft`, versions `draft`, profiles frozen-safe. Verdicts: recommended ×5 (KONG Classic, Chuckit! Ultra Ball, Fun Feeder Slo Bowl, Ruffwear Front Range, Clik-R Clicker), recommended_with_caveats ×5 (Hide A Squirrel, Replendish, Gentle Leader, Hertzko Slicker, Four Paws Trimmers). Each has `content_products` subject link, evidence+source citations, structured profile fields ({text,basis}), safety notes, evidence_confidence=moderate. `public_product_assessments` count remains 0 — drafts invisible until the authorized review→publish workflow runs (requires delegated editor identity; see issue #6).
+
+SKU imagery: Openverse commercial-license sweep found no genuine product images for the 10 SKUs — coverage 0 by design; do not substitute generic photos. Authorized product imagery expected from manufacturer media kits or affiliate image feeds once accounts are approved.
