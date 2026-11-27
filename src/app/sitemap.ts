@@ -8,6 +8,7 @@ const staticRoutes = [
   "",
   "/dogs",
   "/products",
+  "/training",
   "/shop-by-need",
   "/brands",
   "/about",

@@ -112,11 +112,18 @@ const allNavSections: readonly NavEntry[] = [
     href: "/dogs",
     megaMenu: true,
     available: true,
-    children: dogCategories.map((c) => ({
-      label: c.name,
-      href: c.href,
-      description: c.description,
-    })),
+    children: [
+      ...dogCategories.map((c) => ({
+        label: c.name,
+        href: c.href,
+        description: c.description,
+      })),
+      {
+        label: "Online Training Programs",
+        href: "/training",
+        description: "Reward-based courses, academies and apps — reviewed honestly.",
+      },
+    ],
   },
   { label: "Dog Care Guides", href: "/guides", available: true },
   { label: "About Milo", href: "/meet-milo", available: true },

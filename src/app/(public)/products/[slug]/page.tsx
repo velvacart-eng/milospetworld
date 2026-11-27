@@ -421,13 +421,29 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
                         </span>
                       )}
                     </span>
-                    <span className="text-muted-foreground">
-                      {o.price_amount_minor !== null &&
-                        `${new Intl.NumberFormat("en-US", {
-                          style: "currency",
-                          currency: o.price_currency ?? o.market_currency ?? "USD",
-                        }).format(o.price_amount_minor / 100)}`}
-                      {o.availability ? ` · ${o.availability}` : ""}
+                    <span className="flex items-center gap-3 text-muted-foreground">
+                      <span>
+                        {o.price_amount_minor !== null &&
+                          `${new Intl.NumberFormat("en-US", {
+                            style: "currency",
+                            currency: o.price_currency ?? o.market_currency ?? "USD",
+                          }).format(o.price_amount_minor / 100)}`}
+                        {o.availability ? ` · ${o.availability}` : ""}
+                      </span>
+                      {o.affiliate_url ? (
+                        <a
+                          href={o.affiliate_url}
+                          target="_blank"
+                          rel="sponsored noopener noreferrer"
+                          className="rounded-full bg-primary px-3 py-1 text-xs font-bold text-white transition-colors hover:bg-primary-dark"
+                        >
+                          View deal
+                        </a>
+                      ) : (
+                        <span className="rounded-full border border-border px-3 py-1 text-xs font-semibold">
+                          Affiliate link pending
+                        </span>
+                      )}
                     </span>
                   </li>
                 ))}

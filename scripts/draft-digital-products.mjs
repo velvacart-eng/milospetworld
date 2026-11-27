@@ -230,8 +230,8 @@ ${"RECALL: digital product — no physical goods, recall check not applicable."}
     notes: "CLAIMS (official site + reviews, 2026-11-27): 300+ videos, forum access, Dog Calming Code, SPCA promotion reported. PRICE: ~$1 trial then ~$27–37/mo or ~$147–198/yr depending on source/date. LIMITATIONS: 'Amichien Bonding'/pack-leader ('alpha') framing — dominance-adjacent philosophy; upsell-heavy funnel per reviews; trainer certifications not prominently listed. SAFETY: no force tools advertised, but pack-leader ideology is scientifically contested — flag for editorial caution. RECALL: n/a digital. AFFILIATE: no public affiliate program found — pending.",
     feats: { format: "membership video library", price_usd: "27-37/mo", subscription_required: true, free_trial: true, live_coaching: false },
     a: {
-      verdict: "recommended_with_caveats",
-      summary: "A huge, cheap video library with an active community — but its pack-leader/'alpha' philosophy is scientifically contested, so we recommend it only with that caveat clearly understood.",
+      verdict: "hold_pending_method_review",
+      summary: "HELD — not for the recommended catalogue. The program uses pack-leader/'alpha' framing that conflicts with our reward-based screen; pending primary-source review of the actual training methods before any recommendation.",
       benefits: [
         { text: "300+ real-session videos covering most behavior problems, plus an active member forum.", basis: "manufacturer" },
         { text: "Low monthly cost after a ~$1 trial — one of the cheapest entry points.", basis: "manufacturer" },
@@ -351,9 +351,9 @@ ${"RECALL: digital product — no physical goods, recall check not applicable."}
 ];
 
 // ---------- Baxter & Bella deliberately EXCLUDED ----------
-// Independent reviews (2026) report dominance-based techniques in parts of
-// the curriculum; per owner directive, aversive/dominance programs are excluded
-// rather than published with caveats. Zak George's Dog Training is free
+// Independent reviews report dominance-based techniques; HELD pending
+// primary-source verification of the training methods — not published with
+// caveats per owner directive. Zak George's Dog Training is free
 // (30 Day Perfect Pup, hosted by Pupford) — not a paid product; covered under
 // pupford-academy instead of a separate paid listing.
 

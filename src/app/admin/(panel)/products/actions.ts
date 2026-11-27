@@ -18,6 +18,7 @@ import {
   specSchema,
   variantSchema,
 } from "@/lib/admin/schemas";
+import { offerUrlAllowed, offerUrlHost } from "@/lib/admin/offer-url";
 
 export interface ProductActionState {
   error?: string;
@@ -371,6 +372,24 @@ export async function saveOfferAction(
   if (!merchantId || !marketId) {
     return { error: "Merchant and market are required for an offer." };
   }
+
+  // Affiliate/deep-link URLs must be HTTPS and point at the merchant's own
+  // domain or a recognised affiliate-network tracking host — blocks typos,
+  // placeholder strings, and off-domain redirects before they reach the DB.
+  const affiliateUrl = String(formData.get("affiliate_url") ?? "").trim();
+  const deepLinkUrl = String(formData.get("deep_link_url") ?? "").trim();
+  if (affiliateUrl || deepLinkUrl) {
+    const { data: merch } = await db.from("merchants").select("website_url").eq("id", merchantId).maybeSingle();
+    const merchantHost = offerUrlHost(merch?.website_url);
+    for (const [label, raw] of [["Affiliate URL", affiliateUrl], ["Deep link URL", deepLinkUrl]] as const) {
+      if (!raw) continue;
+      const host = offerUrlHost(raw);
+      if (!host) return { error: `${label} must be a valid https:// URL.` };
+      if (!offerUrlAllowed(host, merchantHost)) {
+        return { error: `${label} host "${host}" is not the merchant domain or a recognised affiliate-network host.` };
+      }
+    }
+  }
   const payload = {
     product_id: productId,
     variant_id: String(formData.get("variant_id") ?? "") || null,
@@ -387,8 +406,8 @@ export async function saveOfferAction(
       (["in_stock", "out_of_stock", "unknown", "discontinued"] as const).find(
         (v) => v === formData.get("availability"),
       ) ?? "unknown",
-    affiliate_url: String(formData.get("affiliate_url") ?? "").trim() || null,
-    deep_link_url: String(formData.get("deep_link_url") ?? "").trim() || null,
+    affiliate_url: affiliateUrl || null,
+    deep_link_url: deepLinkUrl || null,
     last_verified_at: String(formData.get("last_verified_at") ?? "") || null,
     expires_at: String(formData.get("expires_at") ?? "") || null,
     is_affiliate_eligible: formData.get("is_affiliate_eligible") === "on",
