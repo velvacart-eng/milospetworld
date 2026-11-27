@@ -8,13 +8,26 @@ or external accounts. Ordered by lead time — start the slow ones first.
 | Program | Network | What you get | URL |
 | ------- | ------- | ------------ | --- |
 | Amazon Associates | Amazon | PA-API product images + affiliate links for all Amazon-stocked SKUs (KONG, Chuckit!, Petmate, PetSafe, Hertzko, Four Paws) | affiliate-program.amazon.com |
-| Chewy | Impact or Rakuten | Product images + links (Outward Hound, KONG, Petmate stocked) | chewy.com/affiliate or network dashboard |
-| Petco | (network varies) | Backup coverage | petco.com affiliate page |
+| Chewy | **Impact** (verified 2026-11 — no longer Partnerize) | Product images + links; US rate not published, ~4% commonly reported; Chewy CA publishes 4% | chewy.com/app/content/affiliate → apply via Impact |
+| Direct manufacturers | — | Press kits / image licenses (Outward Hound, KONG, Ruffwear) | see §2 |
 
-Rules: apply with the **live site URL** (milospetworld.vercel.app is fine;
-swap to milospetworld.com after DNS). Have 5 published guides live already
-— that satisfies most "live site" requirements. Do NOT paste affiliate
-links into the site until approval + `offers` records updated.
+**Verified program requirements (checked 2026-11-27):**
+- **Amazon Associates**: site needs original content (~10+ posts — satisfied
+  by the 5 published guides), public About + Privacy pages (both live),
+  and **3 qualifying sales within 180 days** of applying or the account is
+  withdrawn. Personal orders don't count. Apply at
+  affiliate-program.amazon.com with `milospetworld.com` once DNS is live
+  (vercel.app URL works for the application too).
+- **Chewy**: apply through **Impact** only (chewy.com/app/content/affiliate).
+  Websites use the affiliate path; the Creator Track is for social-first
+  creators. No published minimum traffic; Chewy reserves refusal on
+  content-quality grounds — our editorial pages qualify.
+- Petco: optional backup, evaluate after the above two.
+
+Rules: apply with the **live site URL**. Have 5 published guides live
+already — that satisfies most "live site" requirements. Do NOT paste
+affiliate links into the site until approval + `offers` records updated.
+No scraping of affiliate feeds; use official APIs (PA-API, Impact links).
 
 ## 2. Manufacturer image permission requests (drafts — send manually)
 
@@ -43,15 +56,27 @@ PetSafe, Four Paws/United Pet Group, Petmate (Chuckit!), Hertzko.
 
 ## 3. DNS — attach milospetworld.com
 
-1. Vercel → project `milospetworld` → Settings → Domains → add
-   `milospetworld.com` and `www.milospetworld.com`.
-2. At your registrar DNS, add the records Vercel shows (typically:
-   - `A` record `@` → `76.76.21.21`
-   - `CNAME` `www` → `cname.vercel-dns.com`)
-3. Vercel auto-issues SSL once DNS propagates (minutes–48h).
-4. After live, update `siteConfig.url` in `src/config/site.ts` to
-   `https://milospetworld.com` and tell Devin — canonical/sitemap/OG
-   tags follow it.
+**Done (Devin, 2026-11-27):** both `milospetworld.com` and
+`www.milospetworld.com` are added to the Vercel `milospetworld` project.
+Vercel's verification shows the domain is not yet pointing at Vercel —
+registrar DNS still needs the records below.
+
+At your registrar DNS for `milospetworld.com`, add **exactly**:
+
+| Type | Name | Value |
+| ---- | ---- | ----- |
+| A | `@` | `216.198.79.1` |
+| A | `@` | `64.29.17.1` |
+| CNAME | `www` | `c6310010786aef13.vercel-dns-017.com.` |
+
+(alternative for `www`: `cname.vercel-dns.com.` — either works; or point
+nameservers to `ns1.vercel-dns.com` / `ns2.vercel-dns.com` instead of A/CNAME
+records — pick ONE approach, not both.)
+
+Then run: `npx vercel domains verify milospetworld.com` (or tell Devin).
+Vercel auto-issues SSL once DNS propagates (minutes–48h). `siteConfig.url`
+already points at `https://milospetworld.com`, so canonicals/sitemap/OG
+need no code change once DNS is live.
 
 ## 4. Publish the 10 assessments (after your review)
 

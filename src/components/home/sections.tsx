@@ -313,7 +313,7 @@ export function AboutStrip() {
           <Badge variant="honey" className="mb-4">
             Why {siteConfig.name}
           </Badge>
-          <Heading level={2} className="text-white">
+          <Heading level={2} className="text-[#e7a936]">
             Pet wellbeing comes before commissions
           </Heading>
           <p className="mt-4 leading-relaxed text-white/80">
@@ -328,7 +328,7 @@ export function AboutStrip() {
               key={point.title}
               className="rounded-[var(--radius-card)] border border-white/15 bg-white/10 p-5 backdrop-blur-sm transition-colors hover:bg-white/15"
             >
-              <h3 className="font-bold text-white">{point.title}</h3>
+              <h3 className="font-bold text-[#e7a936]">{point.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-white/75">{point.text}</p>
             </div>
           ))}
