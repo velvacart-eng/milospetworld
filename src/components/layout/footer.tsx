@@ -48,18 +48,14 @@ export function Footer() {
     <footer className="mt-auto border-t border-border bg-charcoal text-white/80">
       <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div className="lg:col-span-1">
-          <p className="flex items-center gap-2.5">
-            <span className="inline-flex items-center rounded-lg bg-cream px-3 py-1.5">
-              {/* eslint-disable-next-line @next/next/no-img-element -- local brand asset */}
-              <img
-                src="/graphics/v3/header-logo-v3.webp"
-                alt={siteConfig.name}
-                width={140}
-                height={63}
-                className="h-9 w-auto object-contain"
-              />
-            </span>
-          </p>
+          {/* eslint-disable-next-line @next/next/no-img-element -- local brand asset */}
+          <img
+            src="/graphics/v3/header-logo-v3.webp"
+            alt={siteConfig.name}
+            width={150}
+            height={67}
+            className="w-[150px] object-contain"
+          />
           <p className="mt-1 text-xs font-bold uppercase tracking-[0.18em] text-honey">
             {siteConfig.tagline}
           </p>
