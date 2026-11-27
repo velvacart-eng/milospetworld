@@ -85,12 +85,29 @@ anxiety, positive reinforcement vs dominance.
    `docs/LAUNCH_OPS.md` §3), then Search Console/Bing verification.
 6. **Fact-check** the 5 published guides before driving traffic.
 
+## Owner review dashboard
+
+`/admin/review` (Workspaces → Review) is the consolidated queue: every
+product with lifecycle/editorial status, assessment state, feature/media/
+evidence/offer counts, and computed publication blockers (missing media,
+missing offers, draft statuses). Each row deep-links to the product editor
+(Offers/Editorial tabs), the public preview route, and the assessment page.
+Content items (guides, comparisons, journal) are listed with their workflow
+status and edit links. All actions use normal authenticated permissions —
+nothing is auto-approved.
+
 ## Known evidence gaps (honest list)
 
-- **Product photography**: no licensed SKU images obtained yet — all product
-  cards show the honest "Image coming soon" placeholder. Requests drafted in
-  `docs/SKU_IMAGE_SOURCES.md`; affiliate feeds (Amazon PA-API, Chewy/Impact)
-  unlock once accounts are approved.
+- **Product photography**: no licensed SKU images obtained yet. Every
+  product now has an original branded editorial cover in `product_media`
+  (`source=original-editorial`, approved) — digital programs get a branded
+  program card; physical products get an explicit "Product photo coming
+  soon" placeholder card. These are site-authored graphics, not product
+  photographs and not AI lookalikes. Licensed manufacturer/retailer images
+  should be added via the media workspace when kits arrive; they will sort
+  alongside these covers. Requests drafted in `docs/SKU_IMAGE_SOURCES.md`;
+  affiliate feeds (Amazon PA-API, Chewy/Impact) unlock once accounts are
+  approved.
 - **FAQs**: no dedicated FAQ schema exists; Q&A-style content is covered
   inside assessment bodies (`important_considerations`, trade-offs). A
   product_faqs table can be added later if wanted.

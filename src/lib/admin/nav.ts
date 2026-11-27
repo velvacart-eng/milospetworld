@@ -61,6 +61,19 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     label: "Workspaces",
     items: [
       {
+        href: "/admin/review",
+        label: "Review queue",
+        icon: "dashboard",
+        permissions: [
+          "products.read_internal",
+          "editorial.review",
+          "content.publish",
+          "comparisons.manage",
+          "offers.manage",
+          "affiliates.manage",
+        ],
+      },
+      {
         href: "/admin/markets",
         label: "Markets",
         icon: "markets",
