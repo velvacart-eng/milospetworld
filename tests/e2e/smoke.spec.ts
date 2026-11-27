@@ -33,12 +33,11 @@ test.describe("homepage", () => {
     );
   });
 
-  test("homepage hero renders supplied hero artwork", async ({ page }) => {
+  test("homepage hero renders hero photography", async ({ page }) => {
     await page.goto("/");
-    // Owner-supplied hero-dog banner artwork must render
-    // next/image serves via /_next/image?url=… — match the encoded path
+    // Licensed hero photo must render (images unoptimized → direct src)
     await expect(
-      page.locator("img[src*='hero-dog']").first(),
+      page.locator("img[src*='hero-golden-retriever']").first(),
     ).toBeVisible();
   });
 

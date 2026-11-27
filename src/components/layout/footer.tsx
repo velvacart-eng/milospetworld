@@ -8,7 +8,7 @@ import { SearchButton } from "./search-button";
 
 export function Header() {
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-cream/95 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-white/10 bg-primary/95 text-white backdrop-blur">
       {/* Announcement bar */}
       <div className="bg-primary text-white">
         <Container className="flex h-9 items-center justify-center">
@@ -24,13 +24,13 @@ export function Header() {
         </Container>
       </div>
 
-      <Container className="flex min-h-16 items-center justify-between gap-4 py-2 lg:min-h-[104px]">
-        <Wordmark />
+      <Container className="flex min-h-16 items-center justify-between gap-4 py-2 pl-36 sm:pl-40 lg:min-h-[50px] lg:pl-56">
+        <Wordmark className="absolute left-4 top-[13px] z-[999] text-transparent sm:left-6 lg:left-8" />
 
         {/* Desktop nav with mega menu */}
         <DesktopNav />
 
-        <div className="flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-2">
           <SearchButton />
           <MobileNav />
         </div>

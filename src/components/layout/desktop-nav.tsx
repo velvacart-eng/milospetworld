@@ -59,8 +59,8 @@ function MegaMenu({ item }: { item: NavItem }) {
           closedByEscape.current = false;
         }}
         className={cn(
-          "inline-flex items-center gap-1 rounded-md px-3 py-2 text-sm font-semibold text-charcoal transition-colors hover:bg-soft-green hover:text-primary",
-          open && "bg-soft-green text-primary",
+          "inline-flex items-center gap-1 rounded-md px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/10 hover:text-white",
+          open && "bg-white/10 text-white",
         )}
       >
         {item.label}
@@ -119,7 +119,7 @@ export function DesktopNav() {
             <li key={item.label}>
               <Link
                 href={item.href}
-                className="inline-flex items-center rounded-md px-3 py-2 text-sm font-semibold text-charcoal transition-colors hover:bg-soft-green hover:text-primary"
+                className="inline-flex items-center rounded-md px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/10 hover:text-white"
               >
                 {item.label}
               </Link>

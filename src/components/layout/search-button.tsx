@@ -12,7 +12,7 @@ export function SearchButton() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Search the site"
-        className="hidden h-10 items-center gap-2 rounded-[var(--radius-control)] border border-border bg-white px-4 text-sm font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-charcoal sm:inline-flex"
+        className="hidden h-10 items-center gap-2 rounded-[var(--radius-control)] border border-white/25 bg-white/10 px-4 text-sm font-medium text-white transition-colors hover:bg-white/20 sm:inline-flex"
       >
         <Search className="size-4" aria-hidden />
         Search…
@@ -21,7 +21,7 @@ export function SearchButton() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Search the site"
-        className="inline-flex size-10 items-center justify-center rounded-[var(--radius-control)] text-muted-foreground transition-colors hover:bg-soft-green hover:text-charcoal sm:hidden"
+        className="inline-flex size-10 items-center justify-center rounded-[var(--radius-control)] text-white transition-colors hover:bg-white/10 sm:hidden"
       >
         <Search className="size-5" aria-hidden />
       </button>

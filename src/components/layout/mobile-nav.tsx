@@ -17,7 +17,7 @@ export function MobileNav() {
         <button
           type="button"
           aria-label="Open menu"
-          className="inline-flex size-10 items-center justify-center rounded-md text-charcoal hover:bg-soft-green lg:hidden"
+          className="inline-flex size-10 items-center justify-center rounded-md text-white hover:bg-white/10 lg:hidden"
         >
           <Menu className="size-6" />
         </button>

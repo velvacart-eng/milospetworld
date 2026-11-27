@@ -21,7 +21,7 @@ export function Wordmark({ className }: { className?: string }) {
         alt={siteConfig.name}
         width={304}
         height={136}
-        className="h-14 w-auto rounded-xl object-cover lg:h-[90px]"
+        className="h-14 w-auto object-cover lg:h-[90px]"
         priority={false}
       />
     </Link>
