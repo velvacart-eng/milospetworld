@@ -20,6 +20,11 @@
   name, image, description, brand, offers **only when** a displayable price
   exists. No `Review`, `AggregateRating`, `Offer` price fields are ever
   fabricated — absent data means absent markup.
+- SPEC-05 `/products/[slug]/assessment` (only exists when a published
+  assessment passes every gate): `Article` + `BreadcrumbList` JSON-LD,
+  per-entity metadata from the published version's title/excerpt.
+  Assessments are editorial content — no `Review`/`AggregateRating`
+  markup is emitted for them.
 - `Organization` + `WebSite` JSON-LD site-wide (SPEC-02).
 
 ## Sitemap

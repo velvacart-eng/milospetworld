@@ -43,6 +43,8 @@ granted to `authenticated`/`service_role` only).
 | commercial_assessments(+scores) | none (anon-revoked) | none | `assessments.commercial.read/.write` |
 | content_items / versions / products / categories / citations / redirects | none (versions anon-revoked) | none | `editorial.write` |
 | content_reviews | none (anon-revoked) | none | `editorial.review` insert+read |
+| product_assessment_profiles (0020) | none (anon-revoked) | none | `editorial.write`/`editorial.assess` staff CUD; frozen once version approved+ |
+| media_generation_assets (0020) | none (anon-revoked) | none | `media.manage`/`media.approve` read; insert `media.manage`/`media.generate`; status cols via functions only |
 | publication_records | none | none | `content.publish` read; **writes only via `publish_content_item()`** |
 | comparisons + children | none | none | `comparisons.manage` |
 | ai_providers / ai_models / ai_budget_limits / ai_usage_events / ai_prompt_versions | none | none | `ai.manage` |
@@ -129,7 +131,15 @@ writes: `has_permission`, `has_any_permission`, `has_role`,
 `ai_budget_allows`, `claim_next_job`, `handle_new_user` (trigger),
 `safety_flag_blocks_product` (trigger), `content_versions_immutable`
 (trigger), `scoring_rubric_weights_valid`, `comparison_product_count_valid`,
-`categories_no_cycle`, `set_updated_at`.
+`categories_no_cycle`, `set_updated_at`,
+`media_asset_begin_generation`, `media_asset_mark_staged`,
+`media_asset_submit_for_review`, `media_asset_mark_failed`,
+`review_media_asset`, `publish_media_asset`,
+`media_generation_budget_allows`, `media_generation_budget_reserve`,
+`media_generation_budget_reconcile` (0020),
+`media_generation_reconcile_abandoned`, `media_asset_record_orphan`,
+`media_asset_orphans`, `media_asset_clear_orphan` (0021),
+`assessment_profile_frozen` (trigger).
 
 Trigger functions are revoked from API roles; gate functions are granted to
 `authenticated` + `service_role` (they re-check permissions internally);

@@ -22,6 +22,23 @@ specs" — we do not imply hands-on experience we don't have.
 4. **Humane training** — dog training content prioritizes reward-based,
    force-free methods. Aversive-method products get explicit caution notes.
 
+## Assessments (SPEC-05)
+
+- A product assessment is published `content_items` content
+  (`kind = 'product_assessment'`) plus a structured profile frozen to the
+  exact approved version — see `docs/PRODUCT_ASSESSMENTS.md` and
+  `docs/ASSESSMENT_PUBLICATION.md`.
+- Verdicts, scores and "evidence"/"interpretation" labels must match the
+  underlying citations. `basis: "interpretation"` entries are rendered
+  with an explicit editorial-judgement label.
+- Numerical scores appear only for complete, evidence-sufficient
+  assessments — insufficient evidence means no score, never a guessed one.
+- Unresolved critical safety flags remove published assessments
+  immediately; there is no grace period.
+- AI-assisted imagery (SPEC-05A) is lifestyle/editorial artwork only —
+  it never represents the product itself, a customer, a vet, or a
+  hands-on test, and never replaces authentic product photography.
+
 ## Assets & sources
 
 - Only authorized product images (manufacturer press kits with permission,

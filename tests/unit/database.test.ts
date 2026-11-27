@@ -35,6 +35,21 @@ async function makeUser(role: string | null = null) {
   return id;
 }
 
+/** Enabled provider+model with configured per-image pricing (0022). */
+async function seedImagePricing(costMinor: number | null, key = `prov-${uid().slice(-8)}`) {
+  await asOwner();
+  const [p] = await q(
+    `insert into public.ai_providers (key,name,is_enabled) values ($1,'Test Provider',true) returning id`,
+    [key]
+  );
+  const [m] = await q(
+    `insert into public.ai_models (provider_id,model_key,is_enabled,image_cost_minor)
+     values ($1,'test-model',true,$2::bigint) returning id`,
+    [p.id, costMinor]
+  );
+  return { providerKey: key, modelKey: "test-model", providerId: p.id, modelId: m.id };
+}
+
 describe("migrations & reference data", () => {
   it("applies all migrations and seeds reference data", async () => {
     expect((await q("select count(*)::int c from public.categories where is_active"))[0].c).toBe(7);
@@ -710,5 +725,612 @@ describe("bootstrap & roles", () => {
     // and the new admin actually has permission
     await asUser(db, id);
     expect((await q("select public.has_permission('admin.roles.manage') h"))[0].h).toBe(true);
+  });
+});
+
+describe("SPEC-05 assessments & media pipeline (0020)", () => {
+  // Full editorial path: draft → submit → approve → publish, using the real
+  // permission-checked functions (editor submits, reviewer approves+publishes).
+  async function seedPublishedAssessment(tag: string) {
+    await asOwner();
+    const pet = (await q("select id from public.pet_types where key='dog'"))[0].id;
+    const [p] = await q(
+      `insert into public.products (slug,name,short_description,product_type,pet_type_id,
+         lifecycle_status,editorial_status,safety_review_status)
+       values ($1,$1,'d','physical',$2,'active','published','cleared') returning id`,
+      [`pa-${tag}`, pet]
+    );
+    const [ci] = await q(
+      `insert into public.content_items (kind,slug,title,workflow_status)
+       values ('product_assessment',$1,$1,'draft') returning id`, [`ca-${tag}`]
+    );
+    const [cv] = await q(
+      `insert into public.content_versions (content_item_id,version_number,title,body_markdown,status)
+       values ($1,1,'Assessment body','Verdict: solid.','draft') returning id`, [ci.id]
+    );
+    await q(
+      `insert into public.content_products (content_version_id,product_id,role) values ($1,$2,'subject')`,
+      [cv.id, p.id]
+    );
+    // structured profile while the version is still a draft
+    await q(
+      `insert into public.product_assessment_profiles
+         (content_version_id,verdict,assessment_summary,key_benefits,trade_offs,evidence_confidence)
+       values ($1,'Recommended','A well-rounded choice.',
+         '[{"text":"Durable build","basis":"evidence"}]',
+         '[{"text":"Premium price","basis":"interpretation"}]','moderate')`,
+      [cv.id]
+    );
+    const editor = await makeUser("editor");
+    const reviewer = await makeUser("reviewer");
+    await asUser(db, editor);
+    await exec(`select public.submit_content_version('${cv.id}')`);
+    await asUser(db, reviewer);
+    await exec(`select public.review_content_version('${cv.id}','approved')`);
+    await exec(`select public.publish_content_item('${ci.id}','${cv.id}')`);
+    return { p: p.id as string, ci: ci.id as string, cv: cv.id as string };
+  }
+
+  it("publishes an assessment end-to-end and exposes it publicly", async () => {
+    const f = await seedPublishedAssessment("ok");
+    await asAnon(db);
+    const rows = await q(
+      "select * from public.public_product_assessments where product_id=$1", [f.p]
+    );
+    expect(rows).toHaveLength(1);
+    expect(rows[0].verdict).toBe("Recommended");
+    expect(rows[0].key_benefits[0].basis).toBe("evidence");
+    expect(rows[0].content_slug).toBe("ca-ok");
+    // draft profile edits after approval are frozen
+    await asOwner();
+    await expect(
+      exec(`update public.product_assessment_profiles set verdict='Changed'
+            where content_version_id='${f.cv}'`)
+    ).rejects.toThrow(/frozen|approved/);
+  });
+
+  it("keeps draft/unapproved/unpublished assessments invisible", async () => {
+    await asOwner();
+    const pet = (await q("select id from public.pet_types where key='dog'"))[0].id;
+    const [p] = await q(
+      `insert into public.products (slug,name,product_type,pet_type_id,lifecycle_status,editorial_status,safety_review_status)
+       values ('pa-neg','Neg','physical',$1,'active','published','cleared') returning id`, [pet]
+    );
+    // draft content item — never published
+    const [ciDraft] = await q(
+      `insert into public.content_items (kind,slug,title) values ('product_assessment','ca-draft','D') returning id`
+    );
+    const [cvDraft] = await q(
+      `insert into public.content_versions (content_item_id,version_number,title,status)
+       values ($1,1,'T','draft') returning id`, [ciDraft.id]
+    );
+    await q(`insert into public.content_products (content_version_id,product_id,role) values ($1,$2,'subject')`, [cvDraft.id, p.id]);
+    // approved version but item NOT published (no publication record)
+    const [ciAppr] = await q(
+      `insert into public.content_items (kind,slug,title,workflow_status) values ('product_assessment','ca-appr','A','approved') returning id`
+    );
+    const [cvAppr] = await q(
+      `insert into public.content_versions (content_item_id,version_number,title,status,approved_at)
+       values ($1,1,'T','approved',now()) returning id`, [ciAppr.id]
+    );
+    await q(`insert into public.content_products (content_version_id,product_id,role) values ($1,$2,'subject')`, [cvAppr.id, p.id]);
+    await q(`insert into public.content_reviews (content_version_id,reviewer_id,decision)
+             select $1,id,'approved' from public.profiles limit 1`, [cvAppr.id]);
+    await asAnon(db);
+    expect(await q("select * from public.public_product_assessments where product_id=$1", [p.id])).toEqual([]);
+  });
+
+  it("critical safety flag removes the published assessment immediately", async () => {
+    const f = await seedPublishedAssessment("unsafe");
+    await asOwner();
+    await q(
+      `insert into public.product_safety_flags (product_id,concern_type,severity,title,verification_status,resolution_status)
+       values ($1,'choking_hazard','critical','Hazard','confirmed','open')`, [f.p]
+    );
+    await asAnon(db);
+    expect(await q("select * from public.public_product_assessments where product_id=$1", [f.p])).toEqual([]);
+    expect(await q("select * from public.public_product_score_breakdown where product_id=$1", [f.p])).toEqual([]);
+  });
+
+  it("score breakdown only exposes evidence-sufficient assessments", async () => {
+    await asOwner();
+    const pet = (await q("select id from public.pet_types where key='dog'"))[0].id;
+    const rubric = (await q("select id from public.scoring_rubrics where key='physical-product-editorial' and status='active'"))[0].id;
+    const crit = (await q("select id from public.scoring_criteria where rubric_id=$1 limit 1", [rubric]))[0].id;
+    const [p] = await q(
+      `insert into public.products (slug,name,product_type,pet_type_id,lifecycle_status,editorial_status,safety_review_status)
+       values ('pa-score','Score','physical',$1,'active','published','cleared') returning id`, [pet]
+    );
+    const [a] = await q(
+      `insert into public.editorial_assessments (product_id,rubric_id,rubric_version,status,overall_score,evidence_sufficient,assessed_at)
+       values ($1,$2,1,'complete',7.5,true,now()) returning id`, [p.id, rubric]
+    );
+    await q(`insert into public.editorial_assessment_scores (assessment_id,criterion_id,score) values ($1,$2,8)`, [a.id, crit]);
+    await asAnon(db);
+    const rows = await q("select * from public.public_product_score_breakdown where product_id=$1", [p.id]);
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows[0]).not.toHaveProperty("notes");
+    expect(rows[0]).not.toHaveProperty("evidence_ids");
+  });
+
+  it("media assets: staff-only, status via functions, budget fails closed", async () => {
+    await asOwner();
+    const editor = await makeUser("editor");       // media.manage, no media.approve
+    const reviewer = await makeUser("reviewer");   // media.approve
+    const asset = (await q(
+      `insert into public.media_generation_assets (category,source,prompt_text,idempotency_key,license_provenance)
+       values ('lifestyle','manual_upload','a golden retriever','idem-1','staff-owned') returning id`
+    ))[0].id;
+
+    await asAnon(db);
+    await expect(q("select * from public.media_generation_assets")).rejects.toThrow(/permission denied/i);
+
+    // editor can read + insert but cannot update status directly (column grant)
+    await asUser(db, editor);
+    expect((await q("select id from public.media_generation_assets where id=$1", [asset])).length).toBe(1);
+    await expect(
+      exec(`update public.media_generation_assets set status='approved' where id='${asset}'`)
+    ).rejects.toThrow(/permission denied/i);
+
+    // lifecycle: requested → generating → staged → awaiting_review
+    await exec(`select public.media_asset_begin_generation('${asset}')`);
+    await exec(`select public.media_asset_mark_staged('${asset}','editorial-media-staging','a/b.png','hash','image/png',1024,800,600)`);
+    await exec(`select public.media_asset_submit_for_review('${asset}')`);
+
+    // editor lacks media.approve → review rejected
+    await expect(
+      exec(`select public.review_media_asset('${asset}','approved')`)
+    ).rejects.toThrow(/forbidden/i);
+
+    // reviewer approves; publish requires approved+staged content
+    await asUser(db, reviewer);
+    await exec(`select public.review_media_asset('${asset}','approved')`);
+    // arbitrary public paths are rejected — path must be <category>/<asset_id>/<file>
+    await expect(
+      exec(`select public.publish_media_asset('${asset}','editorial-media','a/b.png')`)
+    ).rejects.toThrow(/category|asset_id|path/i);
+    await exec(`select public.publish_media_asset('${asset}','editorial-media','lifestyle/${asset}/published.png')`);
+    const pub = (await q("select status,public_bucket,public_path from public.media_generation_assets where id=$1", [asset]))[0];
+    expect(pub.status).toBe("published");
+    expect(pub.public_bucket).toBe("editorial-media");
+
+    // budget: permission check precedes budget check — reviewer lacks media perms
+    await expect(
+      exec(`select public.media_generation_budget_reserve('${uid()}','prov','model')`)
+    ).rejects.toThrow(/forbidden/i);
+    // anon cannot call budget functions at all
+    await asAnon(db);
+    await expect(exec(`select public.media_generation_budget_reserve('${uid()}','prov','model')`)).rejects.toThrow();
+  });
+
+  it("budget reservation derives cost from configured pricing; settlement is trusted-only", async () => {
+    await asOwner();
+    await q(`update public.ai_budget_limits set max_cost_minor=1000
+             where scope='operation:image_generation' and period='monthly'`);
+    const pricing = await seedImagePricing(500);
+    const editor = await makeUser("editor");
+    const admin = await makeUser("admin"); // holds ai.manage
+    const [asset] = await q(
+      `insert into public.media_generation_assets (category,source,prompt_text,idempotency_key,license_provenance)
+       values ('lifestyle','ai_generated','p','idem-budget-1','ai-generated') returning id`
+    );
+    await asUser(db, editor);
+    const id = (await q(
+      `select public.media_generation_budget_reserve($1,$2,$3) as id`,
+      [asset.id, pricing.providerKey, pricing.modelKey]
+    ))[0].id;
+    expect(id).toBeTruthy();
+    // estimate + provider/model came from DB config, not caller input
+    await asOwner();
+    const ev = (await q(
+      `select media_asset_id, requested_by, estimated_cost_minor, provider_id, model_id
+       from public.ai_usage_events where id=$1`, [id]
+    ))[0];
+    expect(ev.media_asset_id).toBe(asset.id);
+    expect(ev.requested_by).toBe(editor);
+    expect(Number(ev.estimated_cost_minor)).toBe(500);
+    expect(ev.provider_id).toBe(pricing.providerId);
+    expect(ev.model_id).toBe(pricing.modelId);
+    // requester can NO LONGER settle their own reservation (0022)
+    await asUser(db, editor);
+    await expect(
+      exec(`select public.media_generation_budget_reconcile('${id}','succeeded',1)`)
+    ).rejects.toThrow(/forbidden|settle|ai\.manage/i);
+    // ai.manage settles; terminal rows then immutable, idempotent repeat ok
+    await asUser(db, admin);
+    await exec(`select public.media_generation_budget_reconcile('${id}','succeeded',420)`);
+    await expect(
+      exec(`select public.media_generation_budget_reconcile('${id}','failed',1)`)
+    ).rejects.toThrow(/settled|already/i);
+    await expect(
+      exec(`select public.media_generation_budget_reconcile('${id}','succeeded',1)`)
+    ).rejects.toThrow(/settled|already/i);
+    await exec(`select public.media_generation_budget_reconcile('${id}','succeeded',420)`);
+    await expect(
+      exec(`select public.media_generation_budget_reconcile('${id}','succeeded',421)`)
+    ).rejects.toThrow(/settled|already/i);
+    await asOwner();
+    const [asset2] = await q(
+      `insert into public.media_generation_assets (category,source,prompt_text,idempotency_key)
+       values ('lifestyle','ai_generated','p','idem-budget-2') returning id`
+    );
+    await asUser(db, editor);
+    // spent 420 of 1000 → a second 500 reservation fits (920), a third doesn't
+    await q(`select public.media_generation_budget_reserve($1,$2,$3)`,
+      [asset2.id, pricing.providerKey, pricing.modelKey]);
+    const [asset3] = await q(
+      `insert into public.media_generation_assets (category,source,prompt_text,idempotency_key)
+       values ('lifestyle','ai_generated','p','idem-budget-3') returning id`
+    );
+    await expect(
+      exec(`select public.media_generation_budget_reserve('${asset3.id}','${pricing.providerKey}','${pricing.modelKey}')`)
+    ).rejects.toThrow(/budget|exceeded/i);
+    await asOwner();
+    await q(`update public.ai_budget_limits set max_cost_minor=0
+             where scope='operation:image_generation' and period='monthly'`);
+  });
+});
+
+describe("SPEC-05A media hardening (0021)", () => {
+  async function seedAsset(opts: { source?: string; status?: string; provenance?: string | null } = {}) {
+    await asOwner();
+    const [a] = await q(
+      `insert into public.media_generation_assets
+         (category,source,prompt_text,idempotency_key,license_provenance,status)
+       values ('lifestyle',$1,'prompt',$2,$3,$4) returning id`,
+      [opts.source ?? "ai_generated", `idem-${uid()}`, opts.provenance === undefined ? "test-license" : opts.provenance, opts.status ?? "requested"]
+    );
+    return a.id as string;
+  }
+
+  async function withBudget(cap: number, fn: () => Promise<void>) {
+    await asOwner();
+    await q(`update public.ai_budget_limits set max_cost_minor=$1
+             where scope='operation:image_generation' and period='monthly'`, [cap]);
+    try { await fn(); } finally {
+      await asOwner();
+      await q(`update public.ai_budget_limits set max_cost_minor=0
+               where scope='operation:image_generation' and period='monthly'`);
+    }
+  }
+
+  it("reservation requires a bound priced asset and rejects bad inputs", async () => {
+    const editor = await makeUser("editor");
+    const pricing = await seedImagePricing(100);
+    const unpriced = await seedImagePricing(null);
+    await asUser(db, editor);
+    await expect(
+      exec(`select public.media_generation_budget_reserve(null,'prov','model')`)
+    ).rejects.toThrow(/bound to a media asset/i);
+    await expect(
+      exec(`select public.media_generation_budget_reserve('${uid()}','prov','model','usd')`)
+    ).rejects.toThrow(/ISO|currency/i);
+    await expect(
+      exec(`select public.media_generation_budget_reserve('${uid()}','prov','model')`)
+    ).rejects.toThrow(/not found/i);
+    // provider/model must be enabled; pricing must be configured
+    await expect(
+      exec(`select public.media_generation_budget_reserve('${uid()}','no-such-prov','m')`)
+    ).rejects.toThrow(/not found|provider/i);
+    // manual-upload assets cannot consume generation budget
+    const manual = await seedAsset({ source: "manual_upload" });
+    await asUser(db, editor);
+    await expect(
+      exec(`select public.media_generation_budget_reserve('${manual}','${pricing.providerKey}','${pricing.modelKey}')`)
+    ).rejects.toThrow(/manual uploads|requested state/i);
+    // unknown pricing fails closed
+    const priced = await seedAsset();
+    await asUser(db, editor);
+    await expect(
+      exec(`select public.media_generation_budget_reserve('${priced}','${unpriced.providerKey}','${unpriced.modelKey}')`)
+    ).rejects.toThrow(/pricing unknown/i);
+    await asOwner();
+  });
+
+  it("only trusted callers can settle; requesters cannot self-reconcile", async () => {
+    await withBudget(10000, async () => {
+      const pricing = await seedImagePricing(100);
+      const requester = await makeUser("editor");
+      const other = await makeUser("editor");
+      const asset = await seedAsset();
+      await asUser(db, requester);
+      const [r] = await q(
+        `select public.media_generation_budget_reserve($1,$2,$3) as id`,
+        [asset, pricing.providerKey, pricing.modelKey]
+      );
+      await asUser(db, other);
+      await expect(
+        exec(`select public.media_generation_budget_reconcile('${r.id}','failed')`)
+      ).rejects.toThrow(/forbidden|settle|ai\.manage/i);
+      await expect(
+        exec(`select public.media_generation_budget_reconcile('${r.id}','succeeded',0)`)
+      ).rejects.toThrow(/forbidden|settle|ai\.manage/i);
+      // the requester cannot settle their OWN reservation either (0022)
+      await asUser(db, requester);
+      await expect(
+        exec(`select public.media_generation_budget_reconcile('${r.id}','succeeded',0)`)
+      ).rejects.toThrow(/forbidden|settle|ai\.manage/i);
+      // trusted caller (service role) settles it
+      await asService(db);
+      await exec(`select public.media_generation_budget_reconcile('${r.id}','failed')`);
+    });
+  });
+
+  it("pending → pending and non-terminal reconciles are rejected", async () => {
+    await withBudget(10000, async () => {
+      const pricing = await seedImagePricing(100);
+      const requester = await makeUser("editor");
+      const asset = await seedAsset();
+      await asUser(db, requester);
+      const [r] = await q(
+        `select public.media_generation_budget_reserve($1,$2,$3) as id`,
+        [asset, pricing.providerKey, pricing.modelKey]
+      );
+      await asService(db);
+      await expect(
+        exec(`select public.media_generation_budget_reconcile('${r.id}','pending')`)
+      ).rejects.toThrow(/terminal/i);
+      await expect(
+        exec(`select public.media_generation_budget_reconcile('${r.id}','succeeded',-1)`)
+      ).rejects.toThrow(/nonnegative/i);
+    });
+  });
+
+  it("abandoned recovery: unbilled vs billing-unknown, interval validation", async () => {
+    await withBudget(10000, async () => {
+      const pricing = await seedImagePricing(100);
+      const editor = await makeUser("editor");
+      // Case 1: asset never left 'requested' → provider never invoked → unbilled
+      const unbilledAsset = await seedAsset();
+      // Case 2: asset reached 'generating' → billing outcome unknown
+      const billedAsset = await seedAsset();
+      // Case 3: fresh pending reservation — must NOT be recovered
+      const freshAsset = await seedAsset();
+      await asUser(db, editor);
+      const ids: string[] = [];
+      for (const a of [unbilledAsset, billedAsset, freshAsset]) {
+        const [r] = await q(
+          `select public.media_generation_budget_reserve($1,$2,$3) as id`,
+          [a, pricing.providerKey, pricing.modelKey]
+        );
+        ids.push(r.id);
+      }
+      await asOwner();
+      // advance the second asset past 'requested' (provider may have run)
+      await q(`update public.media_generation_assets set status='generating' where id=$1`, [billedAsset]);
+      await q(
+        `update public.ai_usage_events set created_at = now() - interval '2 hours'
+         where id = any($1::uuid[]) and id <> $2::uuid`,
+        [ids, ids[2]]
+      );
+      // ordinary staff cannot run recovery
+      await asUser(db, editor);
+      await expect(
+        exec(`select public.media_generation_reconcile_abandoned()`)
+      ).rejects.toThrow(/forbidden|ai\.manage/i);
+      // invalid intervals rejected
+      await asService(db);
+      for (const bad of ["0 seconds", "-1 hour", "8 days"]) {
+        await expect(
+          exec(`select public.media_generation_reconcile_abandoned(interval '${bad}')`)
+        ).rejects.toThrow(/interval/i);
+      }
+      const n = (await q(`select public.media_generation_reconcile_abandoned(interval '1 hour')`))[0]
+        .media_generation_reconcile_abandoned;
+      expect(Number(n)).toBe(2);
+      await asOwner();
+      const rows = await q(
+        `select id, request_status, actual_cost_minor, error_class
+         from public.ai_usage_events where id = any($1::uuid[]) order by id`,
+        [ids]
+      );
+      const byId = new Map<string, any>(rows.map((r: any) => [r.id as string, r]));
+      // unbilled: failed at zero cost
+      expect(byId.get(ids[0]!)!.request_status).toBe("failed");
+      expect(Number(byId.get(ids[0]!)!.actual_cost_minor)).toBe(0);
+      expect(byId.get(ids[0]!)!.error_class).toBe("abandoned_unbilled");
+      // billing unknown: failed but estimate RETAINED (100)
+      expect(byId.get(ids[1]!)!.request_status).toBe("failed");
+      expect(Number(byId.get(ids[1]!)!.actual_cost_minor)).toBe(100);
+      expect(byId.get(ids[1]!)!.error_class).toBe("abandoned_billing_unknown");
+      // fresh reservation untouched
+      expect(byId.get(ids[2]!)!.request_status).toBe("pending");
+    });
+  });
+
+  it("billed failures keep counting toward the budget; unbilled do not", async () => {
+    const billedSpend = async () => Number((await q(
+      `select coalesce(sum(coalesce(actual_cost_minor, estimated_cost_minor)),0)::bigint s
+       from public.ai_usage_events
+       where operation='image_generation'
+         and (request_status in ('pending','succeeded')
+              or (request_status='failed' and coalesce(actual_cost_minor,0) > 0))
+         and created_at >= date_trunc('month', now())`
+    ))[0].s);
+    await withBudget(100000, async () => {
+      const pricing = await seedImagePricing(100);
+      const editor = await makeUser("editor");
+      const before = await billedSpend();
+      // unbilled failure frees the budget
+      const a1 = await seedAsset();
+      await asUser(db, editor);
+      const [r1] = await q(
+        `select public.media_generation_budget_reserve($1,$2,$3) as id`,
+        [a1, pricing.providerKey, pricing.modelKey]
+      );
+      await asService(db);
+      await exec(`select public.media_generation_budget_reconcile('${r1.id}','failed',null)`);
+      expect(await billedSpend()).toBe(before);
+      // billing-unknown failure retains the estimate → counts 100
+      const a2 = await seedAsset();
+      await asUser(db, editor);
+      const [r2] = await q(
+        `select public.media_generation_budget_reserve($1,$2,$3) as id`,
+        [a2, pricing.providerKey, pricing.modelKey]
+      );
+      await asOwner();
+      await q(`update public.media_generation_assets set status='generating' where id=$1`, [a2]);
+      await q(`update public.ai_usage_events set created_at = now() - interval '2 hours' where id=$1`, [r2.id]);
+      await asService(db);
+      await exec(`select public.media_generation_reconcile_abandoned(interval '1 hour')`);
+      expect(await billedSpend()).toBe(before + 100);
+      // cap exactly at current spend → any further reservation is blocked
+      await q(`update public.ai_budget_limits set max_cost_minor=$1
+               where scope='operation:image_generation' and period='monthly'`,
+            [await billedSpend()]);
+      const a3 = await seedAsset();
+      await asUser(db, editor);
+      await expect(
+        exec(`select public.media_generation_budget_reserve('${a3}','${pricing.providerKey}','${pricing.modelKey}')`)
+      ).rejects.toThrow(/budget|exceeded/i);
+    });
+  });
+
+  it("publish requires approval, provenance, hash and a namespaced path", async () => {
+    const reviewer = await makeUser("reviewer");
+    const editor = await makeUser("editor");
+    // staged but unapproved asset — publish must fail before any public copy
+    const staged = await seedAsset({ status: "awaiting_review" });
+    await asOwner();
+    await q(
+      `update public.media_generation_assets
+       set staging_bucket='editorial-media-staging', staging_path='s/x.png',
+           content_hash='h', license_provenance='test', reviewed_by=$1
+       where id=$2`,
+      [(await q(`select id from public.profiles limit 1`))[0].id, staged]
+    );
+    await asUser(db, reviewer);
+    await expect(
+      exec(`select public.publish_media_asset('${staged}','editorial-media','lifestyle/${staged}/p.png')`)
+    ).rejects.toThrow(/approved|staged content/i);
+    // approved asset without provenance cannot publish
+    const noProv = await seedAsset({ status: "approved", provenance: null });
+    await asOwner();
+    await q(
+      `update public.media_generation_assets
+       set staging_bucket='editorial-media-staging', staging_path='s/y.png', content_hash='h'
+       where id=$1`, [noProv]
+    );
+    await asUser(db, reviewer);
+    await expect(
+      exec(`select public.publish_media_asset('${noProv}','editorial-media','lifestyle/${noProv}/p.png')`)
+    ).rejects.toThrow(/provenance/i);
+    // arbitrary bucket/path abuse rejected even for approved assets
+    const ok = await seedAsset({ status: "approved" });
+    await asOwner();
+    await q(
+      `update public.media_generation_assets
+       set staging_bucket='editorial-media-staging', staging_path='s/z.png',
+           content_hash='h', license_provenance='test', reviewed_by=$1
+       where id=$2`,
+      [(await q(`select id from public.profiles limit 1`))[0].id, ok]
+    );
+    await asUser(db, reviewer);
+    await expect(
+      exec(`select public.publish_media_asset('${ok}','brand-assets','lifestyle/${ok}/p.png')`)
+    ).rejects.toThrow(/public media bucket/i);
+    await expect(
+      exec(`select public.publish_media_asset('${ok}','editorial-media','other/${ok}/p.png')`)
+    ).rejects.toThrow(/category|asset_id|path/i);
+    await expect(
+      exec(`select public.publish_media_asset('${ok}','editorial-media','lifestyle/${ok}/../escape.png')`)
+    ).rejects.toThrow(/path|\.\./i);
+    // editor (media.manage only) cannot publish at all
+    await asUser(db, editor);
+    await expect(
+      exec(`select public.publish_media_asset('${ok}','editorial-media','lifestyle/${ok}/p.png')`)
+    ).rejects.toThrow(/forbidden|media\.approve/i);
+    // legitimate publish succeeds and is idempotent-blocked on re-publish
+    await asUser(db, reviewer);
+    await exec(`select public.publish_media_asset('${ok}','editorial-media','lifestyle/${ok}/published.png')`);
+    const pub = (await q(
+      `select status, public_bucket, public_path from public.media_generation_assets where id=$1`, [ok]
+    ))[0];
+    expect(pub.status).toBe("published");
+    expect(pub.public_path).toBe(`lifestyle/${ok}/published.png`);
+    await expect(
+      exec(`select public.publish_media_asset('${ok}','editorial-media','lifestyle/${ok}/other.png')`)
+    ).rejects.toThrow(/approved|staged content/i);
+  });
+
+  it("orphan recording refuses published assets; cleanup is elevated-only", async () => {
+    const reviewer = await makeUser("reviewer");
+    const ok = await seedAsset({ status: "published" });
+    await asOwner();
+    await q(
+      `update public.media_generation_assets
+       set public_bucket='editorial-media', public_path='lifestyle/x/published.png',
+           staging_bucket='editorial-media-staging', staging_path='s/p.png'
+       where id=$1`, [ok]
+    );
+    await asUser(db, reviewer);
+    await expect(
+      exec(`select public.media_asset_record_orphan('${ok}','editorial-media','lifestyle/x/published.png','cleanup failed')`)
+    ).rejects.toThrow(/published|active/i);
+    const orphan = await seedAsset({ status: "approved" });
+    await asUser(db, reviewer);
+    await exec(
+      `select public.media_asset_record_orphan('${orphan}','editorial-media','lifestyle/${orphan}/stale.png','rollback failed')`
+    );
+    const orphans = await q(`select * from public.media_asset_orphans()`);
+    expect(orphans.some((o: any) => o.id === orphan)).toBe(true);
+    // cleanup requires staff media permissions — ordinary users are rejected
+    const nobody = await makeUser();
+    await asUser(db, nobody);
+    await expect(
+      exec(`select public.media_asset_clear_orphan('${orphan}')`)
+    ).rejects.toThrow(/forbidden|media/i);
+    // a permitted caller clears it and gets the recorded location back
+    await asUser(db, reviewer);
+    const cleared = await q(`select * from public.media_asset_clear_orphan('${orphan}')`);
+    expect(cleared[0].orphan_path).toBe(`lifestyle/${orphan}/stale.png`);
+    await expect(
+      exec(`select public.media_asset_clear_orphan('${orphan}')`)
+    ).rejects.toThrow(/no orphan/i);
+  });
+
+  it("orphan paths are asset-bound; cleanup rechecks live publications; public buckets reject direct writes", async () => {
+    const reviewer = await makeUser("reviewer");
+    const a = await seedAsset({ status: "approved" });
+    const b = await seedAsset({ status: "approved" });
+    await asUser(db, reviewer);
+    // cross-asset path assignment rejected
+    await expect(
+      exec(`select public.media_asset_record_orphan('${a}','editorial-media','lifestyle/${b}/stolen.png','x')`)
+    ).rejects.toThrow(/asset_id|filename|path/i);
+    // non-public bucket rejected
+    await expect(
+      exec(`select public.media_asset_record_orphan('${a}','brand-assets','lifestyle/${a}/x.png','x')`)
+    ).rejects.toThrow(/public media bucket/i);
+    // traversal rejected
+    await expect(
+      exec(`select public.media_asset_record_orphan('${a}','editorial-media','lifestyle/${a}/../x.png','x')`)
+    ).rejects.toThrow(/path|filename/i);
+    // valid asset-namespaced record succeeds
+    await exec(
+      `select public.media_asset_record_orphan('${a}','editorial-media','lifestyle/${a}/orphan.png','rollback failed')`
+    );
+    // if the location becomes actively published, cleanup refuses
+    await asOwner();
+    await q(
+      `update public.media_generation_assets
+       set status='published', public_bucket='editorial-media',
+           public_path='lifestyle/${a}/orphan.png'
+       where id=$1`, [b]
+    );
+    await asUser(db, reviewer);
+    await expect(
+      exec(`select public.media_asset_clear_orphan('${a}')`)
+    ).rejects.toThrow(/actively published/i);
+    // 0022: no non-SELECT storage policy remains on the public media buckets
+    const pols = await q(
+      `select policyname, cmd, qual, with_check from pg_policies
+       where schemaname='storage' and tablename='objects'`
+    );
+    const writes = pols.filter((p: any) =>
+      p.cmd !== "SELECT" &&
+      /bucket_id = '(product-media|editorial-media)'/.test(`${p.qual ?? ""} ${p.with_check ?? ""}`)
+    );
+    expect(writes).toEqual([]);
   });
 });

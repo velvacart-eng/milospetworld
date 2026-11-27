@@ -251,6 +251,9 @@ test.describe("SPEC-04 discovery pages", () => {
       "/brands/no-such-brand",
       "/guides/no-such-guide",
       "/journal/no-such-article",
+      // SPEC-05: assessment route only exists for products with a published
+      // assessment — unknown product slugs must 404, never render a stub.
+      "/products/no-such-product/assessment",
     ]) {
       const res = await page.goto(path);
       expect(res?.status(), path).toBe(404);
@@ -349,9 +352,19 @@ test.describe("admin area (SPEC-03)", () => {
   });
 
   test("admin pages are noindex", async ({ page }) => {
-    for (const path of ["/admin/login", "/admin/forgot-password", "/admin/reset-password"]) {
+    for (const path of [
+      "/admin/login",
+      "/admin/forgot-password",
+      "/admin/reset-password",
+      "/admin/media",
+    ]) {
       await page.goto(path);
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
     }
+  });
+
+  test("SPEC-05A media area redirects unauthenticated users", async ({ page }) => {
+    await page.goto("/admin/media");
+    await expect(page).toHaveURL(/\/admin\/login/);
   });
 });

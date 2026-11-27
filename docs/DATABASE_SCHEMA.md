@@ -82,5 +82,75 @@ SPEC-04 storage (`0019_media_staging.sql`): private
 `product-media-staging` / `editorial-media-staging` buckets — unapproved
 uploads are unreachable by URL; public buckets are publication targets only.
 
+SPEC-05 (`0020_product_assessments_media.sql`):
+
+- `product_assessment_profiles` — structured assessment fields bound to a
+  `content_versions` row; frozen by trigger once the version is
+  approved/published/archived. Staff-only (no anon access).
+- `media_generation_assets` — controlled image pipeline records
+  (category, source, prompt provenance, staging/public locations, hash,
+  dimensions, cost, review + publication audit columns). Status columns
+  are writable only via lifecycle functions.
+- `media_asset_status` / `media_asset_category` / `media_asset_source`
+  enums; `ai_operation` gains `'image_generation'`.
+- Lifecycle functions (SECURITY DEFINER, permission-checked,
+  audit-logged): `media_asset_begin_generation`,
+  `media_asset_mark_staged`, `media_asset_submit_for_review`,
+  `media_asset_mark_failed`, `review_media_asset`,
+  `publish_media_asset`.
+- Atomic budget functions: `media_generation_budget_allows`,
+  `media_generation_budget_reserve`,
+  `media_generation_budget_reconcile` — advisory-locked reservation
+  against `ai_budget_limits` scope `operation:image_generation`
+  (seeded $0/month → fails closed).
+- Permission `media.generate` granted to super_admin/admin roles.
+
+SPEC-05A hardening (`0021_media_hardening.sql`):
+
+- `ai_usage_events` gains `media_asset_id`, `requested_by`,
+  `reconciled_at`, `reconciled_by`, `error_class` — every reservation is
+  bound to an immutable asset + authenticated requester.
+- `media_generation_budget_reserve(cost, currency, asset)` requires a
+  `requested`/`ai_generated` asset; nonnegative cost; ISO currency
+  matching all active limits.
+- `media_generation_budget_reconcile` permits only `pending →
+  succeeded|failed|blocked_budget`; terminal rows immutable except an
+  identical idempotent repeat; requester/`ai.manage`/service only.
+- `media_generation_reconcile_abandoned(interval)` — elevated-only
+  recovery of stale pending reservations (settles `failed`, cost 0).
+- `media_generation_assets` gains `orphan_public_bucket`,
+  `orphan_public_path`, `orphan_recorded_at` + unique partial index on
+  `(public_bucket, public_path)`; `publish_media_asset` requires
+  provenance/reviewer/hash and `<category>/<asset_id>/<file>` paths.
+- Orphan helpers: `media_asset_record_orphan` (refuses published),
+  `media_asset_orphans` (cleanup queue), `media_asset_clear_orphan`
+  (returns location; non-published only).
+
+SPEC-05B (`0022_media_accounting_integrity.sql`):
+
+- `ai_models.image_cost_minor` — per-image price used to derive
+  reservation estimates inside `media_generation_budget_reserve`
+  (signature now `(asset, provider_key, model_key)`); NULL ⇒ fail closed.
+  Usage events record `provider_id`/`model_id`.
+- Reconcile restricted to service role / `ai.manage`; budget spend
+  includes `failed` rows with `actual_cost_minor > 0`.
+- `media_generation_reconcile_abandoned` is billing-aware:
+  `requested`-state assets settle unbilled (cost 0,
+  `abandoned_unbilled`); later states settle `failed` retaining the
+  estimate (`abandoned_billing_unknown`); interval validated ≤7 days.
+- `media_asset_record_orphan` validates bucket + asset-namespaced path;
+  `media_asset_clear_orphan` rechecks active publication references.
+- Authenticated write/update/delete policies removed from public
+  `product-media`/`editorial-media` buckets — publication copies are
+  service-role writes only.
+- Public views (security_barrier, granted to anon+authenticated):
+  `public_product_assessments`, `public_product_assessment_citations`,
+  `public_product_score_breakdown` — full publication gate chain
+  re-checked in SQL (see `docs/ASSESSMENT_PUBLICATION.md`).
+- Latent fixes: `publish_content_item`/`unpublish_content_item` now move
+  `content_versions.status` correctly (published versions could never
+  re-publish before); `ai_budget_limits.updated_at` column added (the
+  `set_updated_at` trigger previously broke every UPDATE).
+
 See `docs/RLS_POLICY_MATRIX.md`, `docs/PUBLIC_DATA_ACCESS.md`,
 `docs/DATABASE_ERD.md` and `docs/PRODUCT_CATALOGUE.md`.

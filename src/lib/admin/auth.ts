@@ -21,6 +21,11 @@ const ADMIN_AREA_PERMISSIONS = [
   "admin.users.read",
   "admin.settings.manage",
   "admin.audit.read",
+  // SPEC-05A: media staff (editor/reviewer roles) use /admin/media without
+  // holding admin.* permissions.
+  "media.manage",
+  "media.approve",
+  "media.generate",
 ] as const;
 
 /** Returns the authenticated user's admin session, or null. */

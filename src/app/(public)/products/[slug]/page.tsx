@@ -12,6 +12,8 @@ import { AffiliateDisclosure } from "@/components/layout/affiliate-disclosure";
 import { createDbClient } from "@/lib/db/client";
 import { isSupabaseConfigured } from "@/lib/env";
 import { listPublicOffersForProduct } from "@/lib/db/products";
+import { getPublicAssessmentForProduct } from "@/lib/db/assessments";
+import { AssessmentSummaryCard } from "@/components/products/assessment";
 import {
   getCatalogueProduct,
   listProductVariants,
@@ -92,7 +94,7 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
   const product = await getCatalogueProduct(db, slug);
   if (!product) notFound();
 
-  const [variants, media, attributes, needs, offers, related, markets, content] =
+  const [variants, media, attributes, needs, offers, related, markets, content, assessment] =
     await Promise.all([
       listProductVariants(db, product.id ?? ""),
       listProductMedia(db, product.id ?? ""),
@@ -102,6 +104,7 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
       listRelatedProducts(db, product),
       listActiveMarkets(db),
       listContentForProduct(db, product.id ?? ""),
+      product.id ? getPublicAssessmentForProduct(db, product.id) : Promise.resolve(null),
     ]);
 
   const marketNames = new Map(markets.map((m) => [m.code, m.name]));
@@ -309,6 +312,14 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
                   )}
                 </dl>
               </div>
+
+              {assessment && (
+                <AssessmentSummaryCard
+                  assessment={assessment}
+                  productSlug={slug}
+                  productName={product.name}
+                />
+              )}
 
               {hasAffiliate && <AffiliateDisclosure className="mt-6" />}
 

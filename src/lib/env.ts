@@ -27,6 +27,9 @@ const envSchema = z.object({
   GEMINI_MODEL: optionalNonEmpty,
   AI_ENABLED: boolFlag,
   AI_MONTHLY_BUDGET_USD: z.coerce.number().nonnegative().optional(),
+  // SPEC-05A: paid image generation stays OFF unless explicitly enabled AND
+  // the provider row + monthly budget are configured in the database.
+  IMAGE_GENERATION_ENABLED: boolFlag,
 
   // Background jobs (SPEC-18)
   CRON_SECRET: optionalNonEmpty,
