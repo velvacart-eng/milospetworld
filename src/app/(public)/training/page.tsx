@@ -11,6 +11,7 @@ import { createDbClient } from "@/lib/db/client";
 import { listCatalogueProducts, parseCatalogueQuery } from "@/lib/db/catalogue";
 import { pageMetadata } from "@/lib/seo";
 import { isSupabaseConfigured } from "@/lib/env";
+import { absoluteUrl } from "@/lib/seo";
 import Link from "next/link";
 
 export const metadata: Metadata = pageMetadata({
@@ -36,8 +37,18 @@ export default async function TrainingPage() {
   }
   const items = result?.page.items ?? [];
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "Dog Training Programs",
+    description:
+      "Research-first reviews of online dog training programs — reward-based courses, academies, and apps.",
+    url: absoluteUrl("/training"),
+  };
+
   return (
     <Section className="pt-10 sm:pt-14">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Container>
         <Breadcrumb
           items={[

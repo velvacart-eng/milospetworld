@@ -199,7 +199,7 @@ test.describe("homepage sections", () => {
   });
 
   test("coming-soon routes still resolve with noindex", async ({ page }) => {
-    for (const path of ["/compare", "/tools", "/journal"]) {
+    for (const path of ["/tools", "/journal"]) {
       await page.goto(path);
       const robots = await page.locator('meta[name="robots"]').getAttribute("content");
       expect(robots).toContain("noindex");

@@ -9,6 +9,7 @@ const staticRoutes = [
   "/dogs",
   "/products",
   "/training",
+  "/compare",
   "/shop-by-need",
   "/brands",
   "/about",
@@ -34,11 +35,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     try {
       const db = await createDbClient();
       if (db) {
-        const [products, needs, brands, content] = await Promise.all([
+        const [products, needs, brands, content, comparisons] = await Promise.all([
           db.from("public_product_catalog").select("slug").not("slug", "is", null),
           db.from("customer_needs").select("slug").eq("is_active", true),
           db.from("public_brands").select("slug").not("slug", "is", null),
           db.from("public_content").select("kind,slug"),
+          db.from("public_comparisons").select("slug").not("slug", "is", null),
         ]);
         for (const p of products.data ?? []) {
           if (p.slug) routes.push(`/products/${p.slug}`);
@@ -52,6 +54,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         for (const c of content.data ?? []) {
           const href = contentHref(c.kind, c.slug);
           if (href) routes.push(href);
+        }
+        for (const c of comparisons.data ?? []) {
+          if (c.slug) routes.push(`/compare/${c.slug}`);
         }
       }
     } catch {

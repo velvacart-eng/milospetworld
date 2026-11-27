@@ -46,6 +46,20 @@ harnesses, automatic feeders. Educational: leash pulling, puppy house
 training, dog body language, crate training, exercise needs, separation
 anxiety, positive reinforcement vs dominance.
 
+## ClickBank verification (2026-11-27)
+
+- **Brain Training for Dogs**: vendor ID `brainydogs` confirmed on the
+  official affiliates page. Hoplink format:
+  `https://<your-clickbank-username>.brainydogs.hop.clickbank.net/`
+  (75% commission per ClickBank marketplace data; 60-day guarantee).
+  **Caveat**: ClickBank marketplace feeds show the listing may be delisted —
+  verify the offer is still active inside your ClickBank account before
+  generating hoplinks.
+- **K9 of Mine — 30 Things**: sold via ClickBank checkout but the vendor ID
+  is not publicly listed — find it inside the ClickBank marketplace. Price
+  discrepancy verified: Thinkific storefront $49.99 vs k9ofmine.com $99 —
+  confirm the ClickBank checkout price. Instructor: Kayla Fratt, CDBC (IAABC).
+
 ## Owner actions (in order)
 
 1. **ClickBank**: generate hoplinks for `brain-training-for-dogs` (and any
@@ -60,12 +74,29 @@ anxiety, positive reinforcement vs dominance.
 3. **Publish assessments**: run `node scripts/publish-launch-assessments.mjs`
    with your own login (dry-run first, then `--apply` per item). Requires a
    delegated editor account with `editorial.review` + `content.publish`.
+   Guides and comparisons publish through the same editorial workflow —
+   comparisons additionally need `status='published'` on the `comparisons`
+   row (service-role/SQL; public views only expose published rows whose
+   products are all publicly visible).
 4. **Review held items**: decide Doggy Dan (primary-source method review) and
    Baxter & Bella (held — dominance-based techniques reported by independent
    reviews; verify against primary sources before any listing).
 5. **DNS**: registrar records for `milospetworld.com` + `www` (values in
    `docs/LAUNCH_OPS.md` §3), then Search Console/Bing verification.
 6. **Fact-check** the 5 published guides before driving traffic.
+
+## Known evidence gaps (honest list)
+
+- **Product photography**: no licensed SKU images obtained yet — all product
+  cards show the honest "Image coming soon" placeholder. Requests drafted in
+  `docs/SKU_IMAGE_SOURCES.md`; affiliate feeds (Amazon PA-API, Chewy/Impact)
+  unlock once accounts are approved.
+- **FAQs**: no dedicated FAQ schema exists; Q&A-style content is covered
+  inside assessment bodies (`important_considerations`, trade-offs). A
+  product_faqs table can be added later if wanted.
+- **Comparisons**: 3 drafts complete with weighted criteria + per-product
+  verdicts; publish order matters — products first, then set
+  `comparisons.status='published'`.
 
 ## Engineering notes
 

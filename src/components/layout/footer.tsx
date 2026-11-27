@@ -70,6 +70,8 @@ export function Footer() {
           <ul className="mt-4 space-y-2.5 text-sm">
             {[
               { label: "Product Catalogue", href: "/products" },
+              { label: "Dog Training", href: "/training" },
+              { label: "Comparisons", href: "/compare" },
               { label: "Shop by Need", href: "/shop-by-need" },
               { label: "Brands", href: "/brands" },
               { label: "Dogs", href: "/dogs" },
