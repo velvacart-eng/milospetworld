@@ -57,7 +57,7 @@ function inline(text: string) {
 
 export function ContentArticle({ content }: { content: PublicContent }) {
   return (
-    <article className="mx-auto max-w-4xl">
+    <article className="mx-auto max-w-6xl">
       <header>
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
           {content.kind?.replace(/_/g, " ")}

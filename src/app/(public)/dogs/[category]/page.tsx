@@ -128,7 +128,7 @@ export default async function DogCategoryPage({
       </section>
 
       <Section>
-        <Container className="max-w-5xl">
+        <Container className="max-w-6xl">
           {content ? (
             <div className="space-y-12">
               {/* Original introduction */}
@@ -226,7 +226,7 @@ export default async function DogCategoryPage({
       {/* Brands with published products here */}
       {brands.length > 0 && (
         <Section className="pt-0">
-          <Container className="max-w-5xl">
+          <Container className="max-w-6xl">
             <h2 className="text-xl font-black tracking-[-0.01em] text-charcoal">Brands in this category</h2>
             <div className="mt-5 flex flex-wrap gap-2">
               {brands.map((b) => (
@@ -247,7 +247,7 @@ export default async function DogCategoryPage({
       {/* Published guides linked to this category (SPEC-04 §10) */}
       {guides.length > 0 && (
         <Section className="pt-0">
-          <Container className="max-w-5xl">
+          <Container className="max-w-6xl">
             <h2 className="text-xl font-black tracking-[-0.01em] text-charcoal">Related guides</h2>
             <ul className="mt-4 space-y-3">
               {guides.map((g) => (
@@ -276,7 +276,7 @@ export default async function DogCategoryPage({
       {/* Static related guides fallback — hidden until real published guides exist */}
       {content?.relatedGuides && content.relatedGuides.length > 0 && (
         <Section className="pt-0">
-          <Container className="max-w-5xl">
+          <Container className="max-w-6xl">
             <h2 className="text-xl font-black tracking-[-0.01em] text-charcoal">Related guides</h2>
             <ul className="mt-4 space-y-2">
               {content.relatedGuides.map((guide) => (
@@ -294,7 +294,7 @@ export default async function DogCategoryPage({
       {/* Related categories */}
       {relatedCats.length > 0 && (
         <Section className="bg-white pt-0">
-          <Container className="max-w-5xl">
+          <Container className="max-w-6xl">
             <h2 className="text-xl font-black tracking-[-0.01em] text-charcoal">Related categories</h2>
             <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {relatedCats.map((rel) => (

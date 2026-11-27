@@ -11,7 +11,7 @@ export function Header() {
     <header className="sticky top-0 z-50 bg-[#faf5ed]">
       {/* Announcement bar — v3 reference: 45px, dark green */}
       <div className="bg-[#124d2c] text-white">
-        <p className="flex h-[45px] items-center justify-center px-4 text-center text-xs font-semibold sm:text-base">
+        <p className="flex h-[45px] items-center justify-center px-4 text-center text-sm font-semibold">
           <PawIcon className="mr-1 inline-block h-[1em] w-[1.1em] align-[-0.15em] text-[#e7a936]" />{" "}
           Discover Dog Products, Helpful Guides &amp; Care Tips
         </p>

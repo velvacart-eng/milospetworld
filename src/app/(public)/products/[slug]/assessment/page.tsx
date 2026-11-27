@@ -130,7 +130,7 @@ export default async function ProductAssessmentPage({ params }: { params: Params
             className="mb-8"
           />
 
-          <article className="mx-auto max-w-4xl">
+          <article className="mx-auto max-w-6xl">
             <header>
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
                 Product assessment
