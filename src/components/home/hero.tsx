@@ -14,8 +14,8 @@ export function Hero() {
         {/* Dog photography — right ~55% desktop; stacked below copy on mobile */}
         <div className="relative order-2 aspect-[4/3] w-full sm:absolute sm:inset-y-0 sm:right-0 sm:order-none sm:aspect-auto sm:w-[55%]">
           <Image
-            src={brandAssets.heroImage}
-            alt="A happy dog outdoors"
+            src={brandAssets.heroDog}
+            alt="Milo, the Milo's Pet World golden retriever mascot"
             fill
             priority
             sizes="(max-width: 640px) 100vw, 55vw"
