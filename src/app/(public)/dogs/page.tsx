@@ -9,6 +9,7 @@ import { createDbClient } from "@/lib/db/client";
 import { isSupabaseConfigured } from "@/lib/env";
 import { listNeedsWithCounts, listRecentlyReviewed } from "@/lib/db/catalogue";
 import { ProductGrid } from "@/components/products/product-grid";
+import { CategoryCard } from "@/components/products/category-card";
 import {
   BedDouble,
   Cpu,
@@ -76,21 +77,14 @@ export default async function DogsPage() {
           {dogCategories.map((cat) => {
             const Icon = categoryIcons[cat.slug] ?? Dog;
             return (
-              <Link
+              <CategoryCard
                 key={cat.slug}
+                slug={cat.slug}
+                name={cat.name}
+                description={cat.description}
                 href={cat.href}
-                className="group rounded-[var(--radius-card)] border border-border bg-white p-6 shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-popover)]"
-              >
-                <span className="flex size-11 items-center justify-center rounded-xl bg-soft-green text-primary">
-                  <Icon className="size-5" aria-hidden />
-                </span>
-                <h2 className="mt-4 text-lg font-bold text-charcoal group-hover:text-primary">
-                  {cat.name}
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {cat.description}
-                </p>
-              </Link>
+                icon={<Icon className="size-9 text-primary/50" aria-hidden />}
+              />
             );
           })}
         </div>

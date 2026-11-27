@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/ui/container";
@@ -8,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { ButtonLink } from "@/components/ui/button";
 import { dogCategories, shopByNeeds } from "@/config/site";
+import { categoryImages } from "@/config/assets";
 import { categoryPageContent } from "@/config/category-pages";
 import { absoluteUrl, breadcrumbJsonLd } from "@/lib/seo";
 import { createDbClient } from "@/lib/db/client";
@@ -97,12 +99,28 @@ export default async function DogCategoryPage({
               { label: cat.name },
             ]}
           />
-          <div className="mt-6 max-w-3xl">
-            <Badge variant="soft" className="mb-4">
-              Dog category
-            </Badge>
-            <Heading level={1}>{cat.name}</Heading>
-            <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{cat.description}</p>
+          <div className="mt-6 grid items-center gap-8 lg:grid-cols-[1.1fr_0.9fr]">
+            <div className="max-w-3xl">
+              <Badge variant="soft" className="mb-4">
+                Dog category
+              </Badge>
+              <Heading level={1}>{cat.name}</Heading>
+              <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
+                {cat.description}
+              </p>
+            </div>
+            {categoryImages[cat.slug] && (
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-card)]">
+                <Image
+                  src={categoryImages[cat.slug]!}
+                  alt={`${cat.name} — dog products and guides`}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 45vw"
+                  className="object-cover"
+                  priority
+                />
+              </div>
+            )}
           </div>
         </Container>
       </section>
