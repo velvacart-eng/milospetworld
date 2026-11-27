@@ -1425,3 +1425,277 @@ describe("SPEC-06 admin workspace (0023)", () => {
     ).rejects.toThrow(/forbidden|permission/i);
   });
 });
+
+describe("SPEC-06 atomic admin writes (0024)", () => {
+  const uuidArr = (ids: string[]) => (ids.length ? `{${ids.join(",")}}` : "{}");
+
+  async function refIds() {
+    const [cat] = await q("select id from public.categories where is_active order by sort_order limit 1");
+    const [cat2] = await q(
+      "select id from public.categories where is_active and id <> $1 order by sort_order limit 1",
+      [cat.id]
+    );
+    const [need] = await q("select id from public.customer_needs where is_active limit 1");
+    const [need2] = await q(
+      "select id from public.customer_needs where is_active and id <> $1 limit 1",
+      [need.id]
+    );
+    const [market] = await q("select id from public.markets limit 1");
+    const [pet] = await q("select id from public.pet_types limit 1");
+    return { cat: cat.id, cat2: cat2.id, need: need.id, need2: need2.id, market: market.id, pet: pet.id };
+  }
+
+  async function saveProduct(
+    fields: Record<string, unknown>,
+    opts: { id?: string | null; primary?: string | null; cats?: string[]; needs?: string[] } = {}
+  ) {
+    const r = await db.query(
+      `select public.admin_save_product($1, $2::jsonb, $3, $4::uuid[], $5::uuid[]) as id`,
+      [
+        opts.id ?? null,
+        JSON.stringify(fields),
+        opts.primary ?? null,
+        uuidArr(opts.cats ?? []),
+        uuidArr(opts.needs ?? []),
+      ]
+    );
+    return r.rows[0].id as string;
+  }
+
+  it("creates a product with categories and needs atomically, as draft", async () => {
+    const admin = await makeUser("admin");
+    const { cat, need, pet } = await refIds();
+    await asUser(db, admin);
+
+    const productCount = (await q("select count(*)::int c from public.products"))[0].c;
+    const id = await saveProduct(
+      { name: "Atomic Test Bowl", slug: `atomic-bowl-${uid().slice(-6)}`, product_type: "physical", pet_type_id: pet },
+      { primary: cat, cats: [cat], needs: [need] }
+    );
+    expect(id).toBeTruthy();
+
+    const [p] = await q(
+      "select lifecycle_status, editorial_status, safety_review_status, research_status from public.products where id = $1",
+      [id]
+    );
+    expect(p.lifecycle_status).toBe("draft");
+    expect(p.editorial_status).toBe("not_started");
+
+    const cats = await q("select category_id, is_primary from public.product_categories where product_id = $1", [id]);
+    expect(cats).toHaveLength(1);
+    expect(cats[0].is_primary).toBe(true);
+    const needs = await q("select customer_need_id from public.product_customer_needs where product_id = $1", [id]);
+    expect(needs).toHaveLength(1);
+
+    const audit = await q(
+      "select count(*)::int c from public.audit_events where operation = 'product.create' and target_id = $1",
+      [id]
+    );
+    expect(audit[0].c).toBe(1);
+    expect((await q("select count(*)::int c from public.products"))[0].c).toBe(productCount + 1);
+  });
+
+  it("rolls back the entire create when an association id is invalid", async () => {
+    const admin = await makeUser("admin");
+    const { cat } = await refIds();
+    const bogus = uid();
+    await asUser(db, admin);
+
+    const before = (await q("select count(*)::int c from public.products"))[0].c;
+    await expect(
+      saveProduct(
+        { name: "Should Not Exist", slug: `rollback-${uid().slice(-6)}`, product_type: "physical" },
+        { primary: cat, cats: [cat, bogus], needs: [] }
+      )
+    ).rejects.toThrow(/unknown|invalid/i);
+
+    expect((await q("select count(*)::int c from public.products"))[0].c).toBe(before);
+    // No orphan audit row for a rolled-back create.
+    const audit = await q(
+      "select count(*)::int c from public.audit_events where operation = 'product.create' and changes->>'slug' like 'rollback-%'"
+    );
+    expect(audit[0].c).toBe(0);
+  });
+
+  it("rolls back core+associations on update when a need id is invalid", async () => {
+    const admin = await makeUser("admin");
+    const { cat, cat2, need } = await refIds();
+    await asUser(db, admin);
+
+    const id = await saveProduct(
+      { name: "Update Target", slug: `upd-${uid().slice(-6)}`, product_type: "physical" },
+      { primary: cat, cats: [cat], needs: [need] }
+    );
+
+    // Valid update swaps categories atomically.
+    await saveProduct(
+      { name: "Update Target Renamed" },
+      { id, primary: cat2, cats: [cat2], needs: [] }
+    );
+    const [p] = await q("select name from public.products where id = $1", [id]);
+    expect(p.name).toBe("Update Target Renamed");
+    const cats = await q("select category_id, is_primary from public.product_categories where product_id = $1", [id]);
+    expect(cats).toHaveLength(1);
+    expect(cats[0].category_id).toBe(cat2);
+
+    // Invalid need id → whole update rolls back: name AND categories unchanged.
+    await expect(
+      saveProduct(
+        { name: "Must Not Persist" },
+        { id, primary: cat, cats: [cat], needs: [uid()] }
+      )
+    ).rejects.toThrow(/unknown|invalid/i);
+
+    const [p2] = await q("select name from public.products where id = $1", [id]);
+    expect(p2.name).toBe("Update Target Renamed");
+    const cats2 = await q("select category_id from public.product_categories where product_id = $1", [id]);
+    expect(cats2).toHaveLength(1);
+    expect(cats2[0].category_id).toBe(cat2);
+  });
+
+  it("rejects primary category outside the assigned set and slug collisions", async () => {
+    const admin = await makeUser("admin");
+    const { cat, cat2 } = await refIds();
+    await asUser(db, admin);
+
+    const slug = `slugtest-${uid().slice(-6)}`;
+    const id = await saveProduct(
+      { name: "Slug Test", slug, product_type: "physical" },
+      { primary: cat, cats: [cat] }
+    );
+
+    await expect(
+      saveProduct({ name: "Other", slug: `${slug}-other`, product_type: "physical" }, { primary: cat2, cats: [cat] })
+    ).rejects.toThrow(/primary category/i);
+
+    await expect(
+      saveProduct({ name: "Dup", slug, product_type: "physical" }, { cats: [cat] })
+    ).rejects.toThrow(/already in use/i);
+    expect(id).toBeTruthy();
+  });
+
+  it("admin_set_product_taxonomy replaces associations atomically", async () => {
+    const admin = await makeUser("admin");
+    const { cat, cat2, need, need2 } = await refIds();
+    await asUser(db, admin);
+
+    const id = await saveProduct(
+      { name: "Tax Target", slug: `tax-${uid().slice(-6)}`, product_type: "physical" },
+      { primary: cat, cats: [cat], needs: [need] }
+    );
+
+    // Bogus category → error, associations untouched.
+    await expect(
+      db.query(
+        `select public.admin_set_product_taxonomy($1, $2, $3::uuid[], $4::uuid[])`,
+        [id, cat2, uuidArr([cat2, uid()]), uuidArr([need2])]
+      )
+    ).rejects.toThrow(/unknown|invalid/i);
+    const catsAfter = await q("select category_id from public.product_categories where product_id = $1", [id]);
+    expect(catsAfter).toHaveLength(1);
+    expect(catsAfter[0].category_id).toBe(cat);
+
+    // Valid call swaps everything in one shot.
+    await db.query(
+      `select public.admin_set_product_taxonomy($1, $2, $3::uuid[], $4::uuid[])`,
+      [id, cat2, uuidArr([cat2]), uuidArr([need, need2])]
+    );
+    const cats = await q("select category_id, is_primary from public.product_categories where product_id = $1", [id]);
+    expect(cats).toHaveLength(1);
+    expect(cats[0].is_primary).toBe(true);
+    const needs = await q("select customer_need_id from public.product_customer_needs where product_id = $1 order by 1", [id]);
+    expect(needs).toHaveLength(2);
+  });
+
+  it("admin_save_brand writes brand + markets atomically and rolls back on bad market", async () => {
+    const admin = await makeUser("admin");
+    const { market } = await refIds();
+    await asUser(db, admin);
+
+    const slug = `brand-${uid().slice(-6)}`;
+    const [brand] = await db.query(
+      `select public.admin_save_brand(null, $1::jsonb, $2::uuid[]) as id`,
+      [JSON.stringify({ name: "Atomic Brand", slug, description: "", official_url: "", logo_url: "" }), uuidArr([market])]
+    ).then((r: any) => r.rows);
+
+    const bm = await q("select market_id, is_active from public.brand_markets where brand_id = $1", [brand.id]);
+    expect(bm).toHaveLength(1);
+    expect(bm[0].is_active).toBe(true);
+
+    const before = await q("select name, official_url from public.brands where id = $1", [brand.id]);
+    await expect(
+      db.query(
+        `select public.admin_save_brand($1, $2::jsonb, $3::uuid[])`,
+        [
+          brand.id,
+          JSON.stringify({ name: "Renamed Brand", slug, description: "", official_url: "https://example.com", logo_url: "" }),
+          uuidArr([uid()]),
+        ]
+      )
+    ).rejects.toThrow(/unknown|invalid/i);
+
+    // Rollback: brand row and brand_markets both unchanged.
+    const after = await q("select name, official_url from public.brands where id = $1", [brand.id]);
+    expect(after[0].name).toBe(before[0].name);
+    expect(after[0].official_url).toBe(before[0].official_url);
+    expect(await q("select count(*)::int c from public.brand_markets where brand_id = $1", [brand.id])).toEqual([
+      { c: 1 },
+    ]);
+  });
+
+  it("admin_save_need writes need + category links atomically and rolls back on bad category", async () => {
+    const admin = await makeUser("admin");
+    const { cat, pet } = await refIds();
+    await asUser(db, admin);
+
+    const slug = `need-${uid().slice(-6)}`;
+    const [need] = await db.query(
+      `select public.admin_save_need(null, $1::jsonb, $2::uuid[]) as id`,
+      [
+        JSON.stringify({ name: "Atomic Need", slug, description: "", pet_type_id: pet, sort_order: 5, is_active: true }),
+        uuidArr([cat]),
+      ]
+    ).then((r: any) => r.rows);
+
+    const links = await q("select category_id from public.category_customer_needs where customer_need_id = $1", [need.id]);
+    expect(links).toHaveLength(1);
+
+    await expect(
+      db.query(
+        `select public.admin_save_need($1, $2::jsonb, $3::uuid[])`,
+        [
+          need.id,
+          JSON.stringify({ name: "Renamed Need", slug, description: "", pet_type_id: pet, sort_order: 9, is_active: true }),
+          uuidArr([uid()]),
+        ]
+      )
+    ).rejects.toThrow(/unknown|invalid/i);
+
+    const [n] = await q("select name, sort_order from public.customer_needs where id = $1", [need.id]);
+    expect(n.name).toBe("Atomic Need");
+    expect(n.sort_order).toBe(5);
+    expect(await q("select count(*)::int c from public.category_customer_needs where customer_need_id = $1", [need.id])).toEqual([
+      { c: 1 },
+    ]);
+  });
+
+  it("rejects callers without the required permission and anonymous callers", async () => {
+    const { cat } = await refIds();
+    const editor = await makeUser("editor"); // products.read_internal only — no products.write/taxonomy.manage
+    await asUser(db, editor);
+    await expect(
+      saveProduct({ name: "Nope", slug: `nope-${uid().slice(-6)}`, product_type: "physical" }, { cats: [cat] })
+    ).rejects.toThrow(/forbidden|permission/i);
+    await expect(
+      db.query(`select public.admin_save_brand(null, '{}'::jsonb, '{}'::uuid[])`)
+    ).rejects.toThrow(/forbidden|permission/i);
+    await expect(
+      db.query(`select public.admin_save_need(null, '{}'::jsonb, '{}'::uuid[])`)
+    ).rejects.toThrow(/forbidden|permission/i);
+
+    await asAnon(db);
+    await expect(
+      db.query(`select public.admin_save_product(null, '{}'::jsonb)`)
+    ).rejects.toThrow(/permission denied|forbidden/i);
+  });
+});

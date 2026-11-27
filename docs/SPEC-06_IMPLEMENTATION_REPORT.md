@@ -118,6 +118,40 @@ Applied remotely after local validation (130 functions, 166 policies).
 No previously applied migration was modified. `src/types/database.ts`
 regenerated (function signatures are generically typed — no diff).
 
+## 6b. Migration `0024_atomic_admin_writes.sql` (review corrections)
+
+ChatGPT review on issue #6 required atomic writes for every multi-table
+admin mutation. Migration `0024` (forward-only, applied remotely) adds:
+
+- `admin_save_product(product_id, fields jsonb, primary_category_id,
+  category_ids, need_ids)` — permission-checked (`products.write`)
+  SECURITY DEFINER function that upserts the product core row (whitelisted
+  fields only — status columns unreachable) and replaces
+  `product_categories`/`product_customer_needs` in one transaction. Slug
+  format + uniqueness, brand/pet-type existence, and category/need ID
+  validation all happen inside the transaction; any failure rolls back
+  everything including the audit row. Create forces draft defaults.
+- `admin_set_product_taxonomy(...)` — same atomic association replacement
+  for the editor's taxonomy tab without touching core fields.
+- `admin_save_brand(brand_id, fields jsonb, market_ids)` — brand row +
+  `brand_markets` atomically (`taxonomy.manage`); invalid market IDs roll
+  back the whole save.
+- `admin_save_need(need_id, fields jsonb, category_ids)` — need row +
+  `category_customer_needs` atomically; requires valid `pet_type_id`.
+- Shared helpers `_admin_require(permission)` and
+  `_admin_assert_uuids_exist(ids, table, label)`; all functions revoked
+  from `public`/`anon`, granted to `authenticated`/`service_role`, and
+  write `audit_events` on success.
+
+Server actions (`products/actions.ts`, `taxonomy/actions.ts`) now call
+these RPCs instead of sequential table writes — Zod validation remains
+app-side for friendly field errors; the DB re-validates everything.
+
+Real-PostgreSQL regression tests force mid-transaction failures (bogus
+category/need/market IDs) and assert full rollback of core fields AND
+associations, plus permission denial for non-privileged and anonymous
+callers.
+
 ## 7. RBAC & security verification
 
 - Every server action calls `requireAdminArea`/permission checks
@@ -140,23 +174,26 @@ regenerated (function signatures are generically typed — no diff).
 
 ## 8. Test counts
 
-- Unit: **136/136** (was 129; +7 admin nav/permissions, DB suite now 53
-  incl. 2 new SPEC-06 tests).
-- Database regression (PGlite, real migrations): **53/53**.
+- Unit: **148/148** (was 136; +8 real-PG atomic-write regression tests,
+  DB suite now 61).
+- Database regression (PGlite, real migrations): **61/61**.
 - Playwright: **39/39**.
 - Typecheck, lint (0 errors), production build, `npm audit --omit=dev`
   (0 vulnerabilities): all clean.
-- Remote Supabase: migration 0023 applied; RLS verification **16/16 PASS**.
+- Remote Supabase: migrations 0023+0024 applied; RLS verification
+  **16/16 PASS**.
 
 New coverage: `my_permissions` scoping + anon denial; role-management
 permission gating; super_admin grant restriction; self-grant/self-revoke;
 last-super_admin protection incl. service role; nav permission filtering;
-`getPermissions` fail-closed; `can()` set reuse.
+`getPermissions` fail-closed; `can()` set reuse; atomic product create/
+update/taxonomy, brand and need writes with mid-transaction rollback,
+slug collisions, primary-category validation, and permission denial.
 
 ## 9. Remote verification
 
-- `migrate-remote.mjs`: 0023 applied (672 ms); 79 tables, 16 views,
-  166 policies, 130 functions.
+- `migrate-remote.mjs`: 0023 applied (672 ms); 0024 applied (~905 ms);
+  79 tables, 16 views, 166 policies, 136 functions.
 - `verify-remote-rls.mjs`: **16/16 PASS**.
 - Screenshots captured against production build + remote DB with tagged
   `shot06-*` fixtures (3 draft products + temp super_admin user), then

@@ -181,36 +181,19 @@ export async function saveBrandAction(
   const { data: clash } = await slugQuery.maybeSingle();
   if (clash) return { error: `Slug "${d.slug}" is already in use.` };
 
-  const payload = {
-    name: d.name,
-    slug: d.slug,
-    description: d.description || null,
-    official_url: d.official_url || null,
-    logo_url: d.logo_url || null,
-  };
-
-  let brandId = d.id ?? null;
-  const { error: saveErr } = d.id
-    ? await db.from("brands").update(payload).eq("id", d.id)
-    : await db.from("brands").insert(payload);
-  if (saveErr) return { error: saveErr.message };
-  if (!brandId) {
-    const { data: row } = await db
-      .from("brands")
-      .select("id")
-      .eq("slug", d.slug)
-      .maybeSingle();
-    brandId = row?.id ?? null;
-  }
-  if (!brandId) return { error: "Could not resolve brand id." };
-
-  // Sync brand_markets.
-  await db.from("brand_markets").delete().eq("brand_id", brandId);
-  if (d.market_ids.length > 0) {
-    await db
-      .from("brand_markets")
-      .insert(d.market_ids.map((market_id) => ({ brand_id: brandId, market_id, is_active: true })));
-  }
+  // Atomic: brand row + brand_markets in one transaction (migration 0024).
+  const { error: rpcErr } = await db.rpc("admin_save_brand" as never, {
+    p_brand_id: d.id ?? null,
+    p_fields: {
+      name: d.name,
+      slug: d.slug,
+      description: d.description || "",
+      official_url: d.official_url || "",
+      logo_url: d.logo_url || "",
+    },
+    p_market_ids: d.market_ids,
+  } as never);
+  if (rpcErr) return { error: rpcErr.message };
 
   revalidateTaxonomy();
   revalidatePath("/");
@@ -247,37 +230,20 @@ export async function saveNeedAction(
   const { data: clash } = await slugQuery.maybeSingle();
   if (clash) return { error: `Slug "${d.slug}" is already in use.` };
 
-  const payload = {
-    name: d.name,
-    slug: d.slug,
-    description: d.description || null,
-    pet_type_id: d.pet_type_id,
-    sort_order: d.sort_order,
-    is_active: d.is_active,
-  };
-
-  let needId: string | null = d.id ?? null;
-  const { error: saveErr } = d.id
-    ? await db.from("customer_needs").update(payload).eq("id", d.id)
-    : await db.from("customer_needs").insert(payload);
-  if (saveErr) return { error: saveErr.message };
-  if (!d.id) {
-    const { data: row } = await db
-      .from("customer_needs")
-      .select("id")
-      .eq("slug", d.slug)
-      .maybeSingle();
-    needId = row?.id ?? null;
-  }
-  if (!needId) return { error: "Could not resolve need id." };
-
-  // Sync category_customer_needs.
-  await db.from("category_customer_needs").delete().eq("customer_need_id", needId);
-  if (d.category_ids.length > 0) {
-    await db
-      .from("category_customer_needs")
-      .insert(d.category_ids.map((category_id) => ({ category_id, customer_need_id: needId })));
-  }
+  // Atomic: need row + category links in one transaction (migration 0024).
+  const { error: rpcErr } = await db.rpc("admin_save_need" as never, {
+    p_need_id: d.id ?? null,
+    p_fields: {
+      name: d.name,
+      slug: d.slug,
+      description: d.description || "",
+      pet_type_id: d.pet_type_id,
+      sort_order: d.sort_order,
+      is_active: d.is_active,
+    },
+    p_category_ids: d.category_ids,
+  } as never);
+  if (rpcErr) return { error: rpcErr.message };
 
   revalidateTaxonomy();
   revalidatePath("/");

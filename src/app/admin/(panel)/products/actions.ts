@@ -81,7 +81,7 @@ export async function createProductAction(
   }
   const input = parsed.data;
 
-  // Slug collision → actionable error.
+  // Slug collision → actionable error (RPC re-validates atomically).
   const { data: existing } = await db
     .from("products")
     .select("id")
@@ -91,61 +91,35 @@ export async function createProductAction(
     return { error: `Slug "${input.slug}" is already in use. Choose a different slug.` };
   }
 
-  const { data: authUser } = await db.auth.getUser();
-  const { data: product, error: insErr } = await db
-    .from("products")
-    .insert({
-      slug: input.slug,
-      name: input.name,
-      product_type: input.product_type,
-      brand_id: input.brand_id ?? null,
-      pet_type_id: input.pet_type_id ?? null,
-      short_description: input.short_description || null,
-      summary: input.summary || null,
-      description: input.description || null,
-      manufacturer_ref: input.manufacturer_ref || null,
-      official_url: input.official_url || null,
-      is_digital_download: input.is_digital_download ?? input.product_type === "digital",
-      created_by: authUser.user?.id ?? null,
-    })
-    .select("id")
-    .single();
-  if (insErr || !product) return fail(insErr, "Could not create the product.");
-
-  // Categories — exactly one primary.
   const catIds = [
     ...(input.primary_category_id ? [input.primary_category_id] : []),
     ...input.additional_category_ids.filter((c) => c !== input.primary_category_id),
   ];
-  if (catIds.length > 0) {
-    const { error: catErr } = await db.from("product_categories").insert(
-      catIds.map((category_id) => ({
-        product_id: product.id,
-        category_id,
-        is_primary: category_id === input.primary_category_id,
-      })),
-    );
-    if (catErr) {
-      await db.from("products").delete().eq("id", product.id);
-      return fail(catErr, "Could not assign categories — product creation rolled back.");
-    }
-  }
 
-  if (input.customer_need_ids.length > 0) {
-    const { error: needErr } = await db.from("product_customer_needs").insert(
-      input.customer_need_ids.map((customer_need_id) => ({
-        product_id: product.id,
-        customer_need_id,
-      })),
-    );
-    if (needErr) {
-      await db.from("products").delete().eq("id", product.id);
-      return fail(needErr, "Could not assign customer needs — product creation rolled back.");
-    }
-  }
+  // Atomic: core row + categories + needs in one transaction (migration 0024).
+  const { data: newId, error: rpcErr } = await db.rpc("admin_save_product" as never, {
+    p_product_id: null,
+    p_fields: {
+      name: input.name,
+      slug: input.slug,
+      product_type: input.product_type,
+      brand_id: input.brand_id ?? null,
+      pet_type_id: input.pet_type_id ?? null,
+      short_description: input.short_description ?? "",
+      summary: input.summary ?? "",
+      description: input.description ?? "",
+      manufacturer_ref: input.manufacturer_ref ?? "",
+      official_url: input.official_url ?? "",
+      is_digital_download: input.is_digital_download ?? input.product_type === "digital",
+    },
+    p_primary_category_id: input.primary_category_id || null,
+    p_category_ids: catIds,
+    p_need_ids: input.customer_need_ids,
+  } as never);
+  if (rpcErr || !newId) return fail(rpcErr, "Could not create the product.");
 
-  revalidateProduct(product.id);
-  redirect(`/admin/products/${product.id}?created=1`);
+  revalidateProduct(newId as string);
+  redirect(`/admin/products/${newId}?created=1`);
 }
 
 // ------------------------------------------------------------------
@@ -189,64 +163,43 @@ export async function updateProductAction(
   }
   const input = parsed.data;
 
-  // Slug uniqueness (excluding self).
-  const { data: clash } = await db
-    .from("products")
-    .select("id")
-    .eq("slug", input.slug!)
-    .neq("id", input.id)
-    .maybeSingle();
-  if (clash) {
-    return { error: `Slug "${input.slug}" is already used by another product.` };
+  // Slug uniqueness (excluding self) — RPC re-validates atomically.
+  if (input.slug) {
+    const { data: clash } = await db
+      .from("products")
+      .select("id")
+      .eq("slug", input.slug)
+      .neq("id", input.id)
+      .maybeSingle();
+    if (clash) {
+      return { error: `Slug "${input.slug}" is already used by another product.` };
+    }
   }
 
-  const { error: updErr } = await db
-    .from("products")
-    .update({
-      slug: input.slug,
-      name: input.name,
-      product_type: input.product_type,
-      brand_id: input.brand_id ?? null,
-      pet_type_id: input.pet_type_id ?? null,
-      short_description: input.short_description || null,
-      summary: input.summary || null,
-      description: input.description || null,
-      manufacturer_ref: input.manufacturer_ref || null,
-      official_url: input.official_url || null,
-      is_digital_download: input.is_digital_download,
-    })
-    .eq("id", input.id);
-  if (updErr) return fail(updErr, "Could not save the product.");
-
-  // Sync categories.
   const catIds = [
     ...(input.primary_category_id ? [input.primary_category_id] : []),
     ...(input.additional_category_ids ?? []).filter((c) => c !== input.primary_category_id),
   ];
-  const { error: delCatErr } = await db
-    .from("product_categories")
-    .delete()
-    .eq("product_id", input.id);
-  if (delCatErr) return fail(delCatErr, "Could not update categories.");
-  if (catIds.length > 0) {
-    const { error: insCatErr } = await db.from("product_categories").insert(
-      catIds.map((category_id) => ({
-        product_id: input.id,
-        category_id,
-        is_primary: category_id === input.primary_category_id,
-      })),
-    );
-    if (insCatErr) return fail(insCatErr, "Could not save categories.");
-  }
 
-  // Sync needs.
-  const needIds = input.customer_need_ids ?? [];
-  await db.from("product_customer_needs").delete().eq("product_id", input.id);
-  if (needIds.length > 0) {
-    await db
-      .from("product_customer_needs")
-      .insert(needIds.map((customer_need_id) => ({ product_id: input.id, customer_need_id })));
+  // Atomic: core fields + categories + needs in one transaction (migration 0024).
+  const fields: Record<string, unknown> = { id: undefined };
+  for (const key of [
+    "name", "slug", "product_type", "brand_id", "pet_type_id",
+    "short_description", "summary", "description",
+    "manufacturer_ref", "official_url", "is_digital_download",
+  ] as const) {
+    if (input[key] !== undefined) fields[key] = input[key];
   }
+  delete fields.id;
+
+  const { error: rpcErr } = await db.rpc("admin_save_product" as never, {
+    p_product_id: input.id,
+    p_fields: fields,
+    p_primary_category_id: input.primary_category_id || null,
+    p_category_ids: catIds,
+    p_need_ids: input.customer_need_ids ?? [],
+  } as never);
+  if (rpcErr) return fail(rpcErr, "Could not save the product.");
 
   revalidateProduct(input.id);
   return { message: "Product saved." };
@@ -369,40 +322,27 @@ export async function updateProductTaxonomyAction(
   });
   if (!parsed.success) return { error: "A primary category is required." };
 
+  const needsParsed = productNeedsSchema.safeParse({
+    product_id: formData.get("product_id"),
+    customer_need_ids: formData.getAll("customer_need_ids").map(String),
+  });
+  if (!needsParsed.success) return { error: "Invalid customer need selection." };
+
   const catIds = [
     parsed.data.primary_category_id,
     ...parsed.data.additional_category_ids.filter(
       (c) => c !== parsed.data.primary_category_id,
     ),
   ];
-  await db.from("product_categories").delete().eq("product_id", parsed.data.product_id);
-  const { error: insErr } = await db.from("product_categories").insert(
-    catIds.map((category_id) => ({
-      product_id: parsed.data.product_id,
-      category_id,
-      is_primary: category_id === parsed.data.primary_category_id,
-    })),
-  );
-  if (insErr) return fail(insErr, "Could not save categories.");
 
-  const needsParsed = productNeedsSchema.safeParse({
-    product_id: formData.get("product_id"),
-    customer_need_ids: formData.getAll("customer_need_ids").map(String),
-  });
-  if (needsParsed.success) {
-    await db
-      .from("product_customer_needs")
-      .delete()
-      .eq("product_id", needsParsed.data.product_id);
-    if (needsParsed.data.customer_need_ids.length > 0) {
-      await db.from("product_customer_needs").insert(
-        needsParsed.data.customer_need_ids.map((customer_need_id) => ({
-          product_id: needsParsed.data.product_id,
-          customer_need_id,
-        })),
-      );
-    }
-  }
+  // Atomic: categories + needs replace in one transaction (migration 0024).
+  const { error: rpcErr } = await db.rpc("admin_set_product_taxonomy" as never, {
+    p_product_id: parsed.data.product_id,
+    p_primary_category_id: parsed.data.primary_category_id,
+    p_category_ids: catIds,
+    p_need_ids: needsParsed.data.customer_need_ids,
+  } as never);
+  if (rpcErr) return fail(rpcErr, "Could not save categories and needs.");
 
   revalidateProduct(parsed.data.product_id);
   return { message: "Categories and needs updated." };

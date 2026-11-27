@@ -133,7 +133,12 @@ _Last updated: SPEC-05 + SPEC-05A + hardening (0020–0022) merged (PR #5, merge
 - Migration `0023_admin_workspace.sql` (applied remotely): `my_permissions()`,
   super_admin grant/revoke hardening + last-super_admin protection
   (service role included), admin-query indexes.
-- Tests: **136 unit** (incl. 53 real-PG DB regression), **39 Playwright**;
+- Migration `0024_atomic_admin_writes.sql` (applied remotely, review
+  corrections): `admin_save_product`, `admin_set_product_taxonomy`,
+  `admin_save_brand`, `admin_save_need` — permission-checked atomic
+  SECURITY DEFINER writes with ID validation and audit events; all
+  product/taxonomy server actions now use them.
+- Tests: **148 unit** (incl. 61 real-PG DB regression), **39 Playwright**;
   typecheck/lint/build clean; `audit --omit=dev` 0; remote RLS **16/16**.
 - Screenshots: `docs/screenshots/spec-06/` via `shot06-*` fixtures
   (`scripts/spec06-fixtures.mjs`), removed after capture — zero residue.
