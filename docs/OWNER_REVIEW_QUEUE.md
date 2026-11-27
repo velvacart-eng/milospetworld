@@ -87,14 +87,33 @@ anxiety, positive reinforcement vs dominance.
 
 ## Owner review dashboard
 
-`/admin/review` (Workspaces → Review) is the consolidated queue: every
-product with lifecycle/editorial status, assessment state, feature/media/
-evidence/offer counts, and computed publication blockers (missing media,
-missing offers, draft statuses). Each row deep-links to the product editor
-(Offers/Editorial tabs), the public preview route, and the assessment page.
-Content items (guides, comparisons, journal) are listed with their workflow
-status and edit links. All actions use normal authenticated permissions —
-nothing is auto-approved.
+`/admin/review` (Workspaces → Review) is the consolidated, prioritized queue:
+draft products sorted by fewest blockers first, each with lifecycle/editorial
+status, assessment state, feature/media/evidence/offer counts, computed
+publication blockers, and deep links to editors/previews.
+
+**Publishing happens entirely in the dashboard — no terminal needed.** Each
+row has an explicit per-item control:
+
+- **Products** → "Approve & publish": runs the full gated chain as your
+  account (lifecycle → safety → editorial → assessment record → submit →
+  review → publish_product → publish_content_item). You must type the
+  product slug to confirm that specific item. Requires products.write +
+  safety.review + editorial.write + editorial.review + content.publish.
+- **Guides/journal** → "Publish" (same slug-confirm; submit → approve →
+  publish) or "Reject" (requires a reason; records a rejected review
+  decision, publishes nothing).
+- **Comparisons** → "Publish" — refuses until every member product is
+  public, then sets status='published'.
+
+Nothing is auto-approved; every action writes audit events under your user
+ID. The CLI script `scripts/publish-launch-assessments.mjs` remains as a
+fallback for bulk runs.
+
+`scripts/audit-publication-readiness.mjs` is a read-only audit (run anytime):
+per-product description/features/evidence/media/offer/safety gaps, thin or
+uncited content bodies, price mentions needing currency verification, and
+comparison integrity.
 
 ## Known evidence gaps (honest list)
 

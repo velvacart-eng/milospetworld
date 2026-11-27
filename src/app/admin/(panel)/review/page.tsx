@@ -4,6 +4,13 @@ import { createDbClient } from "@/lib/db/client";
 import { getPermissions } from "@/lib/admin/permissions";
 import { PageHeader, DataTable, Td, StatusBadge, AdminSection } from "@/components/admin/page-header";
 import { Badge } from "@/components/ui/badge";
+import {
+  publishAssessmentAction,
+  publishContentAction,
+  publishComparisonAction,
+  rejectContentAction,
+} from "./actions";
+import { ConfirmPublish, RejectControl } from "./review-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +34,11 @@ export default async function AdminReviewPage() {
   if (!canReview) {
     return <p className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">You don&apos;t have permission to view the review queue.</p>;
   }
+  const canPublishProducts = ["products.write", "safety.review", "editorial.write", "editorial.review", "content.publish"]
+    .every((p) => perms.has(p));
+  const canPublishContent = ["editorial.write", "editorial.review", "content.publish"]
+    .every((p) => perms.has(p));
+  const canPublishComparisons = perms.has("comparisons.manage");
 
   const [productsRes, featuresRes, mediaRes, evidenceRes, offersRes, assessmentsRes, guidesRes, comparisonsRes] =
     await Promise.all([
@@ -36,7 +48,7 @@ export default async function AdminReviewPage() {
       db.from("evidence_items").select("product_id"),
       db.from("product_offers").select("product_id,offer_status,is_affiliate_eligible,affiliate_url"),
       db.from("content_items").select("slug,workflow_status").eq("kind", "product_assessment"),
-      db.from("content_items").select("kind,slug,title,workflow_status").in("kind", ["buying_guide", "educational_guide", "journal_article"]).neq("workflow_status", "published"),
+      db.from("content_items").select("id,kind,slug,title,workflow_status").in("kind", ["buying_guide", "educational_guide", "journal_article"]).neq("workflow_status", "published"),
       db.from("comparisons").select("slug,title,status").order("slug"),
     ]);
 
@@ -58,7 +70,10 @@ export default async function AdminReviewPage() {
   const guides = guidesRes.data ?? [];
   const comparisons = comparisonsRes.data ?? [];
 
-  const drafts = products.filter((p) => p.lifecycle_status === "draft");
+  // Prioritized queue: fewest blockers first so publish-ready items surface.
+  const drafts = products
+    .filter((p) => p.lifecycle_status === "draft")
+    .sort((a, b) => blockers(a).length - blockers(b).length);
   const published = products.filter((p) => p.lifecycle_status === "active");
 
   function blockers(p: (typeof products)[number]) {
@@ -125,7 +140,10 @@ export default async function AdminReviewPage() {
                     <Link className="text-charcoal/70 hover:underline" href={`/admin/products/${p.id}?tab=offers`}>Offers / affiliate URL</Link>
                     <Link className="text-charcoal/70 hover:underline" href={`/admin/products/${p.id}?tab=editorial`}>Assessment</Link>
                     <Link className="text-charcoal/70 hover:underline" href={`/admin/products/${p.id}?tab=media`}>Media</Link>
-                    <Link className="text-charcoal/50 hover:underline" href={`/products/${p.slug}`}>Public preview ↗</Link>
+                    <Link className="text-charcoal/50 hover:underline" href={`/products/${p.slug}`}>Preview route ↗</Link>
+                    {canPublishProducts && p.lifecycle_status === "draft" && (
+                      <ConfirmPublish action={publishAssessmentAction} slug={p.slug} label="Approve &amp; publish" />
+                    )}
                   </div>
                 </Td>
               </tr>
@@ -153,33 +171,43 @@ export default async function AdminReviewPage() {
 
       <AdminSection
         title={`Guide drafts (${guides.length})`}
-        description="Buying guides, educational guides and journal drafts awaiting the editorial workflow (submit → review → publish)."
+        description="Buying guides, educational guides and journal drafts awaiting the editorial workflow. Publishing runs submit → review → publish as you — type the slug to confirm each item."
       >
-        <DataTable head={["Title", "Kind", "Status", "Slug"]} empty="No draft guides.">
+        <DataTable head={["Title", "Kind", "Status", "Slug", "Actions"]} empty="No draft guides.">
           {guides.map((g) => (
-            <tr key={g.slug}>
+            <tr key={g.slug} className="align-top">
               <Td className="font-semibold">{g.title}</Td>
               <Td><Badge variant="soft">{g.kind}</Badge></Td>
               <Td><StatusBadge status={g.workflow_status} /></Td>
               <Td className="font-mono text-xs">{g.slug}</Td>
+              <Td>
+                {canPublishContent && (
+                  <div className="flex flex-col gap-2">
+                    <ConfirmPublish action={publishContentAction} slug={g.slug} itemId={g.id} label="Publish" />
+                    <RejectControl action={rejectContentAction} itemId={g.id} slug={g.slug} />
+                  </div>
+                )}
+              </Td>
             </tr>
           ))}
         </DataTable>
-        <p className="mt-2 text-xs text-charcoal/50">
-          Workflow actions live in <Link className="font-semibold text-primary hover:underline" href="/admin/editorial">Editorial workspace</Link>.
-        </p>
       </AdminSection>
 
       <AdminSection
         title={`Comparisons (${comparisons.length})`}
-        description="Draft comparisons publish only after their products are public — set comparisons.status='published' via service role/SQL once products are live."
+        description="Draft comparisons publish only after every member product is public — the action checks and refuses early if any product is still draft."
       >
-        <DataTable head={["Title", "Status", "Slug"]} empty="No comparisons.">
+        <DataTable head={["Title", "Status", "Slug", "Actions"]} empty="No comparisons.">
           {comparisons.map((c) => (
-            <tr key={c.slug}>
+            <tr key={c.slug} className="align-top">
               <Td className="font-semibold">{c.title}</Td>
               <Td><StatusBadge status={c.status} /></Td>
               <Td className="font-mono text-xs">{c.slug}</Td>
+              <Td>
+                {canPublishComparisons && c.status !== "published" && (
+                  <ConfirmPublish action={publishComparisonAction} slug={c.slug} label="Publish" />
+                )}
+              </Td>
             </tr>
           ))}
         </DataTable>
