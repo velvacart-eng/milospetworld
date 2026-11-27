@@ -1699,3 +1699,76 @@ describe("SPEC-06 atomic admin writes (0024)", () => {
     ).rejects.toThrow(/permission denied|forbidden/i);
   });
 });
+
+describe("SPEC-06 write hardening (0025)", () => {
+  it("internal helpers are not directly executable by API roles", async () => {
+    const admin = await makeUser("admin");
+    const { cat } = await (async () => {
+      const [c] = await q("select id from public.categories limit 1");
+      return { cat: c.id };
+    })();
+    await asUser(db, admin);
+
+    // Even a privileged admin cannot probe arbitrary relations through the
+    // existence helper — it is internal-only now.
+    await expect(
+      db.query(`select public._admin_assert_uuids_exist($1::uuid[], 'public.products'::regclass, 'x')`, [
+        `{${cat}}`,
+      ])
+    ).rejects.toThrow(/permission denied/i);
+    await expect(
+      db.query(`select public._admin_assert_uuids_exist('{}'::uuid[], 'public.audit_events'::regclass, 'x')`)
+    ).rejects.toThrow(/permission denied/i);
+    await expect(db.query(`select public._admin_require('products.write')`)).rejects.toThrow(
+      /permission denied/i
+    );
+
+    await asService(db);
+    await expect(
+      db.query(`select public._admin_assert_uuids_exist('{}'::uuid[], 'public.categories'::regclass, 'x')`)
+    ).rejects.toThrow(/permission denied/i);
+  });
+
+  it("admin RPCs still validate and write correctly through the locked-down helpers", async () => {
+    const admin = await makeUser("admin");
+    const [cat] = await q("select id from public.categories limit 1");
+    const [need] = await q("select id from public.customer_needs limit 1");
+    await asUser(db, admin);
+
+    const id = await db
+      .query(
+        `select public.admin_save_product(null, $1::jsonb, $2, $3::uuid[], $4::uuid[]) as id`,
+        [
+          JSON.stringify({ name: "Hardening Check", slug: `hard-${uid().slice(-6)}`, product_type: "physical" }),
+          cat.id,
+          `{${cat.id}}`,
+          `{${need.id}}`,
+        ]
+      )
+      .then((r: any) => r.rows[0].id as string);
+    expect(id).toBeTruthy();
+    const links = await q("select count(*)::int c from public.product_customer_needs where product_id = $1", [id]);
+    expect(links[0].c).toBe(1);
+  });
+
+  it("serialization guards are present: row locks and advisory lock in function bodies", async () => {
+    await asOwner();
+    const rows = await q(
+      `select p.proname, p.prosrc from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+       where n.nspname = 'public' and p.proname in (
+         'admin_save_product','admin_set_product_taxonomy','admin_save_brand',
+         'admin_save_need','admin_revoke_role','_admin_assert_uuids_exist')`
+    );
+    const src = (name: string) => rows.find((r: any) => r.proname === name)?.prosrc ?? "";
+
+    // Parent-row locks serialize concurrent taxonomy/core replacement.
+    expect(src("admin_save_product")).toContain("for update");
+    expect(src("admin_set_product_taxonomy")).toContain("for update");
+    expect(src("admin_save_brand")).toContain("for update");
+    expect(src("admin_save_need")).toContain("for update");
+    // Last-super_admin count check is serialized.
+    expect(src("admin_revoke_role")).toContain("pg_advisory_xact_lock");
+    // Existence helper is relation-whitelisted.
+    expect(src("_admin_assert_uuids_exist")).toContain("unsupported relation");
+  });
+});

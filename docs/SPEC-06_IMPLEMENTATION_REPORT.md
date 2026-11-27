@@ -152,6 +152,24 @@ category/need/market IDs) and assert full rollback of core fields AND
 associations, plus permission denial for non-privileged and anonymous
 callers.
 
+## 6c. Migration `0025_atomic_write_hardening.sql` (review round 2)
+
+- `_admin_require` / `_admin_assert_uuids_exist` are now internal-only:
+  EXECUTE revoked from `public`, `anon`, `authenticated` and
+  `service_role` (nested calls inside SECURITY DEFINER functions resolve
+  as the owner). The existence helper additionally whitelists
+  `categories`/`customer_needs`/`markets`, closing the cross-table
+  existence oracle flagged in review.
+- `admin_save_product`, `admin_set_product_taxonomy`, `admin_save_brand`
+  and `admin_save_need` take `SELECT ... FOR UPDATE` locks on the parent
+  row, serializing concurrent core+association replacement.
+- `admin_revoke_role` takes `pg_advisory_xact_lock` around the
+  last-super_admin count check, closing the concurrent-revocation race
+  from 0023.
+- Regression coverage: direct helper calls denied for `authenticated` and
+  `service_role`; RPC happy path through locked-down helpers; function
+  bodies asserted to contain the locks/whitelist.
+
 ## 7. RBAC & security verification
 
 - Every server action calls `requireAdminArea`/permission checks
@@ -174,9 +192,8 @@ callers.
 
 ## 8. Test counts
 
-- Unit: **148/148** (was 136; +8 real-PG atomic-write regression tests,
-  DB suite now 61).
-- Database regression (PGlite, real migrations): **61/61**.
+- Unit: **151/151** (was 148; +3 hardening tests, DB suite now 64).
+- Database regression (PGlite, real migrations): **64/64**.
 - Playwright: **39/39**.
 - Typecheck, lint (0 errors), production build, `npm audit --omit=dev`
   (0 vulnerabilities): all clean.
