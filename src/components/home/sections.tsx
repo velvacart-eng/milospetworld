@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
 import { Heading } from "@/components/ui/heading";
@@ -7,8 +6,6 @@ import { ButtonLink } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { CategoryTile } from "@/components/products/category-card";
 import { dogCategories, shopByNeeds, siteConfig } from "@/config/site";
-import { categoryImages, categoryTileImages } from "@/config/assets";
-import { licensedPhotosEnabled } from "@/lib/media";
 import {
   ArrowRight,
   BookOpen,
@@ -327,82 +324,6 @@ export function AboutStrip() {
               {link.label} →
             </Link>
           ))}
-        </div>
-      </Container>
-    </Section>
-  );
-}
-
-/* ── Trust strip (mockup y509–580) ──────────────────────────────── */
-
-const trustItems = [
-  { icon: ClipboardCheck, label: "Evidence-first research" },
-  { icon: ShieldCheck, label: "Recall-checked products" },
-  { icon: BookOpen, label: "Practical care guides" },
-  { icon: Scale, label: "Affiliate transparency" },
-] as const;
-
-export function TrustStrip() {
-  return (
-    <section className="border-b border-border bg-white">
-      <Container className="grid grid-cols-2 gap-x-6 gap-y-4 py-4 lg:grid-cols-4">
-        {trustItems.map((t) => (
-          <div key={t.label} className="flex items-center gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-soft-green text-primary">
-              <t.icon className="size-5" aria-hidden />
-            </span>
-            <p className="text-sm font-bold text-charcoal">{t.label}</p>
-          </div>
-        ))}
-      </Container>
-    </section>
-  );
-}
-
-/* ── Shop by need — photo cards (mockup: 6 photo tiles + smart-tech) ── */
-
-const shopNeedCards = dogCategories.map((cat) => ({
-  slug: cat.slug,
-  name: cat.name,
-  href: cat.href,
-  // Six supplied category crops; smart-tech keeps the approved CC0 photo.
-  image: categoryTileImages[cat.slug] ?? categoryImages[cat.slug] ?? null,
-}));
-
-export function ShopByNeedTiles() {
-  if (!licensedPhotosEnabled()) return null;
-  return (
-    <Section className="bg-white">
-      <Container>
-        <Heading level={2} className="text-center">
-          Shop by need
-        </Heading>
-        <p className="mx-auto mt-3 max-w-xl text-center text-muted-foreground">
-          Pick your category — every tile leads to researched picks and honest guidance.
-        </p>
-        <div className="mt-8 grid grid-cols-2 gap-3.5 sm:grid-cols-4 lg:grid-cols-7">
-          {shopNeedCards.map((card) =>
-            card.image ? (
-              <Link
-                key={card.slug}
-                href={card.href}
-                className="group overflow-hidden rounded-xl border border-border bg-cream transition-shadow hover:shadow-[var(--shadow-popover)]"
-              >
-                <div className="relative aspect-[16/10] w-full">
-                  <Image
-                    src={card.image}
-                    alt={`${card.name} — dog products and guides`}
-                    fill
-                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 14vw"
-                    className="object-cover transition-transform duration-300 group-hover:scale-105"
-                  />
-                </div>
-                <div className="flex h-11 items-center justify-center px-2 text-center text-sm font-bold text-charcoal group-hover:text-primary">
-                  {card.name}
-                </div>
-              </Link>
-            ) : null,
-          )}
         </div>
       </Container>
     </Section>

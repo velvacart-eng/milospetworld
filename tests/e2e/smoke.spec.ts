@@ -4,10 +4,10 @@ test.describe("homepage", () => {
   test("renders brand, tagline and primary navigation", async ({ page }) => {
     await page.goto("/");
     await expect(page).toHaveTitle(/Milo's Pet World/);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Find the Best");
-    await expect(
-      page.getByRole("link", { name: "Explore Dog Products" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(
+      "Good things for your best friend",
+    );
+    await expect(page.getByRole("link", { name: /Explore Dog Essentials/i })).toBeVisible();
   });
 
   test("shows dog category cards linking to real routes", async ({ page }) => {
@@ -23,21 +23,22 @@ test.describe("homepage", () => {
   test("hero CTAs navigate to real routes", async ({ page }) => {
     await page.goto("/");
     const hero = page.locator("main").first();
-    await expect(hero.getByRole("link", { name: "Explore Dog Products" })).toHaveAttribute(
+    await expect(hero.getByRole("link", { name: "Explore Dog Essentials" })).toHaveAttribute(
       "href",
       "/dogs",
     );
-    await expect(hero.getByRole("link", { name: "Read Care Guides" })).toHaveAttribute(
+    await expect(hero.getByRole("link", { name: "How We Research", exact: true })).toHaveAttribute(
       "href",
-      "/guides",
+      "/how-we-research",
     );
   });
 
-  test("homepage hero renders hero photography", async ({ page }) => {
+  test("homepage hero renders supplied hero artwork", async ({ page }) => {
     await page.goto("/");
-    // Licensed hero photo must render (images unoptimized → direct src)
+    // Owner-supplied hero-dog banner artwork must render
+    // next/image serves via /_next/image?url=… — match the encoded path
     await expect(
-      page.locator("img[src*='hero-golden-retriever']").first(),
+      page.locator("img[src*='hero-dog']").first(),
     ).toBeVisible();
   });
 
@@ -144,13 +145,13 @@ test.describe("desktop mega menu", () => {
 test.describe("homepage sections", () => {
   test("renders all spec'd sections in order", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByText("Evidence-first research")).toBeVisible();
-    await expect(page.getByText("Affiliate transparency")).toBeVisible();
+    await expect(page.getByText("A world of happy tails")).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Shop by need" }),
+      page.getByRole("heading", { name: "Everything your dog needs, organized by need" }),
     ).toBeVisible();
+    await expect(page.getByText("Discover by need")).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: /Featured buying guides/i }),
+      page.getByRole("heading", { name: /pet wellbeing comes before commissions/i }),
     ).toBeVisible();
   });
 
@@ -164,18 +165,20 @@ test.describe("homepage sections", () => {
     await expect(page.locator("main").getByText(/Happy Pet Journal/i)).toHaveCount(0);
   });
 
-  test("shop-by-need tiles link to real category pages", async ({ page }) => {
+  test("shows all 12 needs linking to real category pages", async ({ page }) => {
     await page.goto("/");
-    const main = page.locator("main");
-    await expect(
-      main.getByRole("link", { name: /Toys & Enrichment/ }),
-    ).toHaveAttribute("href", "/dogs/toys-enrichment");
-    await expect(
-      main.getByRole("link", { name: /Smart Pet Technology/ }),
-    ).toHaveAttribute("href", "/dogs/smart-tech");
-    await expect(
-      main.getByRole("link", { name: /Training/ }).first(),
-    ).toHaveAttribute("href", "/dogs/training");
+    await expect(page.getByRole("link", { name: "Keep My Dog Entertained" })).toHaveAttribute(
+      "href",
+      "/dogs/toys-enrichment",
+    );
+    await expect(page.getByRole("link", { name: "Monitor My Dog" })).toHaveAttribute(
+      "href",
+      "/dogs/smart-tech",
+    );
+    await expect(page.getByRole("link", { name: "Find Gifts for Dog Lovers" })).toHaveAttribute(
+      "href",
+      "/dogs",
+    );
   });
 
   test("no links to disabled commerce features", async ({ page }) => {

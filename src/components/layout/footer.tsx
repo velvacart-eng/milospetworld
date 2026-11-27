@@ -11,7 +11,7 @@ export function Header() {
     <header className="sticky top-0 z-50 border-b border-border bg-cream/95 backdrop-blur">
       {/* Announcement bar */}
       <div className="bg-primary text-white">
-        <Container className="flex h-[45px] items-center justify-center">
+        <Container className="flex h-9 items-center justify-center">
           <p className="text-center text-xs font-medium sm:text-sm">
             Dog-first product research — independent, evidence-based, and always disclosed.{" "}
             <Link
@@ -24,7 +24,7 @@ export function Header() {
         </Container>
       </div>
 
-      <Container className="flex min-h-16 items-center justify-between gap-4 py-2 lg:min-h-[92px]">
+      <Container className="flex min-h-16 items-center justify-between gap-4 py-2 lg:min-h-[104px]">
         <Wordmark />
 
         {/* Desktop nav with mega menu */}
