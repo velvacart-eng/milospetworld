@@ -16,3 +16,16 @@ export function publicStorageUrl(bucket: string | null | undefined, path: string
     return null;
   }
 }
+
+/**
+ * Licensed stock photography gate. Photos staged in the media pipeline must
+ * not reach production before human approval:
+ *  - preview deployments always show them (review purposes),
+ *  - production shows them only when VISUAL_PHOTOS_APPROVED=true is set in
+ *    the environment AFTER media approval completes.
+ * Until then production falls back to branded SVG/icon placeholders.
+ */
+export function licensedPhotosEnabled(): boolean {
+  if (process.env.VISUAL_PHOTOS_APPROVED === "true") return true;
+  return process.env.VERCEL_ENV === "preview";
+}

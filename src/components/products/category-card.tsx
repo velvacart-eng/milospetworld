@@ -3,6 +3,7 @@ import Image from "next/image";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowRight } from "lucide-react";
 import { categoryImages } from "@/config/assets";
+import { licensedPhotosEnabled } from "@/lib/media";
 
 export function CategoryCard({
   slug,
@@ -18,7 +19,7 @@ export function CategoryCard({
   /** Original icon fallback — used until authorized category photography exists. */
   icon?: React.ReactNode;
 }) {
-  const imageUrl = categoryImages[slug] ?? null;
+  const imageUrl = licensedPhotosEnabled() ? (categoryImages[slug] ?? null) : null;
   return (
     <Link href={href} className="group block h-full">
       <Card className="h-full overflow-hidden transition-shadow group-hover:shadow-[var(--shadow-popover)]">
