@@ -37,6 +37,9 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   images: {
+    // Vercel's image-optimization endpoint returns 402 on this plan —
+    // serve original files directly. All assets are small local webp/jpg.
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: "https",

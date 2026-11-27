@@ -4,7 +4,7 @@ import { Section } from "@/components/ui/section";
 import { Heading } from "@/components/ui/heading";
 import { ButtonLink } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { CategoryCard } from "@/components/products/category-card";
+import { CategoryTile } from "@/components/products/category-card";
 import { dogCategories, shopByNeeds, siteConfig } from "@/config/site";
 import {
   ArrowRight,
@@ -121,9 +121,9 @@ export function ExploreByCategory() {
             View all categories <ArrowRight className="size-4" />
           </ButtonLink>
         </div>
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-4">
           {dogCategories.map((cat) => (
-            <CategoryCard key={cat.slug} {...cat} icon={<CategoryIcon slug={cat.slug} />} />
+            <CategoryTile key={cat.slug} {...cat} icon={<CategoryIcon slug={cat.slug} />} />
           ))}
         </div>
       </Container>
