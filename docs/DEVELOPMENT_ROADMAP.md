@@ -5,9 +5,9 @@ execution notes: dependencies, risks and entry criteria per spec.
 
 | Spec    | Scope                              | Depends on    | Entry criteria                                     |
 | ------- | ---------------------------------- | ------------- | -------------------------------------------------- |
-| SPEC-02 | Complete homepage + responsive nav | SPEC-00/01 ✅ | ✅ Implemented — PR #2 pending merge               |
-| SPEC-03 | Supabase schema, auth, RLS         | SPEC-00/01 ✅ | Supabase project created; migration reviewed       |
-| SPEC-04 | Product catalogue + category pages | SPEC-03       | Real category/product seed strategy approved       |
+| SPEC-02 | Complete homepage + responsive nav | SPEC-00/01 ✅ | ✅ Merged (PR #2)                                  |
+| SPEC-03 | Supabase schema, auth, RLS         | SPEC-00/01 ✅ | ✅ Merged (PR #2) — remote verified                |
+| SPEC-04 | Product catalogue + category pages | SPEC-03       | ✅ Merged (PR #3 + PR #4)                          |
 | SPEC-05 | Individual product pages           | SPEC-04       | Assessment data model finalized                    |
 | SPEC-06 | Admin dashboard                    | SPEC-03       | RBAC roles defined                                 |
 | SPEC-07 | Merchants + affiliate management   | SPEC-03/06    | Affiliate program applications approved            |

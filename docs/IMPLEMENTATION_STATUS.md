@@ -1,6 +1,6 @@
 # Implementation Status
 
-_Last updated: SPEC-02 homepage + navigation (PR #2, pending merge)._
+_Last updated: SPEC-04 merged (PR #3 + PR #4 price fix); SPEC-05 in progress._
 
 ## ✅ Complete
 
@@ -71,7 +71,13 @@ _Last updated: SPEC-02 homepage + navigation (PR #2, pending merge)._
   gqmnohpjnqlckvnbmpdk (with `_migrations` tracking), 16/16 anon RLS
   checks pass post-hardening, admin bootstrapped (`super_admin`).
 
-## SPEC-04 — Dynamic Catalogue & Product Discovery (implemented)
+## SPEC-04 — Dynamic Catalogue & Product Discovery (✅ merged)
+
+- PR #3 merged as `724555a`; PR #4 (cross-market price-fallback fix,
+  SPEC-05 §1.1 precondition) merged as `2d69767`. Prices now resolve
+  within exactly one market and its permitted currency — no cross-market
+  fallback, fail-closed on missing/ambiguous `market_currency`, single
+  winning offer drives price/merchant/verified-date on detail pages.
 
 - Migration `0018_public_catalogue.sql` (applied remotely): `public_product_catalog`,
   `public_product_variants`, `public_product_media`, `public_product_attributes`,
