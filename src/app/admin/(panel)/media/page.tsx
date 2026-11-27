@@ -1,23 +1,24 @@
 import Image from "next/image";
+import Link from "next/link";
 import { createDbClient } from "@/lib/db/client";
 import { hasPerm, listMediaAssets, stagingPreviewUrl } from "@/lib/admin/media";
 import { isImageGenerationReady } from "@/lib/media-gen/config";
 import { cleanupOrphansAction, publishMediaAction, reviewMediaAction } from "./actions";
 import { GenerateForm, UploadForm } from "./media-forms";
+import { PageHeader, StatusBadge } from "@/components/admin/page-header";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import type { MediaAsset } from "@/lib/admin/media";
 
 export const dynamic = "force-dynamic";
 
-const STATUS_STYLE: Record<string, string> = {
-  requested: "bg-stone-100 text-stone-600",
-  generating: "bg-blue-100 text-blue-800",
-  staged: "bg-blue-100 text-blue-800",
-  awaiting_review: "bg-amber-100 text-amber-800",
-  approved: "bg-green-100 text-green-800",
-  rejected: "bg-red-100 text-red-800",
-  published: "bg-emerald-100 text-emerald-800",
-  failed: "bg-red-100 text-red-800",
-};
+const STATUSES = [
+  "requested", "generating", "staged", "awaiting_review",
+  "approved", "rejected", "published", "failed",
+] as const;
+const CATEGORIES = [
+  "lifestyle", "category", "mascot", "editorial_illustration",
+] as const;
 
 function fmtDate(iso: string | null) {
   return iso ? new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "—";
@@ -26,23 +27,34 @@ function fmtDate(iso: string | null) {
 export default async function AdminMediaPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; status?: string; category?: string; q?: string; page?: string }>;
 }) {
-  const { error } = await searchParams;
+  const params = await searchParams;
+  const { error } = params;
   const db = await createDbClient();
   if (!db) {
     return <p className="text-sm text-amber-700">Supabase is not configured.</p>;
   }
 
-  const [canManage, canApprove, canGenerate, genReady, assets] = await Promise.all([
+  const page = Math.max(1, Number(params.page ?? "1") || 1);
+  const filters = {
+    status: STATUSES.includes(params.status as never) ? params.status : undefined,
+    category: CATEGORIES.includes(params.category as never) ? params.category : undefined,
+    q: params.q?.trim() || undefined,
+    page,
+    perPage: 20,
+  };
+
+  const [canManage, canApprove, canGenerate, genReady, assetPage] = await Promise.all([
     hasPerm(db, "media.manage"),
     hasPerm(db, "media.approve"),
     hasPerm(db, "media.generate"),
     isImageGenerationReady(db),
     // The page renders concurrently with the layout guard — an anonymous
     // request can reach this fetch. RLS denies it; degrade to an empty list.
-    listMediaAssets(db).catch(() => [] as MediaAsset[]),
+    listMediaAssets(db, filters).catch(() => ({ items: [] as MediaAsset[], total: 0 })),
   ]);
+  const assets = assetPage.items;
 
   // Orphaned public objects awaiting cleanup (staff-gated RPC).
   let orphans: { id: string; orphan_public_path: string | null }[] = [];
@@ -73,15 +85,22 @@ export default async function AdminMediaPage({
     "cleanup-failed": "Orphan cleanup failed — check server logs.",
   };
 
+  const totalPages = Math.max(1, Math.ceil(assetPage.total / filters.perPage));
+  const mediaQs = (overrides: Record<string, string>) => {
+    const sp = new URLSearchParams();
+    const merged = { status: filters.status, category: filters.category, q: filters.q, page: String(page), ...overrides };
+    for (const [k, v] of Object.entries(merged)) if (v && v !== "") sp.set(k, v);
+    const s = sp.toString();
+    return `/admin/media${s ? `?${s}` : ""}`;
+  };
+
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold">Media assets</h1>
-        <p className="mt-1 text-sm text-stone-600">
-          Controlled staging for product and brand imagery. Nothing becomes public
-          until a reviewer approves it and it is explicitly published.
-        </p>
-      </div>
+      <PageHeader
+        title="Media studio"
+        description="Controlled staging for product and brand imagery. Nothing becomes public until a reviewer approves it and it is explicitly published."
+        breadcrumbs={[{ label: "Workspaces" }]}
+      />
 
       {error && (
         <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
@@ -140,10 +159,32 @@ export default async function AdminMediaPage({
         </section>
       )}
 
-      <section className="rounded-xl border border-stone-200 bg-white p-5">
-        <h2 className="font-semibold">Asset queue</h2>
+      {/* Asset filters (SPEC-06 §18) */}
+      <form method="get" action="/admin/media" className="flex flex-wrap items-end gap-2 rounded-xl border border-border bg-white p-3">
+        <div className="min-w-44 flex-1">
+          <label htmlFor="mq" className="sr-only">Search assets</label>
+          <Input id="mq" name="q" type="search" placeholder="Search prompt, alt text, attribution…" defaultValue={filters.q ?? ""} />
+        </div>
+        <Select name="status" defaultValue={filters.status ?? ""} aria-label="Status">
+          <option value="">All statuses</option>
+          {STATUSES.map((s) => <option key={s} value={s}>{s.replace(/_/g, " ")}</option>)}
+        </Select>
+        <Select name="category" defaultValue={filters.category ?? ""} aria-label="Category">
+          <option value="">All categories</option>
+          {CATEGORIES.map((c) => <option key={c} value={c}>{c.replace(/_/g, " ")}</option>)}
+        </Select>
+        <button type="submit" className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-dark">
+          Filter
+        </button>
+        <Link href="/admin/media" className="px-2 py-2 text-sm text-charcoal/60 hover:underline">Reset</Link>
+      </form>
+
+      <section className="rounded-xl border border-border bg-white p-5 shadow-card">
+        <h2 className="font-heading font-semibold text-charcoal">
+          Asset queue <span className="text-sm font-normal text-charcoal/50">({assetPage.total.toLocaleString()})</span>
+        </h2>
         {assets.length === 0 ? (
-          <p className="mt-3 text-sm text-stone-500">No media assets yet.</p>
+          <p className="mt-3 text-sm text-charcoal/50">No media assets match these filters.</p>
         ) : (
           <ul className="mt-4 divide-y divide-stone-100">
             {assets.map((a) => (
@@ -156,6 +197,17 @@ export default async function AdminMediaPage({
               />
             ))}
           </ul>
+        )}
+        {totalPages > 1 && (
+          <nav aria-label="Pagination" className="mt-4 flex items-center justify-center gap-1 border-t border-border pt-4">
+            {page > 1 && (
+              <Link href={mediaQs({ page: String(page - 1) })} className="rounded-md px-3 py-1.5 text-sm text-charcoal hover:bg-soft-green">← Prev</Link>
+            )}
+            <span className="px-3 text-sm text-charcoal/60">Page {page} of {totalPages}</span>
+            {page < totalPages && (
+              <Link href={mediaQs({ page: String(page + 1) })} className="rounded-md px-3 py-1.5 text-sm text-charcoal hover:bg-soft-green">Next →</Link>
+            )}
+          </nav>
         )}
       </section>
     </div>
@@ -190,9 +242,7 @@ function AssetRow({
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS_STYLE[a.status] ?? "bg-stone-100"}`}>
-            {a.status.replace(/_/g, " ")}
-          </span>
+          <StatusBadge status={a.status} />
           <span className="text-xs text-stone-500">{a.category}</span>
           <span className="text-xs text-stone-400">{String(a.source).replace(/_/g, " ")}</span>
         </div>

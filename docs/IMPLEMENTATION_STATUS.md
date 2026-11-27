@@ -1,6 +1,6 @@
 # Implementation Status
 
-_Last updated: SPEC-04 merged (PR #3 + PR #4 price fix); SPEC-05 + SPEC-05A implemented on `feat/spec-05-product-assessments` (PR pending owner approval)._
+_Last updated: SPEC-05 + SPEC-05A + hardening (0020–0022) merged (PR #5, merge `8a09fcd`); SPEC-06 admin dashboard implemented on `feat/spec-06-admin-dashboard` (PR pending review)._
 
 ## ✅ Complete
 
@@ -53,7 +53,7 @@ _Last updated: SPEC-04 merged (PR #3 + PR #4 price fix); SPEC-05 + SPEC-05A impl
 - Mascot/social/hero/category photography pending authorized assets
 - Manual visual review of screenshots still recommended (automated checks pass)
 
-## SPEC-05 + SPEC-05A — Product Assessments & Controlled Image Generation (implemented; PR pending)
+## SPEC-05 + SPEC-05A + hardening — Product Assessments & Controlled Image Generation (merged, PR #5 `8a09fcd`)
 
 - SPEC-04 §1.1 precondition merged first: PR #4 (`2d69767`) — market-scoped
   pricing with fail-closed currency validation; 95/95 unit at merge.
@@ -90,19 +90,68 @@ _Last updated: SPEC-04 merged (PR #3 + PR #4 price fix); SPEC-05 + SPEC-05A impl
 - Original SVG drafts prepared: `public/brand/mascot.svg`,
   `social-cover.svg` — pending owner approval, not wired into
   `brandAssets`.
-- Tests: 105 unit (incl. market-pricing, media-gen gates, 43 DB
-  regression tests on PGlite covering assessment views + media lifecycle
-  + budget fail-closed), 39 Playwright.
+- Tests at merge: 129 unit (incl. market-pricing, media-gen gates,
+  image-validate, provider-billing, publish-asset, 51 DB regression
+  tests on PGlite), 39 Playwright; migrations 0020–0022 applied
+  remotely; 16/16 remote RLS checks; both Vercel previews green.
 - Docs: `PRODUCT_ASSESSMENTS.md`, `ASSESSMENT_PUBLICATION.md`,
   `IMAGE_GENERATION_ARCHITECTURE.md`, `IMAGE_GENERATION_SECURITY.md`,
   `SPEC-05_IMPLEMENTATION_REPORT.md`.
 
+## SPEC-06 — Central Admin Dashboard & Catalogue Management (implemented; PR pending)
+
+- Admin shell (`components/admin/shell.tsx`): collapsible desktop sidebar,
+  mobile drawer, topbar with global search + account menu, breadcrumbs,
+  permission-aware nav (`lib/admin/nav.ts` `visibleNav` + `my_permissions()`
+  RPC). Nav icons are serializable keys resolved client-side.
+- Dashboard `/admin`: real permission-aware metrics (catalogue by
+  lifecycle/editorial/research/safety, research tasks, editorial queue,
+  media approvals, affiliate programs, AI budget/usage, recent audit) —
+  zero vs unavailable distinguished, nothing fabricated.
+- Products: `/admin/products` URL-state filters/sort/server pagination;
+  `/admin/products/new` draft-only creation; `/admin/products/[id]`
+  12-tab editor (overview, categories/needs, features/specs, attributes,
+  variants/IDs, media, offers, research, safety, editorial, SEO, activity).
+  All mutations via Zod-validated server actions; status columns stay
+  function-controlled; publish/archive use the gate functions.
+- Taxonomy CRUD: `/admin/categories` (7 dog categories, cycle-safe via
+  trigger), `/admin/brands`, `/admin/needs` (12 needs + category links).
+- Read-only workspaces: `/admin/markets` (US only active), `/admin/research`,
+  `/admin/safety` (controlled status only), `/admin/editorial`,
+  `/admin/affiliates` — no fake controls, deferred features documented.
+- `/admin/media`: SPEC-05 studio inside new shell + search, category/status
+  filters, pagination; generation still disabled, budget $0.
+- `/admin/users`: staff/roles/permissions + grant/revoke via hardened RPCs.
+- `/admin/settings`: system settings + feature flags (secret redaction),
+  AI providers/models/budgets (`ai.manage`).
+- `/admin/audit`: searchable/paginated/filterable append-only log.
+- `/admin/system`: connectivity, jobs, AI reservations, orphans, flags —
+  live DB checks only, no external provider calls.
+- `/admin/analytics`: real click/conversion aggregates + import batches.
+- `/admin/search` + `/api/admin/search`: bounded, permission-gated,
+  keyboard-navigable admin search.
+- Migration `0023_admin_workspace.sql` (applied remotely): `my_permissions()`,
+  super_admin grant/revoke hardening + last-super_admin protection
+  (service role included), admin-query indexes.
+- Migration `0024_atomic_admin_writes.sql` (applied remotely, review
+  corrections): `admin_save_product`, `admin_set_product_taxonomy`,
+  `admin_save_brand`, `admin_save_need` — permission-checked atomic
+  SECURITY DEFINER writes with ID validation and audit events; all
+  product/taxonomy server actions now use them.
+- Tests: **148 unit** (incl. 61 real-PG DB regression), **39 Playwright**;
+  typecheck/lint/build clean; `audit --omit=dev` 0; remote RLS **16/16**.
+- Screenshots: `docs/screenshots/spec-06/` via `shot06-*` fixtures
+  (`scripts/spec06-fixtures.mjs`), removed after capture — zero residue.
+- Docs: `SPEC-06_IMPLEMENTATION_REPORT.md`, `ADMIN_ARCHITECTURE.md`,
+  `ADMIN_USER_GUIDE.md`, `PRODUCT_MANAGEMENT.md`,
+  `ADMIN_PERMISSION_MATRIX.md`.
+
 ## ❌ Not started (by design — future specs)
 
-- SPEC-05 through SPEC-23 per PROJECT_MASTER_SPEC.md §11
+- SPEC-07 through SPEC-23 per PROJECT_MASTER_SPEC.md §11
 - No products, offers, reviews, or ratings in DB or UI
-- No auth flows, admin dashboard, AI pipeline, affiliate tracking,
-  checkout, accounts — all feature-flagged OFF
+- No affiliate management, AI research/content pipeline, checkout,
+  accounts — all feature-flagged OFF
 
 ## SPEC-03 — Database, Auth, RLS (implemented; PR #2 under review)
 
