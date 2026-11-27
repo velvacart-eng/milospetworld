@@ -4,10 +4,8 @@ test.describe("homepage", () => {
   test("renders brand, tagline and primary navigation", async ({ page }) => {
     await page.goto("/");
     await expect(page).toHaveTitle(/Milo's Pet World/);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "Good things for your best friend",
-    );
-    await expect(page.getByRole("link", { name: /Explore Dog Essentials/i })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Find the Best");
+    await expect(page.getByRole("link", { name: /Explore Dog Products/i })).toBeVisible();
   });
 
   test("shows dog category cards linking to real routes", async ({ page }) => {
@@ -23,22 +21,22 @@ test.describe("homepage", () => {
   test("hero CTAs navigate to real routes", async ({ page }) => {
     await page.goto("/");
     const hero = page.locator("main").first();
-    await expect(hero.getByRole("link", { name: "Explore Dog Essentials" })).toHaveAttribute(
+    await expect(hero.getByRole("link", { name: "Explore Dog Products" })).toHaveAttribute(
       "href",
       "/dogs",
     );
-    await expect(hero.getByRole("link", { name: "How We Research", exact: true })).toHaveAttribute(
+    await expect(hero.getByRole("link", { name: "Read Care Guides" })).toHaveAttribute(
       "href",
-      "/how-we-research",
+      "/guides",
     );
   });
 
   test("homepage hero renders supplied hero artwork", async ({ page }) => {
     await page.goto("/");
-    // Owner-supplied hero-dog banner artwork must render
+    // V3 hero photo must render
     // next/image serves via /_next/image?url=… — match the encoded path
     await expect(
-      page.locator("img[src*='hero-dog']").first(),
+      page.locator("img[src*='hero-milo']").first(),
     ).toBeVisible();
   });
 
@@ -134,7 +132,7 @@ test.describe("desktop mega menu", () => {
   test("opens on hover/focus, closes on Escape", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
-    const dogsButton = page.getByRole("button", { name: "Dogs" });
+    const dogsButton = page.getByRole("button", { name: "Dog Products" });
     await dogsButton.hover();
     await expect(page.getByRole("link", { name: /Beds & Comfort/i }).first()).toBeVisible();
     await page.keyboard.press("Escape");
@@ -145,13 +143,10 @@ test.describe("desktop mega menu", () => {
 test.describe("homepage sections", () => {
   test("renders all spec'd sections in order", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByText("A world of happy tails")).toBeVisible();
+    await expect(page.getByText("Research-Led Picks")).toBeVisible();
+    await expect(page.getByText("Transparent Approach")).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Everything your dog needs, organized by need" }),
-    ).toBeVisible();
-    await expect(page.getByText("Discover by need")).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: /pet wellbeing comes before commissions/i }),
+      page.getByRole("heading", { name: /Shop by Need/ }),
     ).toBeVisible();
   });
 
@@ -165,20 +160,18 @@ test.describe("homepage sections", () => {
     await expect(page.locator("main").getByText(/Happy Pet Journal/i)).toHaveCount(0);
   });
 
-  test("shows all 12 needs linking to real category pages", async ({ page }) => {
+  test("shop-by-need tiles link to real category pages", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("link", { name: "Keep My Dog Entertained" })).toHaveAttribute(
-      "href",
-      "/dogs/toys-enrichment",
-    );
-    await expect(page.getByRole("link", { name: "Monitor My Dog" })).toHaveAttribute(
-      "href",
-      "/dogs/smart-tech",
-    );
-    await expect(page.getByRole("link", { name: "Find Gifts for Dog Lovers" })).toHaveAttribute(
-      "href",
-      "/dogs",
-    );
+    const main = page.locator("main");
+    await expect(
+      main.getByRole("link", { name: /Beds & Comfort/ }),
+    ).toHaveAttribute("href", "/dogs/beds-comfort");
+    await expect(
+      main.getByRole("link", { name: /Training & Behavior/ }),
+    ).toHaveAttribute("href", "/dogs/training");
+    await expect(
+      main.getByRole("link", { name: /Explore all seven categories/ }),
+    ).toHaveAttribute("href", "/dogs");
   });
 
   test("no links to disabled commerce features", async ({ page }) => {
@@ -199,9 +192,10 @@ test.describe("homepage sections", () => {
     ]) {
       await expect(primaryNav.getByRole("link", { name: planned })).toHaveCount(0);
     }
-    // Live sections remain
-    await expect(primaryNav.getByRole("link", { name: "Dog Training" })).toBeVisible();
-    await expect(primaryNav.getByRole("link", { name: "Product Discovery" })).toBeVisible();
+    // Live sections remain — Dog Products is a mega-menu button
+    await expect(primaryNav.getByRole("button", { name: "Dog Products" })).toBeVisible();
+    await expect(primaryNav.getByRole("link", { name: "Dog Care Guides" })).toBeVisible();
+    await expect(primaryNav.getByRole("link", { name: "About Milo" })).toBeVisible();
   });
 
   test("coming-soon routes still resolve with noindex", async ({ page }) => {
@@ -347,13 +341,13 @@ test.describe("mobile navigation", () => {
     await page.getByRole("button", { name: /open menu/i }).click();
     const drawer = page.getByRole("dialog");
     await expect(drawer).toBeVisible();
-    // Expandable Dogs group
-    await drawer.getByRole("button", { name: /expand dogs/i }).click();
+    // Expandable Dog Products group
+    await drawer.getByRole("button", { name: /expand dog products/i }).click();
     await expect(drawer.getByRole("link", { name: /Toys & Enrichment/i })).toBeVisible();
     // Navigate → drawer closes
-    await drawer.getByRole("link", { name: "Dog Training", exact: true }).click();
+    await drawer.getByRole("link", { name: "Dog Care Guides", exact: true }).click();
     await expect(drawer).not.toBeVisible();
-    await expect(page).toHaveURL(/\/dogs\/training/);
+    await expect(page).toHaveURL(/\/guides/);
   });
 });
 

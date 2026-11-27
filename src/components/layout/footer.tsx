@@ -1,40 +1,41 @@
 import Link from "next/link";
 import { dogCategories, siteConfig } from "@/config/site";
 import { Container } from "@/components/ui/container";
-import { Wordmark } from "@/components/brand/wordmark";
 import { MobileNav } from "./mobile-nav";
 import { DesktopNav } from "./desktop-nav";
 import { SearchButton } from "./search-button";
 
 export function Header() {
   return (
-    <header className="sticky top-0 z-50 border-b border-white/10 bg-primary/95 text-white backdrop-blur">
-      {/* Announcement bar */}
-      <div className="bg-primary text-white">
-        <Container className="flex h-9 items-center justify-center">
-          <p className="text-center text-xs font-medium sm:text-sm">
-            Dog-first product research — independent, evidence-based, and always disclosed.{" "}
-            <Link
-              href="/affiliate-disclosure"
-              className="underline underline-offset-2 hover:no-underline"
-            >
-              How we make money
-            </Link>
-          </p>
-        </Container>
+    <header className="sticky top-0 z-50 bg-[#faf5ed]">
+      {/* Announcement bar — v3 reference: 45px, dark green */}
+      <div className="bg-[#124d2c] text-white">
+        <p className="flex h-[45px] items-center justify-center px-4 text-center text-xs font-semibold sm:text-base lg:pl-[280px]">
+          🐾 Discover Dog Products, Helpful Guides &amp; Care Tips
+        </p>
       </div>
 
-      <Container className="flex min-h-16 items-center justify-between gap-4 py-2 pl-36 sm:pl-40 lg:min-h-[50px] lg:pl-56">
-        <Wordmark className="absolute left-4 top-[13px] z-[999] text-transparent sm:left-6 lg:left-8" />
+      {/* Nav row — logo is absolutely positioned, overlapping the bars */}
+      <div className="relative mx-auto flex h-[85px] w-full max-w-[1318px] items-center gap-4 px-4 sm:px-6 lg:h-[92px] lg:gap-8 lg:px-8">
+        {/* eslint-disable-next-line @next/next/no-img-element -- local brand asset */}
+        <img
+          src="/graphics/v3/header-logo-v3.webp"
+          alt={siteConfig.name}
+          width={305}
+          height={136}
+          className="relative z-[5] block h-[78px] w-[150px] shrink-0 object-contain min-[400px]:w-[175px] lg:absolute lg:-top-[34px] lg:left-0 lg:h-[136px] lg:w-[305px]"
+        />
 
-        {/* Desktop nav with mega menu */}
-        <DesktopNav />
+        {/* Desktop nav with mega menu — offset right of the absolute logo */}
+        <div className="hidden lg:ml-[32%] lg:block">
+          <DesktopNav />
+        </div>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-3">
           <SearchButton />
           <MobileNav />
         </div>
-      </Container>
+      </div>
     </header>
   );
 }

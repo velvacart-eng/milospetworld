@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
 import { Heading } from "@/components/ui/heading";
@@ -6,9 +7,12 @@ import { ButtonLink } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { CategoryTile } from "@/components/products/category-card";
 import { dogCategories, shopByNeeds, siteConfig } from "@/config/site";
+import { categoryTilesV3 } from "@/config/assets";
+import { cn } from "@/lib/utils";
 import {
   ArrowRight,
   BookOpen,
+  Search,
   ClipboardCheck,
   GraduationCap,
   HeartHandshake,
@@ -325,6 +329,83 @@ export function AboutStrip() {
             </Link>
           ))}
         </div>
+      </Container>
+    </Section>
+  );
+}
+
+/* ── V3 trust strip ─────────────────────────────────────────────── */
+
+const trustBarItems = [
+  { icon: Search, title: "Research-Led Picks", text: "Thoughtfully researched products" },
+  { icon: ShieldCheck, title: "Recall Research", text: "Safety information considered" },
+  { icon: BookOpen, title: "Helpful Dog Guides", text: "Practical, easy-to-follow advice" },
+  { icon: HeartHandshake, title: "Transparent Approach", text: "Affiliate relationships disclosed" },
+] as const;
+
+export function TrustBar() {
+  return (
+    <section className="bg-[#fbf7f1]">
+      <div className="mx-auto grid min-h-[71px] w-full max-w-[1318px] grid-cols-2 items-center px-4 sm:px-6 lg:grid-cols-4 lg:px-8">
+        {trustBarItems.map((t, i) => (
+          <div
+            key={t.title}
+            className={cn(
+              "flex items-center gap-3.5 px-5",
+              i < trustBarItems.length - 1 && "border-r border-[#e6d7c2] max-lg:border-r-0",
+              i % 2 === 0 && "max-lg:border-r max-lg:border-[#e6d7c2]",
+            )}
+          >
+            <t.icon className="size-8 shrink-0 text-[#245c46]" strokeWidth={1.75} aria-hidden />
+            <span>
+              <strong className="block text-[15px] font-extrabold text-[#171b17]">{t.title}</strong>
+              <small className="mt-1 block text-[13px] text-[#6b655c]">{t.text}</small>
+            </span>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ── V3 shop by need — photo tiles ───────────────────────────────── */
+
+export function ShopByNeedTiles() {
+  return (
+    <Section className="bg-[#fbf7f1]">
+      <Container className="max-w-[1396px]">
+        <Heading level={2} className="text-center text-[30px] font-black tracking-[-0.6px] text-[#101614]">
+          <span className="text-[#e7a936]">🐾</span> Shop by Need{" "}
+          <span className="text-[#e7a936]">🐾</span>
+        </Heading>
+        <div className="mt-4 grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
+          {categoryTilesV3.map((tile) => (
+            <Link
+              key={tile.slug}
+              href={tile.href}
+              className="group overflow-hidden rounded-2xl border border-[#e4d5c2] bg-[#fbf5eb] shadow-[0_2px_3px_rgba(67,43,20,0.08)] transition-shadow hover:shadow-md"
+            >
+              <div className="relative h-[110px] w-full">
+                <Image
+                  src={tile.image}
+                  alt=""
+                  fill
+                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 16vw"
+                  className="object-cover"
+                />
+              </div>
+              <div className="flex h-[43px] items-center justify-between px-3 text-sm font-extrabold text-[#101614]">
+                {tile.name}
+                <ArrowRight className="size-4 text-[#124d2c] transition-transform group-hover:translate-x-0.5" aria-hidden />
+              </div>
+            </Link>
+          ))}
+        </div>
+        <p className="mt-2 text-right text-[13px]">
+          <Link href="/dogs" className="font-semibold text-[#124d2c] hover:underline">
+            Explore all seven categories, including smart tech →
+          </Link>
+        </p>
       </Container>
     </Section>
   );

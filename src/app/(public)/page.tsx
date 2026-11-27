@@ -7,10 +7,9 @@ import { pageMetadata } from "@/lib/seo";
 import { Hero } from "@/components/home/hero";
 import {
   AboutStrip,
-  DiscoverByNeed,
-  ExploreByCategory,
-  PrinciplesStrip,
+  ShopByNeedTiles,
   TrainingResources,
+  TrustBar,
 } from "@/components/home/sections";
 import {
   FeaturedComparisons,
@@ -45,9 +44,8 @@ export default async function HomePage() {
   return (
     <>
       <Hero />
-      <PrinciplesStrip />
-      <ExploreByCategory />
-      <DiscoverByNeed />
+      <TrustBar />
+      <ShopByNeedTiles />
 
       {/* Data-driven sections — populated from published content only;
           render nothing until editorial approval publishes real items. */}

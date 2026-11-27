@@ -17,7 +17,7 @@ export function Wordmark({ className }: { className?: string }) {
       aria-label={`${siteConfig.name} — home`}
     >
       <Image
-        src={brandAssets.headerLogo}
+        src={brandAssets.headerLogoV3}
         alt={siteConfig.name}
         width={304}
         height={136}

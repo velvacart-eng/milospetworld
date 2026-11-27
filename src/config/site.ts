@@ -106,8 +106,9 @@ type NavEntry = NavItem & {
 };
 
 const allNavSections: readonly NavEntry[] = [
+  { label: "Home", href: "/", available: true },
   {
-    label: "Dogs",
+    label: "Dog Products",
     href: "/dogs",
     megaMenu: true,
     available: true,
@@ -117,14 +118,8 @@ const allNavSections: readonly NavEntry[] = [
       description: c.description,
     })),
   },
-  { label: "Dog Training", href: "/dogs/training", available: true },
-  { label: "Product Discovery", href: "/products", available: true },
-  { label: "Shop by Need", href: "/shop-by-need", available: true },
-  { label: "Brands", href: "/brands", available: true },
-  { label: "Buying Guides", href: "/guides", available: false },
-  { label: "Comparisons", href: "/compare", available: false },
-  { label: "Pet Tools", href: "/tools", available: false },
-  { label: "The Happy Pet Journal", href: "/journal", available: false },
+  { label: "Dog Care Guides", href: "/guides", available: true },
+  { label: "About Milo", href: "/meet-milo", available: true },
 ] as const;
 
 /** Navigation actually rendered — live sections only, no coming-soon links. */

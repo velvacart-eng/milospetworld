@@ -16,7 +16,20 @@ export const brandAssets = {
   pawMark: "/graphics/branding/paw-mark.webp",
   profileIcon: "/graphics/branding/profile-icon.webp",
   heroDog: "/graphics/banners/hero-dog.webp",
+  /** Homepage reference v3 assets (milo-homepage-reference-v3.html) */
+  heroV3: "/graphics/v3/hero-milo.webp",
+  headerLogoV3: "/graphics/v3/header-logo-v3.webp",
 } as const;
+
+/** Six "Shop by Need" tile crops from the v3 homepage reference, mapped to real category routes. */
+export const categoryTilesV3: { slug: string; name: string; href: string; image: string }[] = [
+  { slug: "beds-comfort", name: "Beds & Comfort", href: "/dogs/beds-comfort", image: "/graphics/v3/tile-beds-comfort.webp" },
+  { slug: "toys-enrichment", name: "Toys & Enrichment", href: "/dogs/toys-enrichment", image: "/graphics/v3/tile-toys-enrichment.webp" },
+  { slug: "walking-travel", name: "Harnesses & Walks", href: "/dogs/walking-travel", image: "/graphics/v3/tile-walking-travel.webp" },
+  { slug: "grooming", name: "Grooming & Care", href: "/dogs/grooming", image: "/graphics/v3/tile-grooming.webp" },
+  { slug: "feeding", name: "Feeding & Hydration", href: "/dogs/feeding", image: "/graphics/v3/tile-feeding.webp" },
+  { slug: "training", name: "Training & Behavior", href: "/dogs/training", image: "/graphics/v3/tile-training.webp" },
+];
 
 /**
  * Small category tile crops from the owner-supplied graphics kit.
