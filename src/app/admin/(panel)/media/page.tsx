@@ -2,7 +2,7 @@ import Image from "next/image";
 import { createDbClient } from "@/lib/db/client";
 import { hasPerm, listMediaAssets, stagingPreviewUrl } from "@/lib/admin/media";
 import { isImageGenerationReady } from "@/lib/media-gen/config";
-import { publishMediaAction, reviewMediaAction } from "./actions";
+import { cleanupOrphansAction, publishMediaAction, reviewMediaAction } from "./actions";
 import { GenerateForm, UploadForm } from "./media-forms";
 import type { MediaAsset } from "@/lib/admin/media";
 
@@ -44,6 +44,15 @@ export default async function AdminMediaPage({
     listMediaAssets(db).catch(() => [] as MediaAsset[]),
   ]);
 
+  // Orphaned public objects awaiting cleanup (staff-gated RPC).
+  let orphans: { id: string; orphan_public_path: string | null }[] = [];
+  try {
+    const { data: orphanRows } = await db.rpc("media_asset_orphans" as never);
+    orphans = (Array.isArray(orphanRows) ? orphanRows : []) as typeof orphans;
+  } catch {
+    orphans = [];
+  }
+
   // Signed preview URLs for in-flight assets only (never for published —
   // those use the public URL).
   const previews = new Map<string, string | null>();
@@ -61,6 +70,7 @@ export default async function AdminMediaPage({
     "review-failed": "Review failed — the asset may not be awaiting review.",
     "publish-failed": "Publish failed — check that the asset is approved and staged.",
     "not-found": "Asset not found.",
+    "cleanup-failed": "Orphan cleanup failed — check server logs.",
   };
 
   return (
@@ -105,6 +115,30 @@ export default async function AdminMediaPage({
           </section>
         )}
       </div>
+
+      {orphans.length > 0 && (canManage || canApprove) && (
+        <section className="rounded-xl border border-amber-200 bg-amber-50 p-5">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <h2 className="font-semibold text-amber-900">
+                {orphans.length} orphaned public object{orphans.length === 1 ? "" : "s"}
+              </h2>
+              <p className="mt-1 text-xs text-amber-800">
+                Public copies left behind by failed publishes. Cleanup deletes the
+                storage object only after re-verifying it is not actively published.
+              </p>
+            </div>
+            <form action={cleanupOrphansAction}>
+              <button
+                type="submit"
+                className="rounded-lg bg-amber-700 px-3 py-1.5 text-xs font-semibold text-white"
+              >
+                Clean up orphans
+              </button>
+            </form>
+          </div>
+        </section>
+      )}
 
       <section className="rounded-xl border border-stone-200 bg-white p-5">
         <h2 className="font-semibold">Asset queue</h2>

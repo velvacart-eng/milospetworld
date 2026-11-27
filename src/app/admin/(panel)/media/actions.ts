@@ -6,6 +6,7 @@ import { createDbClient } from "@/lib/db/client";
 import { hasPerm } from "@/lib/admin/media";
 import {
   MEDIA_CATEGORIES,
+  cleanupOrphanedPublicObjects,
   generateImageAsset,
   publishAsset,
   reviewAsset,
@@ -86,17 +87,14 @@ export async function generateMediaAction(
   const prompt = String(formData.get("prompt") ?? "").trim();
   if (prompt.length < 10) return { error: "Prompt must be at least 10 characters." };
   if (prompt.length > 2000) return { error: "Prompt exceeds 2000 characters." };
-  const estimated = Number(formData.get("estimated_cost_minor") ?? "0");
-  if (!Number.isInteger(estimated) || estimated <= 0) {
-    return { error: "A positive estimated cost (minor units) is required." };
-  }
+  // No client-supplied cost: the estimate is derived server-side from the
+  // configured provider/model pricing (ai_models.image_cost_minor).
 
   try {
     const { assetId } = await generateImageAsset(db, {
       category: category(formData.get("category")),
       prompt,
       aspectRatio: String(formData.get("aspect_ratio") ?? "1:1"),
-      estimatedCostMinor: estimated,
       promptVersion: "v1",
       altText: String(formData.get("alt_text") ?? "").trim() || null,
       attribution: String(formData.get("attribution") ?? "").trim() || null,
@@ -162,4 +160,20 @@ export async function publishMediaAction(formData: FormData): Promise<void> {
   }
   revalidatePath("/admin/media");
   redirect("/admin/media");
+}
+
+/** Remove recorded orphan public objects — media.manage or media.approve. */
+export async function cleanupOrphansAction(): Promise<void> {
+  const db = await createDbClient();
+  if (!db) redirect("/admin/login?error=forbidden");
+  if (!(await hasPerm(db, "media.manage")) && !(await hasPerm(db, "media.approve"))) {
+    redirect("/admin/login?error=forbidden");
+  }
+  try {
+    await cleanupOrphanedPublicObjects();
+  } catch {
+    redirect("/admin/media?error=cleanup-failed");
+  }
+  revalidatePath("/admin/media");
+  redirect("/admin/media?message=orphans-cleaned");
 }

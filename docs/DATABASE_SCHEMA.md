@@ -125,6 +125,24 @@ SPEC-05A hardening (`0021_media_hardening.sql`):
 - Orphan helpers: `media_asset_record_orphan` (refuses published),
   `media_asset_orphans` (cleanup queue), `media_asset_clear_orphan`
   (returns location; non-published only).
+
+SPEC-05B (`0022_media_accounting_integrity.sql`):
+
+- `ai_models.image_cost_minor` — per-image price used to derive
+  reservation estimates inside `media_generation_budget_reserve`
+  (signature now `(asset, provider_key, model_key)`); NULL ⇒ fail closed.
+  Usage events record `provider_id`/`model_id`.
+- Reconcile restricted to service role / `ai.manage`; budget spend
+  includes `failed` rows with `actual_cost_minor > 0`.
+- `media_generation_reconcile_abandoned` is billing-aware:
+  `requested`-state assets settle unbilled (cost 0,
+  `abandoned_unbilled`); later states settle `failed` retaining the
+  estimate (`abandoned_billing_unknown`); interval validated ≤7 days.
+- `media_asset_record_orphan` validates bucket + asset-namespaced path;
+  `media_asset_clear_orphan` rechecks active publication references.
+- Authenticated write/update/delete policies removed from public
+  `product-media`/`editorial-media` buckets — publication copies are
+  service-role writes only.
 - Public views (security_barrier, granted to anon+authenticated):
   `public_product_assessments`, `public_product_assessment_citations`,
   `public_product_score_breakdown` — full publication gate chain

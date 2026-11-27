@@ -68,6 +68,10 @@ _Last updated: SPEC-04 merged (PR #3 + PR #4 price fix); SPEC-05 + SPEC-05A impl
   settlement + requester-scoped reconcile, abandoned-reservation
   recovery, provenance/path-bound publication, orphan tracking/cleanup,
   decoded-byte image validation module.
+- Migration `0022_media_accounting_integrity.sql` (applied remotely):
+  billing-aware abandoned recovery, trusted-only settlement, DB-derived
+  pricing (`ai_models.image_cost_minor`), orphan path/bucket validation
+  + cleanup rechecks, public media buckets made service-write-only.
 - Public projections: `public_product_assessments`,
   `public_product_assessment_citations`, `public_product_score_breakdown`
   — every publication/safety gate re-checked in SQL; drafts, commercial

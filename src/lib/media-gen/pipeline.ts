@@ -1,7 +1,8 @@
 import "server-only";
 import { createHash, randomUUID } from "node:crypto";
 import type { DbClient } from "@/lib/db/client";
-import { getImageGenerationProvider } from "./provider";
+import { createPrivilegedClient } from "@/lib/db/client";
+import { getImageGenerationProvider, ProviderError } from "./provider";
 import { isImageGenerationReady } from "./config";
 import { isAllowedAspectRatio, validateImageBytes } from "./image-validate";
 
@@ -195,7 +196,6 @@ export interface GenerationRequest {
   category: MediaCategory;
   prompt: string;
   aspectRatio?: string;
-  estimatedCostMinor: number;
   promptVersion?: string | null;
   altText?: string | null;
   attribution?: string | null;
@@ -222,12 +222,18 @@ export async function generateImageAsset(
     throw new Error("image generation provider is not configured");
   }
   if (!req.prompt.trim()) throw new Error("prompt is required");
-  if (req.estimatedCostMinor <= 0) {
-    throw new Error("a positive estimated cost is required for budget reservation");
-  }
   const aspect = req.aspectRatio ?? "1:1";
   if (!isAllowedAspectRatio(aspect)) {
     throw new Error(`unsupported aspect ratio: ${aspect}`);
+  }
+
+  // Financial settlement requires the trusted server-side client —
+  // fail before any spend if it is unavailable.
+  let admin: DbClient;
+  try {
+    admin = createPrivilegedClient();
+  } catch {
+    throw new Error("privileged server client is not configured");
   }
 
   const assetId = await insertAsset(db, {
@@ -237,23 +243,24 @@ export async function generateImageAsset(
     promptText: req.prompt,
     promptVersion: req.promptVersion ?? null,
     provider: provider.key,
-    model: null,
+    model: provider.modelKey,
     requestSettings: { aspectRatio: aspect },
-    estimatedCostMinor: req.estimatedCostMinor,
     altText: req.altText ?? null,
     attribution: req.attribution ?? null,
     licenseProvenance: req.licenseProvenance ?? null,
     intendedPlacement: req.intendedPlacement ?? null,
   });
 
-  // Atomic reservation bound to THIS asset + requester — concurrent
-  // requests cannot exceed the configured caps (DB advisory lock).
+  // Atomic reservation bound to THIS asset + requester. The estimate is
+  // derived inside the DB from configured provider/model pricing — the
+  // caller cannot influence it — under the advisory lock.
   const { data: usageEventId, error: reserveError } = await db.rpc(
     "media_generation_budget_reserve" as never,
     {
-      p_estimated_cost_minor: req.estimatedCostMinor,
-      p_currency: "USD",
       p_media_asset_id: assetId,
+      p_provider_key: provider.key,
+      p_model_key: provider.modelKey,
+      p_currency: "USD",
     } as never,
   );
   if (reserveError || !usageEventId) {
@@ -266,10 +273,30 @@ export async function generateImageAsset(
     );
   }
 
+  // Read back the server-derived estimate for asset bookkeeping.
+  const { data: eventRow } = await admin
+    .from("ai_usage_events")
+    .select("estimated_cost_minor")
+    .eq("id", usageEventId as string)
+    .single();
+  const estimate =
+    typeof eventRow?.estimated_cost_minor === "number"
+      ? eventRow.estimated_cost_minor
+      : null;
+  if (estimate !== null) {
+    await db
+      .from("media_generation_assets")
+      .update({ estimated_cost_minor: estimate } as never)
+      .eq("id", assetId);
+  }
+
+  let providerAttempted = false;
   let providerSucceeded = false;
+  let billedEstimateFallback: number | null = null;
   try {
     await rpc(db, "media_asset_begin_generation", { p_asset_id: assetId });
 
+    providerAttempted = true;
     const image = await provider.generate(req.prompt, aspect);
     providerSucceeded = true;
 
@@ -279,18 +306,20 @@ export async function generateImageAsset(
       throw new Error(`provider image failed validation: ${check.error}`);
     }
     // Unknown actual cost → conservatively retain the estimate.
-    const accountedCost = image.actualCostMinor ?? req.estimatedCostMinor;
+    billedEstimateFallback = image.actualCostMinor ?? estimate;
     await uploadStageSubmit(db, assetId, req.category, {
       bytes: image.bytes,
       mimeType: check.info!.mimeType,
       widthPx: check.info!.widthPx,
       heightPx: check.info!.heightPx,
-    }, accountedCost);
+    }, billedEstimateFallback);
 
-    await rpc(db, "media_generation_budget_reconcile", {
+    // Settlement goes through the trusted client — requesters cannot
+    // self-settle arbitrary costs or statuses.
+    await rpc(admin, "media_generation_budget_reconcile", {
       p_usage_event_id: usageEventId,
       p_status: "succeeded",
-      p_actual_cost_minor: accountedCost,
+      p_actual_cost_minor: billedEstimateFallback,
     });
     return { assetId };
   } catch (err) {
@@ -305,14 +334,31 @@ export async function generateImageAsset(
       }
     }
     try {
-      await rpc(db, "media_generation_budget_reconcile", {
-        p_usage_event_id: usageEventId,
-        // Provider API failure before billing → failed at no cost.
-        // Provider succeeded but staging/DB failed → the generation WAS
-        // billed: record success at the conservative estimated cost.
-        p_status: providerSucceeded ? "succeeded" : "failed",
-        p_actual_cost_minor: providerSucceeded ? req.estimatedCostMinor : null,
-      });
+      if (providerSucceeded) {
+        // Provider billed; staging/DB failed afterwards — retain cost.
+        await rpc(admin, "media_generation_budget_reconcile", {
+          p_usage_event_id: usageEventId,
+          p_status: "succeeded",
+          p_actual_cost_minor: billedEstimateFallback ?? estimate,
+        });
+      } else if (providerAttempted) {
+        const confirmedUnbilled =
+          err instanceof ProviderError && err.billing === "none";
+        // Timeout/network/5xx/malformed → billing UNKNOWN: retain the
+        // reserved estimate so potentially-billed spend still counts.
+        await rpc(admin, "media_generation_budget_reconcile", {
+          p_usage_event_id: usageEventId,
+          p_status: "failed",
+          p_actual_cost_minor: confirmedUnbilled ? null : estimate,
+        });
+      } else {
+        // Failed before the provider was ever invoked — unbilled.
+        await rpc(admin, "media_generation_budget_reconcile", {
+          p_usage_event_id: usageEventId,
+          p_status: "failed",
+          p_actual_cost_minor: null,
+        });
+      }
     } catch {
       /* reservation may already be settled */
     }
@@ -359,13 +405,17 @@ export async function publishAsset(
   if (!asset.staging_bucket || !asset.staging_path) {
     throw new Error("asset has no staged content");
   }
-  if (asset.content_hash === null) {
+  if (asset.content_hash === null || asset.content_hash === undefined) {
     throw new Error("asset lacks a content hash");
   }
   const publicBucket = publicBucketFor(asset.category);
   const publicPath = `${asset.category}/${asset.id}/published.${extForMime(asset.mime_type ?? "image/png")}`;
 
-  const { data: blob, error: downloadError } = await db.storage
+  // All storage traffic goes through the trusted client: public buckets
+  // are service-write-only (0022) and reviewers may lack staging read.
+  const admin = createPrivilegedClient();
+
+  const { data: blob, error: downloadError } = await admin.storage
     .from(asset.staging_bucket)
     .download(asset.staging_path);
   if (downloadError || !blob) {
@@ -373,10 +423,23 @@ export async function publishAsset(
   }
 
   const bytes = new Uint8Array(await blob.arrayBuffer());
-  const { error: uploadError } = await db.storage
+
+  // Verify the staged bytes still match the approved content hash and
+  // re-validate the image — publication must serve exactly what was
+  // reviewed, nothing else.
+  const check = validateImageBytes(bytes, asset.mime_type);
+  if (!check.ok) {
+    throw new Error(`staged content failed validation: ${check.error}`);
+  }
+  const hash = createHash("sha256").update(bytes).digest("hex");
+  if (hash !== asset.content_hash.toLowerCase()) {
+    throw new Error("staged content does not match the approved content hash");
+  }
+
+  const { error: uploadError } = await admin.storage
     .from(publicBucket)
     .upload(publicPath, bytes, {
-      contentType: asset.mime_type ?? "application/octet-stream",
+      contentType: check.info?.mimeType ?? asset.mime_type ?? "application/octet-stream",
       upsert: false,
     });
   if (uploadError) throw new Error(`public upload failed: ${uploadError.message}`);
@@ -389,7 +452,7 @@ export async function publishAsset(
     });
   } catch (err) {
     // Roll back the public copy — approval alone must never expose content.
-    const { error: removeError } = await db.storage
+    const { error: removeError } = await admin.storage
       .from(publicBucket)
       .remove([publicPath]);
     if (removeError) {
@@ -410,4 +473,57 @@ export async function publishAsset(
     throw err;
   }
   return { publicBucket, publicPath };
+}
+
+export interface OrphanCleanupResult {
+  removed: number;
+  failed: { assetId: string; path: string; error: string }[];
+}
+
+/**
+ * Safe orphan cleanup: lists recorded orphan public objects, deletes each
+ * storage object via the trusted client, then clears the bookkeeping —
+ * but only after `media_asset_clear_orphan` re-verifies the location is
+ * not actively published. Objects that fail deletion keep their orphan
+ * record for the next run.
+ */
+export async function cleanupOrphanedPublicObjects(): Promise<OrphanCleanupResult> {
+  const admin = createPrivilegedClient();
+  const { data, error } = await admin.rpc("media_asset_orphans" as never);
+  if (error) throw new Error(`orphan listing failed: ${error.message}`);
+  const orphans = (Array.isArray(data) ? data : []) as {
+    id: string;
+    orphan_public_bucket: string | null;
+    orphan_public_path: string | null;
+  }[];
+
+  const result: OrphanCleanupResult = { removed: 0, failed: [] };
+  for (const o of orphans) {
+    if (!o.orphan_public_bucket || !o.orphan_public_path) continue;
+    const { error: rmError } = await admin.storage
+      .from(o.orphan_public_bucket)
+      .remove([o.orphan_public_path]);
+    if (rmError) {
+      result.failed.push({
+        assetId: o.id,
+        path: `${o.orphan_public_bucket}/${o.orphan_public_path}`,
+        error: rmError.message,
+      });
+      continue;
+    }
+    // DB re-checks that nothing actively publishes this location.
+    const { error: clearError } = await admin.rpc("media_asset_clear_orphan" as never, {
+      p_asset_id: o.id,
+    } as never);
+    if (clearError) {
+      result.failed.push({
+        assetId: o.id,
+        path: `${o.orphan_public_bucket}/${o.orphan_public_path}`,
+        error: clearError.message,
+      });
+      continue;
+    }
+    result.removed += 1;
+  }
+  return result;
 }

@@ -109,8 +109,8 @@ export function GenerateForm({ enabled }: { enabled: boolean }) {
           </select>
         </div>
         <div>
-          <label htmlFor="gen-cost" className={labelCls}>Est. cost (minor units)</label>
-          <input id="gen-cost" name="estimated_cost_minor" type="number" min={1} step={1} required className={inputCls} placeholder="e.g. 4 = $0.04" />
+          <label htmlFor="gen-cost" className={labelCls}>Est. cost</label>
+          <input id="gen-cost" className={inputCls} disabled value="Derived server-side from model pricing" />
         </div>
       </div>
       <div className="grid gap-4 sm:grid-cols-3">

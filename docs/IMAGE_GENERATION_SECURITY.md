@@ -38,8 +38,43 @@ Reservation binding and settlement rules (migration `0021`):
 - Only the original requester, `ai.manage`, or service role may
   reconcile; hostile cross-requester RPC calls are regression-tested.
 - `media_generation_reconcile_abandoned(interval)` (service role /
-  `ai.manage` only) fails stale pending reservations at zero actual
-  cost so interrupted requests stop counting against the budget.
+  `ai.manage` only, interval validated 0–7 days) recovers stale pending
+  reservations with billing-aware outcomes (0022):
+  - asset still `requested` → provider never invoked → `failed` at 0
+    (`abandoned_unbilled`);
+  - asset past `requested` or unlinked → billing UNKNOWN → `failed` with
+    `actual_cost_minor = estimated_cost_minor`
+    (`abandoned_billing_unknown`) so potentially-billed spend keeps
+    counting;
+  - budget spend includes `failed` rows with `actual_cost_minor > 0`.
+
+## Trusted settlement & server-side pricing (0022)
+
+- `media_generation_budget_reconcile` is callable only by service role
+  or `ai.manage` — requesters can no longer settle their own
+  reservations or supply arbitrary costs/statuses. The app settles via
+  `createPrivilegedClient()` (server-only).
+- `media_generation_budget_reserve(asset, provider_key, model_key)`
+  derives the estimate inside the DB from `ai_models.image_cost_minor`
+  for the enabled provider/model — caller input cannot influence cost;
+  unknown pricing, disabled provider/model → fail closed. Provider and
+  model ids are recorded on the usage event.
+- Provider errors are classified (`ProviderError.billing`): HTTP 4xx =
+  confirmed-unbilled; timeouts, network failures, 5xx and malformed
+  responses = billing-unknown → the estimate is retained. Provider
+  success followed by storage/DB failure settles `succeeded` at cost.
+- Public buckets (`product-media`, `editorial-media`) are now
+  **service-role write only** — authenticated staff can read but cannot
+  upload/update/delete, so direct storage writes cannot bypass the
+  approval workflow. Publication copies are written by the trusted
+  server path after approval + staged-hash verification.
+- `publishAsset` re-hashes staged bytes against the approved
+  `content_hash` before any public write; mismatch aborts.
+- `media_asset_record_orphan` validates bucket + asset-namespaced path
+  (no cross-asset references); `media_asset_clear_orphan` rechecks that
+  the location is not actively published before returning it.
+  `cleanupOrphanedPublicObjects()` is the executable cleanup procedure
+  (storage delete → DB clear), exposed via the admin media action.
 
 ## Failure & cost accounting
 

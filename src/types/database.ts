@@ -382,6 +382,7 @@ export interface Database {
       context_window: number | null;
       is_enabled: boolean;
       created_at: string;
+      image_cost_minor: number | null;
         };
         Insert: {
       id?: string;
@@ -391,6 +392,7 @@ export interface Database {
       context_window?: number | null;
       is_enabled?: boolean;
       created_at?: string;
+      image_cost_minor?: number | null;
         };
         Update: {
       id?: string | null;
@@ -400,6 +402,7 @@ export interface Database {
       context_window?: number | null;
       is_enabled?: boolean | null;
       created_at?: string | null;
+      image_cost_minor?: number | null;
         };
         Relationships: [];
       };

@@ -164,17 +164,49 @@ applied remotely already):
   pixels, allow-lists aspect ratios; provider responses are re-sniffed,
   size-capped and time-out at 120 s.
 
+## 12b. SPEC-05B accounting & integrity corrections (migration 0022)
+
+- **Abandoned reservations are billing-aware** — asset still
+  `requested` ⇒ confirmed unbilled (`failed`, cost 0,
+  `abandoned_unbilled`); anything further ⇒ billing unknown ⇒ `failed`
+  retaining the estimate (`abandoned_billing_unknown`). Budget spend
+  now counts `failed` rows with positive actual cost. Interval
+  validated (0–7 days); active requests untouched.
+- **Trusted settlement** — reconcile restricted to service role /
+  `ai.manage`; the app settles through `createPrivilegedClient()`.
+  Reserve signature is now `(asset, provider_key, model_key)` and
+  derives the estimate in-DB from `ai_models.image_cost_minor`
+  (new column; NULL ⇒ fail closed). Provider/model ids recorded on the
+  usage event; client-supplied cost removed from the form.
+- **Billing classification** — `ProviderError.billing`: 4xx =
+  unbilled; timeout/network/5xx/malformed = unknown ⇒ estimate
+  retained. Provider-success-then-storage-failure still settles
+  `succeeded` at cost.
+- **Publication/orphan integrity** — orphan record validates public
+  bucket + `<category>/<asset_id>/` path and rejects cross-asset
+  locations; clear_orphan rechecks live publication references;
+  `cleanupOrphanedPublicObjects()` + admin button provide executable
+  cleanup. `publishAsset` verifies staged SHA-256 against the approved
+  `content_hash` before writing publicly.
+- **Storage bypass closed** — authenticated write/update/delete
+  policies dropped on `product-media`/`editorial-media`; publication
+  copies are service-role writes only (verified remotely via
+  `pg_policies`).
+
 ## 13. Test results
 
-- Unit: **116/116** (14 files) — incl. 11 market-pricing, 4 media-gen
-  gate, 5 image-validate, 49 DB regression (6 new 0021 hardening cases)
+- Unit: **129/129** (17 files) — incl. 11 market-pricing, 4 media-gen
+  gate, 5 image-validate, 6 provider-billing, 5 publish-asset,
+  51 DB regression (0021+0022 hostile-RPC/pricing/abandoned/orphan/
+  storage-policy cases)
 - Playwright: **39/39**
 - typecheck ✅ lint ✅ build ✅
 - `npm audit --omit=dev`: **0 vulnerabilities**; full audit shows 3
   advisories, all in **dev-only** `vitest`/`tinypool` (pre-existing at
   3.2.7; fix requires breaking vitest 5 upgrade — deferred, no
   production dependency affected)
-- Remote: migration **0021 applied** (129 functions); RLS 16/16 PASS
+- Remote: migrations **0020+0021+0022 applied**; RLS 16/16 PASS;
+  storage write policies on public media buckets verified removed
 
 ## 14. Known limitations / deferred
 
