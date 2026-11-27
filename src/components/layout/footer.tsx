@@ -45,7 +45,19 @@ export function Footer() {
     <footer className="mt-auto border-t border-border bg-charcoal text-white/80">
       <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div className="lg:col-span-1">
-          <p className="font-heading text-lg font-extrabold text-white">Milo&apos;s Pet World</p>
+          <p className="flex items-center gap-2.5">
+            {/* eslint-disable-next-line @next/next/no-img-element -- local brand asset */}
+            <img
+              src="/graphics/branding/paw-mark.webp"
+              alt=""
+              width={32}
+              height={33}
+              className="size-8 rounded-lg object-cover"
+            />
+            <span className="font-heading text-lg font-extrabold text-white">
+              Milo&apos;s Pet World
+            </span>
+          </p>
           <p className="mt-1 text-xs font-bold uppercase tracking-[0.18em] text-honey">
             {siteConfig.tagline}
           </p>

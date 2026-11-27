@@ -1,30 +1,29 @@
 import Link from "next/link";
-import { PawPrint } from "lucide-react";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/config/site";
+import { brandAssets } from "@/config/assets";
 
 /**
- * Temporary text-based brand logo. Replace with approved logo assets when supplied.
- * Mascot: friendly Golden Retriever "Milo" with forest-green bandana (illustrated in brand assets).
+ * Brand logo using the owner-supplied horizontal wordmark (milo-graphics kit).
  */
 export function Wordmark({ className }: { className?: string }) {
   return (
     <Link
       href="/"
-      className={cn(
-        "inline-flex items-center gap-2.5 font-heading font-extrabold tracking-tight text-primary",
-        className,
-      )}
+      className={cn("inline-flex items-center gap-3", className)}
       aria-label={`${siteConfig.name} — home`}
     >
-      <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-white">
-        <PawPrint className="size-5" aria-hidden />
-      </span>
-      <span className="leading-none">
-        Milo&apos;s Pet World
-        <span className="mt-0.5 block text-[10px] font-bold uppercase tracking-[0.18em] text-honey">
-          {siteConfig.tagline}
-        </span>
+      <Image
+        src={brandAssets.horizontalWordmark}
+        alt={siteConfig.name}
+        width={722}
+        height={204}
+        className="h-9 w-auto sm:h-10"
+        priority={false}
+      />
+      <span className="hidden text-[10px] font-bold uppercase tracking-[0.18em] text-honey lg:block">
+        {siteConfig.tagline}
       </span>
     </Link>
   );

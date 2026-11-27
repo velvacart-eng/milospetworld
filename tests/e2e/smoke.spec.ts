@@ -157,10 +157,10 @@ test.describe("homepage sections", () => {
 
   test("hides data-dependent commercial sections", async ({ page }) => {
     await page.goto("/");
-    // No products/guides/comparisons/journal/tools exist yet — these must not render
+    // Published buying guides render; products/comparisons/journal still empty
     await expect(page.getByText(/Milo's Picks/i)).toHaveCount(0);
     await expect(page.getByText(/Featured comparisons/i)).toHaveCount(0);
-    await expect(page.getByText(/Featured buying guides/i)).toHaveCount(0);
+    await expect(page.getByText(/Featured buying guides/i)).toHaveCount(1);
     // Journal eyebrow only renders inside <main> when articles exist (nav link is in header)
     await expect(page.locator("main").getByText(/Happy Pet Journal/i)).toHaveCount(0);
   });
@@ -205,7 +205,7 @@ test.describe("homepage sections", () => {
   });
 
   test("coming-soon routes still resolve with noindex", async ({ page }) => {
-    for (const path of ["/guides", "/compare", "/tools", "/journal"]) {
+    for (const path of ["/compare", "/tools", "/journal"]) {
       await page.goto(path);
       const robots = await page.locator('meta[name="robots"]').getAttribute("content");
       expect(robots).toContain("noindex");
@@ -307,7 +307,7 @@ test.describe("footer", () => {
 
 test.describe("noindex behavior", () => {
   test("coming-soon pages are noindex", async ({ page }) => {
-    await page.goto("/guides");
+    await page.goto("/journal");
     const robots = await page.locator('meta[name="robots"]').getAttribute("content");
     expect(robots).toContain("noindex");
   });

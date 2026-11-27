@@ -19,3 +19,8 @@ supabase/.temp/
 # OS
 .DS_Store
 Thumbs.db
+.vercel
+.env*
+
+# Owner-supplied graphics handoff archive (extracted assets live in public/graphics)
+milo-graphics.zip

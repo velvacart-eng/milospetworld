@@ -19,7 +19,13 @@ const nunitoSans = Nunito_Sans({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
-  icons: { icon: "/brand/favicon.svg" },
+  icons: {
+    icon: [
+      { url: "/graphics/branding/profile-icon.webp", type: "image/webp" },
+      { url: "/brand/favicon.svg", type: "image/svg+xml" },
+    ],
+    apple: "/brand/favicon.svg",
+  },
   title: {
     default: `${siteConfig.name} — ${siteConfig.tagline}`,
     template: `%s | ${siteConfig.name}`,

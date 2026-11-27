@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
 import { Heading } from "@/components/ui/heading";
-import { dogCategories, siteConfig } from "@/config/site";
+import { dogCategories, shopByNeeds, siteConfig } from "@/config/site";
+import { categoryTileImages } from "@/config/assets";
 import { pageMetadata } from "@/lib/seo";
 import { createDbClient } from "@/lib/db/client";
 import { isSupabaseConfigured } from "@/lib/env";
@@ -40,6 +42,13 @@ const categoryIcons: Record<string, LucideIcon> = {
   "smart-tech": Cpu,
   "beds-comfort": BedDouble,
 };
+
+/** need slug → category slug, derived from the static shopByNeeds hrefs. */
+const needCategoryMap: Record<string, string> = {};
+for (const n of shopByNeeds) {
+  const m = /^\/dogs\/([a-z-]+)$/.exec(n.href);
+  if (m) needCategoryMap[n.slug as string] = m[1]!;
+}
 
 export default async function DogsPage() {
   let needs: Awaited<ReturnType<typeof listNeedsWithCounts>> = [];
@@ -112,12 +121,25 @@ export default async function DogsPage() {
               </Link>
             </div>
             <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {visibleNeeds.slice(0, 6).map((n) => (
+              {visibleNeeds.slice(0, 6).map((n) => {
+                const tile = categoryTileImages[needCategoryMap[n.slug] ?? ""];
+                return (
                 <Link
                   key={n.slug}
                   href={`/shop-by-need/${n.slug}`}
                   className="group rounded-[var(--radius-card)] border border-border bg-white p-5 transition-shadow hover:shadow-[var(--shadow-popover)]"
                 >
+                  <div className="flex items-start gap-4">
+                    {tile && (
+                      <Image
+                        src={tile}
+                        alt=""
+                        width={72}
+                        height={35}
+                        className="mt-0.5 w-16 shrink-0 rounded-md object-cover sm:w-[4.5rem]"
+                      />
+                    )}
+                    <div className="min-w-0">
                   <h3 className="font-bold text-charcoal group-hover:text-primary">{n.name}</h3>
                   {n.description && (
                     <p className="mt-1.5 line-clamp-2 text-sm text-muted-foreground">
@@ -129,8 +151,11 @@ export default async function DogsPage() {
                       {n.product_count} researched {n.product_count === 1 ? "product" : "products"}
                     </p>
                   )}
+                    </div>
+                  </div>
                 </Link>
-              ))}
+                );
+              })}
             </div>
           </Container>
         </Section>
