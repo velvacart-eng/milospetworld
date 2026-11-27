@@ -24,7 +24,7 @@ export function Header() {
         </Container>
       </div>
 
-      <Container className="flex h-16 items-center justify-between gap-4">
+      <Container className="flex min-h-16 items-center justify-between gap-4 py-2 lg:min-h-[104px]">
         <Wordmark />
 
         {/* Desktop nav with mega menu */}

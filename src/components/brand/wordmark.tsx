@@ -5,26 +5,25 @@ import { siteConfig } from "@/config/site";
 import { brandAssets } from "@/config/assets";
 
 /**
- * Brand logo using the owner-supplied horizontal wordmark (milo-graphics kit).
+ * Brand logo using the owner-supplied header lockup (milo-graphics kit).
+ * The artwork is full-bleed inside its canvas, so rendered height maps
+ * directly to visible artwork: ~56px mobile, ~90px desktop per mockup.
  */
 export function Wordmark({ className }: { className?: string }) {
   return (
     <Link
       href="/"
-      className={cn("inline-flex items-center gap-3", className)}
+      className={cn("inline-flex items-center", className)}
       aria-label={`${siteConfig.name} — home`}
     >
       <Image
-        src={brandAssets.horizontalWordmark}
+        src={brandAssets.headerLogo}
         alt={siteConfig.name}
-        width={722}
-        height={204}
-        className="h-10 w-auto sm:h-11"
+        width={304}
+        height={136}
+        className="h-14 w-auto rounded-xl object-cover lg:h-[90px]"
         priority={false}
       />
-      <span className="hidden text-[10px] font-bold uppercase tracking-[0.18em] text-honey lg:block">
-        {siteConfig.tagline}
-      </span>
     </Link>
   );
 }

@@ -5,7 +5,7 @@
  */
 export const photoCredits = [
   {
-    label: "Homepage hero",
+    label: "Homepage hero (previous — replaced by brand artwork)",
     title: "Golden Retriever with tennis ball",
     creator: "Scott Beckner",
     license: "CC BY 2.0",
