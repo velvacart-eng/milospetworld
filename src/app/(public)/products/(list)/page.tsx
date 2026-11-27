@@ -134,10 +134,10 @@ export default async function ProductsPage({
                 description={
                   hasActiveFilters(parsed)
                     ? "Try removing a filter or broadening your search."
-                    : "We're still completing editorial reviews. New researched products will appear here first."
+                    : "We're still completing editorial reviews. New researched products will appear here first — meanwhile, browse categories and guides."
                 }
-                actionHref={hasActiveFilters(parsed) ? "/products" : undefined}
-                actionLabel={hasActiveFilters(parsed) ? "Clear all filters" : undefined}
+                actionHref={hasActiveFilters(parsed) ? "/products" : "/dogs"}
+                actionLabel={hasActiveFilters(parsed) ? "Clear all filters" : "Browse dog categories"}
               />
             ) : (
               <>

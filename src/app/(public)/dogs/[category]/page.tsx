@@ -21,7 +21,8 @@ import {
   listContentForCategory,
 } from "@/lib/db/catalogue";
 import { ProductGrid } from "@/components/products/product-grid";
-import { AlertTriangle, ArrowRight, ClipboardCheck, Lightbulb, ShieldCheck } from "lucide-react";
+import { CategoryTile } from "@/components/products/category-card";
+import { AlertTriangle, ClipboardCheck, Lightbulb, ShieldCheck } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -297,17 +298,12 @@ export default async function DogCategoryPage({
             <h2 className="text-xl font-bold text-charcoal">Related categories</h2>
             <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {relatedCats.map((rel) => (
-                <Link
+                <CategoryTile
                   key={rel.slug}
+                  slug={rel.slug}
+                  name={rel.name}
                   href={rel.href}
-                  className="group rounded-[var(--radius-card)] border border-border bg-cream p-5 transition-shadow hover:shadow-[var(--shadow-popover)]"
-                >
-                  <h3 className="font-bold text-charcoal group-hover:text-primary">{rel.name}</h3>
-                  <p className="mt-1.5 text-sm text-muted-foreground">{rel.description}</p>
-                  <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary">
-                    Explore <ArrowRight className="size-4" />
-                  </span>
-                </Link>
+                />
               ))}
             </div>
             <div className="mt-8">

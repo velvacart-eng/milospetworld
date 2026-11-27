@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { TrustPage, trustMetadata } from "@/components/content/trust-page";
+import { brandAssets } from "@/config/assets";
 
 export const metadata: Metadata = trustMetadata(
   "Meet Milo",
@@ -12,6 +13,10 @@ export default function MeetMiloPage() {
     <TrustPage
       title="Meet Milo"
       eyebrow="Our mascot"
+      banner={{
+        src: brandAssets.heroDog,
+        alt: "Milo, the Milo's Pet World mascot — a friendly golden retriever wearing a forest-green bandana",
+      }}
       intro="Milo is a friendly golden retriever — the unofficial CEO of Milo's Pet World and the reason this whole place exists."
     >
       <h2>The good boy behind the brand</h2>

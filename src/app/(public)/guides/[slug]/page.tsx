@@ -17,56 +17,7 @@ export const dynamic = "force-dynamic";
 
 const GUIDE_KINDS = ["buying_guide", "educational_guide", "customer_need_guide"];
 
-/**
- * Editorial context per published guide: licensed cover photo (category
- * image) + useful internal links. Published bodies are immutable, so
- * internal linking lives here in the template.
- */
-const GUIDE_CONTEXT: Record<
-  string,
-  { categorySlug: string; categoryName: string; related: { slug: string; title: string }[] }
-> = {
-  "essential-puppy-supplies-new-dog-owners": {
-    categorySlug: "training",
-    categoryName: "Training",
-    related: [
-      { slug: "how-to-choose-the-right-dog-harness", title: "How to Choose the Right Dog Harness" },
-      { slug: "essential-dog-grooming-tools-for-home-use", title: "Essential Dog Grooming Tools for Home Use" },
-    ],
-  },
-  "how-to-choose-the-right-dog-harness": {
-    categorySlug: "walking-travel",
-    categoryName: "Walking & Travel",
-    related: [
-      { slug: "how-to-keep-your-dog-mentally-stimulated", title: "How to Keep Your Dog Mentally Stimulated" },
-      { slug: "essential-puppy-supplies-new-dog-owners", title: "Essential Puppy Supplies for New Dog Owners" },
-    ],
-  },
-  "how-to-keep-your-dog-mentally-stimulated": {
-    categorySlug: "toys-enrichment",
-    categoryName: "Toys & Enrichment",
-    related: [
-      { slug: "how-to-choose-the-right-dog-harness", title: "How to Choose the Right Dog Harness" },
-      { slug: "essential-dog-grooming-tools-for-home-use", title: "Essential Dog Grooming Tools for Home Use" },
-    ],
-  },
-  "essential-dog-grooming-tools-for-home-use": {
-    categorySlug: "grooming",
-    categoryName: "Grooming & Hygiene",
-    related: [
-      { slug: "how-to-choose-a-comfortable-dog-bed", title: "How to Choose a Comfortable Dog Bed" },
-      { slug: "how-to-keep-your-dog-mentally-stimulated", title: "How to Keep Your Dog Mentally Stimulated" },
-    ],
-  },
-  "how-to-choose-a-comfortable-dog-bed": {
-    categorySlug: "beds-comfort",
-    categoryName: "Beds & Comfort",
-    related: [
-      { slug: "essential-dog-grooming-tools-for-home-use", title: "Essential Dog Grooming Tools for Home Use" },
-      { slug: "essential-puppy-supplies-new-dog-owners", title: "Essential Puppy Supplies for New Dog Owners" },
-    ],
-  },
-};
+import { GUIDE_CONTEXT } from "@/config/guide-context";
 
 type Params = Promise<{ slug: string }>;
 
@@ -138,13 +89,36 @@ export default async function GuidePage({ params }: { params: Params }) {
                   See our researched product picks →
                 </Link>
               </li>
-              {ctx.related.map((r) => (
-                <li key={r.slug}>
-                  <Link href={`/guides/${r.slug}`} className="text-muted-foreground hover:text-primary hover:underline">
-                    {r.title}
-                  </Link>
-                </li>
-              ))}
+              {ctx.related.map((r) => {
+                const relCtx = GUIDE_CONTEXT[r.slug];
+                const relCover =
+                  relCtx && licensedPhotosEnabled()
+                    ? categoryImages[relCtx.categorySlug]
+                    : null;
+                return (
+                  <li key={r.slug}>
+                    <Link
+                      href={`/guides/${r.slug}`}
+                      className="group flex items-center gap-3 rounded-lg p-2 -mx-2 transition-colors hover:bg-white"
+                    >
+                      {relCover && (
+                        <span className="relative size-14 shrink-0 overflow-hidden rounded-md bg-soft-green">
+                          <Image
+                            src={relCover}
+                            alt=""
+                            fill
+                            sizes="56px"
+                            className="object-cover"
+                          />
+                        </span>
+                      )}
+                      <span className="text-sm text-muted-foreground group-hover:text-primary group-hover:underline">
+                        {r.title}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </nav>
         )}

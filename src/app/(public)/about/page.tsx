@@ -45,6 +45,26 @@ export default function AboutPage() {
         — because even a good boy needs the right gear. Read more about him on the{" "}
         <Link href="/meet-milo">Meet Milo</Link> page.
       </p>
+      <Link
+        href="/meet-milo"
+        className="group mt-2 flex items-center gap-4 rounded-[var(--radius-card)] border border-border bg-cream p-4 transition-shadow hover:shadow-[var(--shadow-popover)]"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element -- local brand asset */}
+        <img
+          src="/graphics/branding/paw-mark.webp"
+          alt=""
+          aria-hidden
+          className="size-12 shrink-0 rounded-lg object-cover"
+        />
+        <span>
+          <span className="block font-bold text-charcoal group-hover:text-primary">
+            Say hello to Milo
+          </span>
+          <span className="block text-sm text-muted-foreground">
+            The good boy who keeps our research honest →
+          </span>
+        </span>
+      </Link>
     </TrustPage>
   );
 }

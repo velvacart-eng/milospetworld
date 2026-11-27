@@ -13,17 +13,28 @@ export function TrustPage({
   title,
   intro,
   eyebrow = "About us",
+  banner,
   children,
 }: {
   title: string;
   intro: string;
   eyebrow?: string;
+  /** Optional brand artwork shown as a banner above the title (e.g. Milo). */
+  banner?: { src: string; alt: string };
   children: React.ReactNode;
 }) {
   return (
     <Container className="max-w-3xl py-14">
       <Breadcrumb items={[{ label: "Home", href: "/" }, { label: title }]} />
-      <header className="mt-6">
+      {banner && (
+        // eslint-disable-next-line @next/next/no-img-element -- local brand asset
+        <img
+          src={banner.src}
+          alt={banner.alt}
+          className="mt-6 aspect-[21/9] w-full rounded-[var(--radius-card)] border border-border object-cover shadow-[var(--shadow-card)]"
+        />
+      )}
+      <header className={banner ? "mt-8" : "mt-6"}>
         <Badge variant="soft" className="mb-3">
           {eyebrow}
         </Badge>

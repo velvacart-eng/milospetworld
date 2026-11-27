@@ -5,13 +5,13 @@ import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
 import { Heading } from "@/components/ui/heading";
 import { dogCategories, shopByNeeds, siteConfig } from "@/config/site";
-import { categoryTileImages } from "@/config/assets";
+import { categoryTileImages, brandAssets } from "@/config/assets";
 import { pageMetadata } from "@/lib/seo";
 import { createDbClient } from "@/lib/db/client";
 import { isSupabaseConfigured } from "@/lib/env";
 import { listNeedsWithCounts, listRecentlyReviewed } from "@/lib/db/catalogue";
 import { ProductGrid } from "@/components/products/product-grid";
-import { CategoryCard } from "@/components/products/category-card";
+import { CategoryTile } from "@/components/products/category-card";
 import {
   BedDouble,
   Cpu,
@@ -71,28 +71,43 @@ export default async function DogsPage() {
 
   return (
     <>
-      <Container className="py-14">
-        <header className="max-w-2xl">
-          <p className="text-sm font-bold uppercase tracking-[0.18em] text-primary">Dogs</p>
-          <Heading level={1} className="mt-2">
-            Dog product categories
-          </Heading>
-          <p className="mt-4 text-lg text-muted-foreground">
-            From training to travel gear — every dog category on Milo&apos;s Pet World is researched
-            with the same standard: safety, suitability, durability and honest value.
-          </p>
-        </header>
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Photo-led category banner */}
+      <section className="relative overflow-hidden border-b border-border">
+        <div className="absolute inset-0">
+          {/* eslint-disable-next-line @next/next/no-img-element -- local brand asset */}
+          <img
+            src={brandAssets.heroDog}
+            alt=""
+            aria-hidden
+            className="size-full object-cover object-[70%_center]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-cream via-cream/85 to-cream/20" />
+        </div>
+        <Container className="relative py-14 sm:py-20">
+          <header className="max-w-xl">
+            <p className="text-sm font-bold uppercase tracking-[0.18em] text-primary">Dogs</p>
+            <Heading level={1} className="mt-2">
+              Dog product categories
+            </Heading>
+            <p className="mt-4 text-lg text-charcoal/80">
+              From training to travel gear — every dog category on Milo&apos;s Pet World is researched
+              with the same standard: safety, suitability, durability and honest value.
+            </p>
+          </header>
+        </Container>
+      </section>
+
+      <Container className="py-12">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {dogCategories.map((cat) => {
             const Icon = categoryIcons[cat.slug] ?? Dog;
             return (
-              <CategoryCard
+              <CategoryTile
                 key={cat.slug}
                 slug={cat.slug}
                 name={cat.name}
-                description={cat.description}
                 href={cat.href}
-                icon={<Icon className="size-9 text-primary/50" aria-hidden />}
+                icon={<Icon className="size-10 text-white/80" aria-hidden />}
               />
             );
           })}

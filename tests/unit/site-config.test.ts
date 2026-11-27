@@ -18,13 +18,7 @@ describe("site config", () => {
   });
 
   it("nav contains no coming-soon routes", () => {
-    const comingSoon = [
-      "/best",
-      "/compare",
-      "/guides",
-      "/journal",
-      "/tools",
-    ];
+    const comingSoon = ["/best", "/compare", "/tools"];
     const hrefs = navSections.flatMap((s) => [
       s.href,
       ...(("children" in s ? s.children?.map((c) => c.href) : []) ?? []),
@@ -35,7 +29,7 @@ describe("site config", () => {
   });
 
   it("nav children point to real dog category routes", () => {
-    const dogsNav = navSections.find((s) => s.label === "Dogs");
+    const dogsNav = navSections.find((s) => s.label === "Dog Products");
     expect(dogsNav).toBeDefined();
     const childHrefs = "children" in dogsNav! ? dogsNav.children!.map((c) => c.href) : [];
     for (const cat of dogCategories) {
