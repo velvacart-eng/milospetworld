@@ -104,6 +104,27 @@ SPEC-05 (`0020_product_assessments_media.sql`):
   against `ai_budget_limits` scope `operation:image_generation`
   (seeded $0/month → fails closed).
 - Permission `media.generate` granted to super_admin/admin roles.
+
+SPEC-05A hardening (`0021_media_hardening.sql`):
+
+- `ai_usage_events` gains `media_asset_id`, `requested_by`,
+  `reconciled_at`, `reconciled_by`, `error_class` — every reservation is
+  bound to an immutable asset + authenticated requester.
+- `media_generation_budget_reserve(cost, currency, asset)` requires a
+  `requested`/`ai_generated` asset; nonnegative cost; ISO currency
+  matching all active limits.
+- `media_generation_budget_reconcile` permits only `pending →
+  succeeded|failed|blocked_budget`; terminal rows immutable except an
+  identical idempotent repeat; requester/`ai.manage`/service only.
+- `media_generation_reconcile_abandoned(interval)` — elevated-only
+  recovery of stale pending reservations (settles `failed`, cost 0).
+- `media_generation_assets` gains `orphan_public_bucket`,
+  `orphan_public_path`, `orphan_recorded_at` + unique partial index on
+  `(public_bucket, public_path)`; `publish_media_asset` requires
+  provenance/reviewer/hash and `<category>/<asset_id>/<file>` paths.
+- Orphan helpers: `media_asset_record_orphan` (refuses published),
+  `media_asset_orphans` (cleanup queue), `media_asset_clear_orphan`
+  (returns location; non-published only).
 - Public views (security_barrier, granted to anon+authenticated):
   `public_product_assessments`, `public_product_assessment_citations`,
   `public_product_score_breakdown` — full publication gate chain

@@ -843,8 +843,8 @@ describe("SPEC-05 assessments & media pipeline (0020)", () => {
     const editor = await makeUser("editor");       // media.manage, no media.approve
     const reviewer = await makeUser("reviewer");   // media.approve
     const asset = (await q(
-      `insert into public.media_generation_assets (category,source,prompt_text,idempotency_key)
-       values ('lifestyle','manual_upload','a golden retriever','idem-1') returning id`
+      `insert into public.media_generation_assets (category,source,prompt_text,idempotency_key,license_provenance)
+       values ('lifestyle','manual_upload','a golden retriever','idem-1','staff-owned') returning id`
     ))[0].id;
 
     await asAnon(db);
@@ -870,7 +870,11 @@ describe("SPEC-05 assessments & media pipeline (0020)", () => {
     // reviewer approves; publish requires approved+staged content
     await asUser(db, reviewer);
     await exec(`select public.review_media_asset('${asset}','approved')`);
-    await exec(`select public.publish_media_asset('${asset}','editorial-media','a/b.png')`);
+    // arbitrary public paths are rejected — path must be <category>/<asset_id>/<file>
+    await expect(
+      exec(`select public.publish_media_asset('${asset}','editorial-media','a/b.png')`)
+    ).rejects.toThrow(/category|asset_id|path/i);
+    await exec(`select public.publish_media_asset('${asset}','editorial-media','lifestyle/${asset}/published.png')`);
     const pub = (await q("select status,public_bucket,public_path from public.media_generation_assets where id=$1", [asset]))[0];
     expect(pub.status).toBe("published");
     expect(pub.public_bucket).toBe("editorial-media");
@@ -889,14 +893,272 @@ describe("SPEC-05 assessments & media pipeline (0020)", () => {
     await q(`update public.ai_budget_limits set max_cost_minor=1000
              where scope='operation:image_generation' and period='monthly'`);
     const editor = await makeUser("editor");
+    const [asset] = await q(
+      `insert into public.media_generation_assets (category,source,prompt_text,idempotency_key,license_provenance)
+       values ('lifestyle','ai_generated','p','idem-budget-1','ai-generated') returning id`
+    );
     await asUser(db, editor);
-    const id = (await q(`select public.media_generation_budget_reserve(500,'USD') as id`))[0].id;
+    const id = (await q(
+      `select public.media_generation_budget_reserve(500,'USD',$1) as id`, [asset.id]
+    ))[0].id;
     expect(id).toBeTruthy();
+    // reservation is bound to the asset + requester (verify as owner —
+    // authenticated roles cannot read ai_usage_events)
+    await asOwner();
+    const ev = (await q(
+      `select media_asset_id, requested_by from public.ai_usage_events where id=$1`, [id]
+    ))[0];
+    expect(ev.media_asset_id).toBe(asset.id);
+    expect(ev.requested_by).toBe(editor);
+    // requester may reconcile their own reservation
+    await asUser(db, editor);
     await exec(`select public.media_generation_budget_reconcile('${id}','succeeded',420)`);
-    // second reservation of 600 exceeds remaining 500 → blocked
-    await expect(exec(`select public.media_generation_budget_reserve(600,'USD')`)).rejects.toThrow(/budget/i);
+    // settled rows are immutable — cannot rewrite cost or status
+    await expect(
+      exec(`select public.media_generation_budget_reconcile('${id}','failed',1)`)
+    ).rejects.toThrow(/settled|already/i);
+    await expect(
+      exec(`select public.media_generation_budget_reconcile('${id}','succeeded',1)`)
+    ).rejects.toThrow(/settled|already/i);
+    // identical idempotent repeat is accepted
+    await exec(`select public.media_generation_budget_reconcile('${id}','succeeded',420)`);
+    // settled rows are immutable — a different cost on the same status rejects
+    await expect(
+      exec(`select public.media_generation_budget_reconcile('${id}','succeeded',421)`)
+    ).rejects.toThrow(/settled|already/i);
+    await asOwner();
+    const [asset2] = await q(
+      `insert into public.media_generation_assets (category,source,prompt_text,idempotency_key)
+       values ('lifestyle','ai_generated','p','idem-budget-2') returning id`
+    );
+    await asUser(db, editor);
+    // second reservation of 600 exceeds remaining 580 → blocked
+    await expect(
+      exec(`select public.media_generation_budget_reserve(600,'USD','${asset2.id}')`)
+    ).rejects.toThrow(/budget|exceeded/i);
     await asOwner();
     await q(`update public.ai_budget_limits set max_cost_minor=0
              where scope='operation:image_generation' and period='monthly'`);
+  });
+});
+
+describe("SPEC-05A media hardening (0021)", () => {
+  async function seedAsset(opts: { source?: string; status?: string; provenance?: string | null } = {}) {
+    await asOwner();
+    const [a] = await q(
+      `insert into public.media_generation_assets
+         (category,source,prompt_text,idempotency_key,license_provenance,status)
+       values ('lifestyle',$1,'prompt',$2,$3,$4) returning id`,
+      [opts.source ?? "ai_generated", `idem-${uid()}`, opts.provenance === undefined ? "test-license" : opts.provenance, opts.status ?? "requested"]
+    );
+    return a.id as string;
+  }
+
+  async function withBudget(cap: number, fn: () => Promise<void>) {
+    await asOwner();
+    await q(`update public.ai_budget_limits set max_cost_minor=$1
+             where scope='operation:image_generation' and period='monthly'`, [cap]);
+    try { await fn(); } finally {
+      await asOwner();
+      await q(`update public.ai_budget_limits set max_cost_minor=0
+               where scope='operation:image_generation' and period='monthly'`);
+    }
+  }
+
+  it("reservation requires an asset in requested state and rejects bad inputs", async () => {
+    const editor = await makeUser("editor");
+    await asUser(db, editor);
+    await expect(
+      exec(`select public.media_generation_budget_reserve(100,'USD',null)`)
+    ).rejects.toThrow(/bound to a media asset/i);
+    await expect(
+      exec(`select public.media_generation_budget_reserve(-5,'USD','${uid()}')`)
+    ).rejects.toThrow(/nonnegative/i);
+    await expect(
+      exec(`select public.media_generation_budget_reserve(100,'usd','${uid()}')`)
+    ).rejects.toThrow(/ISO|currency/i);
+    await expect(
+      exec(`select public.media_generation_budget_reserve(100,'USD','${uid()}')`)
+    ).rejects.toThrow(/not found/i);
+    // manual-upload assets cannot consume generation budget
+    const manual = await seedAsset({ source: "manual_upload" });
+    await asUser(db, editor);
+    await expect(
+      exec(`select public.media_generation_budget_reserve(100,'USD','${manual}')`)
+    ).rejects.toThrow(/manual uploads|requested state/i);
+    await asOwner();
+  });
+
+  it("unauthorized staff cannot reconcile another requester's reservation", async () => {
+    await withBudget(10000, async () => {
+      const requester = await makeUser("editor");
+      const other = await makeUser("editor");
+      const asset = await seedAsset();
+      await asUser(db, requester);
+      const [r] = await q(
+        `select public.media_generation_budget_reserve(100,'USD',$1) as id`, [asset]
+      );
+      await asUser(db, other);
+      await expect(
+        exec(`select public.media_generation_budget_reconcile('${r.id}','failed')`)
+      ).rejects.toThrow(/forbidden|requester/i);
+      // stranger cannot flip it to succeeded either
+      await expect(
+        exec(`select public.media_generation_budget_reconcile('${r.id}','succeeded',0)`)
+      ).rejects.toThrow(/forbidden|requester/i);
+      await asUser(db, requester);
+      await exec(`select public.media_generation_budget_reconcile('${r.id}','failed')`);
+    });
+  });
+
+  it("pending → pending and non-terminal reconciles are rejected", async () => {
+    await withBudget(10000, async () => {
+      const requester = await makeUser("editor");
+      const asset = await seedAsset();
+      await asUser(db, requester);
+      const [r] = await q(
+        `select public.media_generation_budget_reserve(100,'USD',$1) as id`, [asset]
+      );
+      await expect(
+        exec(`select public.media_generation_budget_reconcile('${r.id}','pending')`)
+      ).rejects.toThrow(/terminal/i);
+      await expect(
+        exec(`select public.media_generation_budget_reconcile('${r.id}','succeeded',-1)`)
+      ).rejects.toThrow(/nonnegative/i);
+    });
+  });
+
+  it("abandoned pending reservations are recovered by elevated callers only", async () => {
+    await withBudget(10000, async () => {
+      const requester = await makeUser("editor");
+      const asset = await seedAsset();
+      await asUser(db, requester);
+      const [r] = await q(
+        `select public.media_generation_budget_reserve(100,'USD',$1) as id`, [asset]
+      );
+      await asOwner();
+      await q(`update public.ai_usage_events set created_at = now() - interval '2 hours'
+               where id = $1`, [r.id]);
+      // ordinary staff cannot run recovery
+      await asUser(db, requester);
+      await expect(
+        exec(`select public.media_generation_reconcile_abandoned()`)
+      ).rejects.toThrow(/forbidden|ai\.manage/i);
+      // service role recovers it
+      await asService(db);
+      const n = (await q(`select public.media_generation_reconcile_abandoned()`))[0]
+        .media_generation_reconcile_abandoned;
+      expect(Number(n)).toBeGreaterThanOrEqual(1);
+      await asOwner();
+      const ev = (await q(
+        `select request_status, actual_cost_minor from public.ai_usage_events where id=$1`,
+        [r.id]
+      ))[0];
+      expect(ev.request_status).toBe("failed");
+      expect(ev.actual_cost_minor).toBe(0);
+    });
+  });
+
+  it("publish requires approval, provenance, hash and a namespaced path", async () => {
+    const reviewer = await makeUser("reviewer");
+    const editor = await makeUser("editor");
+    // staged but unapproved asset — publish must fail before any public copy
+    const staged = await seedAsset({ status: "awaiting_review" });
+    await asOwner();
+    await q(
+      `update public.media_generation_assets
+       set staging_bucket='editorial-media-staging', staging_path='s/x.png',
+           content_hash='h', license_provenance='test', reviewed_by=$1
+       where id=$2`,
+      [(await q(`select id from public.profiles limit 1`))[0].id, staged]
+    );
+    await asUser(db, reviewer);
+    await expect(
+      exec(`select public.publish_media_asset('${staged}','editorial-media','lifestyle/${staged}/p.png')`)
+    ).rejects.toThrow(/approved|staged content/i);
+    // approved asset without provenance cannot publish
+    const noProv = await seedAsset({ status: "approved", provenance: null });
+    await asOwner();
+    await q(
+      `update public.media_generation_assets
+       set staging_bucket='editorial-media-staging', staging_path='s/y.png', content_hash='h'
+       where id=$1`, [noProv]
+    );
+    await asUser(db, reviewer);
+    await expect(
+      exec(`select public.publish_media_asset('${noProv}','editorial-media','lifestyle/${noProv}/p.png')`)
+    ).rejects.toThrow(/provenance/i);
+    // arbitrary bucket/path abuse rejected even for approved assets
+    const ok = await seedAsset({ status: "approved" });
+    await asOwner();
+    await q(
+      `update public.media_generation_assets
+       set staging_bucket='editorial-media-staging', staging_path='s/z.png',
+           content_hash='h', license_provenance='test', reviewed_by=$1
+       where id=$2`,
+      [(await q(`select id from public.profiles limit 1`))[0].id, ok]
+    );
+    await asUser(db, reviewer);
+    await expect(
+      exec(`select public.publish_media_asset('${ok}','brand-assets','lifestyle/${ok}/p.png')`)
+    ).rejects.toThrow(/public media bucket/i);
+    await expect(
+      exec(`select public.publish_media_asset('${ok}','editorial-media','other/${ok}/p.png')`)
+    ).rejects.toThrow(/category|asset_id|path/i);
+    await expect(
+      exec(`select public.publish_media_asset('${ok}','editorial-media','lifestyle/${ok}/../escape.png')`)
+    ).rejects.toThrow(/path|\.\./i);
+    // editor (media.manage only) cannot publish at all
+    await asUser(db, editor);
+    await expect(
+      exec(`select public.publish_media_asset('${ok}','editorial-media','lifestyle/${ok}/p.png')`)
+    ).rejects.toThrow(/forbidden|media\.approve/i);
+    // legitimate publish succeeds and is idempotent-blocked on re-publish
+    await asUser(db, reviewer);
+    await exec(`select public.publish_media_asset('${ok}','editorial-media','lifestyle/${ok}/published.png')`);
+    const pub = (await q(
+      `select status, public_bucket, public_path from public.media_generation_assets where id=$1`, [ok]
+    ))[0];
+    expect(pub.status).toBe("published");
+    expect(pub.public_path).toBe(`lifestyle/${ok}/published.png`);
+    await expect(
+      exec(`select public.publish_media_asset('${ok}','editorial-media','lifestyle/${ok}/other.png')`)
+    ).rejects.toThrow(/approved|staged content/i);
+  });
+
+  it("orphan recording refuses published assets; cleanup is elevated-only", async () => {
+    const reviewer = await makeUser("reviewer");
+    const ok = await seedAsset({ status: "published" });
+    await asOwner();
+    await q(
+      `update public.media_generation_assets
+       set public_bucket='editorial-media', public_path='lifestyle/x/published.png',
+           staging_bucket='editorial-media-staging', staging_path='s/p.png'
+       where id=$1`, [ok]
+    );
+    await asUser(db, reviewer);
+    await expect(
+      exec(`select public.media_asset_record_orphan('${ok}','editorial-media','lifestyle/x/published.png','cleanup failed')`)
+    ).rejects.toThrow(/published|active/i);
+    const orphan = await seedAsset({ status: "approved" });
+    await asUser(db, reviewer);
+    await exec(
+      `select public.media_asset_record_orphan('${orphan}','editorial-media','lifestyle/${orphan}/stale.png','rollback failed')`
+    );
+    const orphans = await q(`select * from public.media_asset_orphans()`);
+    expect(orphans.some((o: any) => o.id === orphan)).toBe(true);
+    // cleanup requires staff media permissions — ordinary users are rejected
+    const nobody = await makeUser();
+    await asUser(db, nobody);
+    await expect(
+      exec(`select public.media_asset_clear_orphan('${orphan}')`)
+    ).rejects.toThrow(/forbidden|media/i);
+    // a permitted caller clears it and gets the recorded location back
+    await asUser(db, reviewer);
+    const cleared = await q(`select * from public.media_asset_clear_orphan('${orphan}')`);
+    expect(cleared[0].orphan_path).toBe(`lifestyle/${orphan}/stale.png`);
+    await expect(
+      exec(`select public.media_asset_clear_orphan('${orphan}')`)
+    ).rejects.toThrow(/no orphan/i);
   });
 });

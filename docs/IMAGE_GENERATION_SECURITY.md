@@ -17,12 +17,67 @@ Threat model and controls for the controlled media pipeline.
 
 ## Atomic budget enforcement
 
-`media_generation_budget_reserve` runs inside the DB under
-`pg_advisory_xact_lock` per period: it sums pending+succeeded usage in the
-window and inserts the reservation row only if the cap holds. Two
-concurrent requests cannot both pass — the second sees the first's
-pending row. Reconciliation (`media_generation_budget_reconcile`) closes
-the reservation as `succeeded` or `failed` with actual cost.
+`media_generation_budget_reserve(cost, currency, media_asset_id)` runs
+inside the DB under `pg_advisory_xact_lock` per period: it sums
+pending+succeeded usage in the window and inserts the reservation row
+only if the cap holds. Two concurrent requests cannot both pass — the
+second sees the first's pending row.
+
+Reservation binding and settlement rules (migration `0021`):
+
+- Every reservation is bound to an immutable `media_generation_assets`
+  row in `requested` state with `source = 'ai_generated'`, plus the
+  authenticated `requested_by`. Manual uploads cannot consume budget;
+  unbound reservations are rejected.
+- Costs must be nonnegative integers; currency must be a 3-letter ISO
+  code matching every active limit for the scope.
+- `media_generation_budget_reconcile` only allows `pending →
+  succeeded | failed | blocked_budget`. Terminal rows are immutable:
+  an identical repeat is an idempotent no-op, any different status or
+  cost is rejected — settled spend can never be rewritten downward.
+- Only the original requester, `ai.manage`, or service role may
+  reconcile; hostile cross-requester RPC calls are regression-tested.
+- `media_generation_reconcile_abandoned(interval)` (service role /
+  `ai.manage` only) fails stale pending reservations at zero actual
+  cost so interrupted requests stop counting against the budget.
+
+## Failure & cost accounting
+
+- Provider API failure **before** a billable response → reservation
+  settles `failed` with no actual cost.
+- Provider success followed by storage/DB failure → the generation WAS
+  billed: reservation settles `succeeded` at the conservative estimate.
+- When the provider does not itemize cost (`actualCostMinor: null`),
+  the original estimate is retained — never assumed free.
+- Budget spend sums `coalesce(actual_cost_minor, estimated_cost_minor)`
+  over pending+succeeded rows only.
+
+## Publication hardening (0021)
+
+- `publish_media_asset` additionally requires recorded provenance
+  (`license_provenance`), `reviewed_by`, and `content_hash`, and the
+  public path must match `<category>/<asset_id>/<safe-filename>` —
+  direct RPC callers cannot assign arbitrary public locations.
+- A unique partial index on `(public_bucket, public_path)` plus the
+  `status='approved'` predicate make duplicate/concurrent publication
+  impossible; re-publish of a published asset fails.
+- The app verifies the public copy uploaded before calling the RPC;
+  on RPC failure it deletes the copy, and if deletion fails it records
+  the location via `media_asset_record_orphan` (refuses published
+  assets). `media_asset_orphans()` lists the cleanup queue and
+  `media_asset_clear_orphan` returns the location for safe deletion —
+  both staff-gated, and a published asset can never be orphaned.
+
+## Image input validation
+
+`src/lib/media-gen/image-validate.ts` validates **decoded bytes**, never
+MIME claims: magic-byte signatures for PNG/JPEG/WebP/AVIF, dimension
+and pixel-count caps (≤4096px side, ≤16.7 MP), 10 MB size limit, and a
+server-side aspect-ratio allow-list for generation. SVG is unsupported
+— brand SVGs are project-owned assets under `public/brand/`, never
+user uploads. The Gemini client enforces a 120 s timeout and caps
+response payload size; provider-returned bytes are re-sniffed before
+staging.
 
 ## No unapproved exposure
 
@@ -59,7 +114,9 @@ the reservation as `succeeded` or `failed` with actual cost.
 | Stage/submit/fail | `media.manage` |
 | Review (approve/reject) | `media.approve` |
 | Publish | `media.approve` |
-| Budget reserve/reconcile | `media.manage` OR `media.generate` |
+| Budget reserve | `media.manage` OR `media.generate` + bound asset |
+| Budget reconcile | requester OR `ai.manage` OR service role |
+| Abandoned recovery / orphan cleanup | `ai.manage`/media perms OR service role |
 
 Editor (manage) cannot approve; reviewer (approve) cannot generate or
 stage. Role seeds: `media.generate` → super_admin/admin only.

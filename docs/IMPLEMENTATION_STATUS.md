@@ -63,6 +63,11 @@ _Last updated: SPEC-04 merged (PR #3 + PR #4 price fix); SPEC-05 + SPEC-05A impl
   `media.generate` permission, `image_generation` ai_operation,
   corrected `publish/unpublish_content_item` (latent re-publish bug),
   `ai_budget_limits.updated_at` (latent trigger bug).
+- Migration `0021_media_hardening.sql` (applied remotely): bound budget
+  reservations (`media_asset_id`/`requested_by`), immutable terminal
+  settlement + requester-scoped reconcile, abandoned-reservation
+  recovery, provenance/path-bound publication, orphan tracking/cleanup,
+  decoded-byte image validation module.
 - Public projections: `public_product_assessments`,
   `public_product_assessment_citations`, `public_product_score_breakdown`
   — every publication/safety gate re-checked in SQL; drafts, commercial

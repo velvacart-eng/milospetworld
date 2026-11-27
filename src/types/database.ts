@@ -484,6 +484,10 @@ export interface Database {
       currency: string | null;
       error_class: string | null;
       created_at: string;
+      media_asset_id: string | null;
+      requested_by: string | null;
+      reconciled_at: string | null;
+      reconciled_by: string | null;
         };
         Insert: {
       id?: string;
@@ -499,6 +503,10 @@ export interface Database {
       currency?: string | null;
       error_class?: string | null;
       created_at?: string;
+      media_asset_id?: string | null;
+      requested_by?: string | null;
+      reconciled_at?: string | null;
+      reconciled_by?: string | null;
         };
         Update: {
       id?: string | null;
@@ -514,6 +522,10 @@ export interface Database {
       currency?: string | null;
       error_class?: string | null;
       created_at?: string | null;
+      media_asset_id?: string | null;
+      requested_by?: string | null;
+      reconciled_at?: string | null;
+      reconciled_by?: string | null;
         };
         Relationships: [];
       };
@@ -1514,6 +1526,9 @@ export interface Database {
       created_by: string | null;
       created_at: string;
       updated_at: string;
+      orphan_public_bucket: string | null;
+      orphan_public_path: string | null;
+      orphan_recorded_at: string | null;
         };
         Insert: {
       id?: string;
@@ -1551,6 +1566,9 @@ export interface Database {
       created_by?: string | null;
       created_at?: string;
       updated_at?: string;
+      orphan_public_bucket?: string | null;
+      orphan_public_path?: string | null;
+      orphan_recorded_at?: string | null;
         };
         Update: {
       id?: string | null;
@@ -1588,6 +1606,9 @@ export interface Database {
       created_by?: string | null;
       created_at?: string | null;
       updated_at?: string | null;
+      orphan_public_bucket?: string | null;
+      orphan_public_path?: string | null;
+      orphan_recorded_at?: string | null;
         };
         Relationships: [];
       };

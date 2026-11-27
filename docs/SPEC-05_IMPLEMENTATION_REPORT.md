@@ -134,16 +134,47 @@ upload path is implemented and exercised by unit/integration tests.
 - Advisory-lock serialization prevents concurrent overspend
 - Anon cannot execute budget functions
 
+## 12a. Final hardening (migration 0021)
+
+Post-review corrections applied on this branch (0020 untouched —
+applied remotely already):
+
+- **Reservation binding** — `media_generation_budget_reserve(cost,
+  currency, media_asset_id)` requires a `requested`/`ai_generated`
+  asset and records `requested_by = auth.uid()`; unbound, manual-upload,
+  wrong-state, negative-cost and bad-currency calls all reject.
+- **Safe settlement** — reconcile allows only `pending → terminal`;
+  terminal rows are immutable except an identical idempotent repeat;
+  only the requester, `ai.manage` or service role may reconcile.
+- **Failure vs cost** — provider failure before billing settles
+  `failed`/no cost; provider success + storage/DB failure settles
+  `succeeded` at the estimate; unknown actual cost retains the
+  estimate. `media_generation_reconcile_abandoned` recovers stale
+  pending reservations (elevated only).
+- **Publication** — `publish_media_asset` now requires provenance,
+  reviewer and content hash, enforces `<category>/<asset_id>/<file>`
+  paths, and a unique `(bucket,path)` index + `approved` predicate
+  block duplicates/races. `publishAsset()` pre-checks approval, uses
+  `upsert:false`, rolls back the public copy on RPC failure, and
+  records recoverable orphans (`media_asset_record_orphan` /
+  `media_asset_orphans` / `media_asset_clear_orphan`) that can never
+  target a published asset.
+- **Image inputs** — new `image-validate.ts` sniffs decoded magic
+  bytes (PNG/JPEG/WebP/AVIF; SVG rejected), caps size/dimensions/
+  pixels, allow-lists aspect ratios; provider responses are re-sniffed,
+  size-capped and time-out at 120 s.
+
 ## 13. Test results
 
-- Unit: **105/105** (11 files) — incl. 11 market-pricing, 4 media-gen gate,
-  43 DB regression
+- Unit: **116/116** (14 files) — incl. 11 market-pricing, 4 media-gen
+  gate, 5 image-validate, 49 DB regression (6 new 0021 hardening cases)
 - Playwright: **39/39**
 - typecheck ✅ lint ✅ build ✅
-- `npm audit`: 3 advisories, all in **dev-only** `vitest`/`tinypool`
-  (pre-existing at 3.2.7; fix requires breaking vitest 5 upgrade —
-  deferred, no production dependency affected)
-- Remote RLS: 16/16 PASS; migration 0020 applied
+- `npm audit --omit=dev`: **0 vulnerabilities**; full audit shows 3
+  advisories, all in **dev-only** `vitest`/`tinypool` (pre-existing at
+  3.2.7; fix requires breaking vitest 5 upgrade — deferred, no
+  production dependency affected)
+- Remote: migration **0021 applied** (129 functions); RLS 16/16 PASS
 
 ## 14. Known limitations / deferred
 

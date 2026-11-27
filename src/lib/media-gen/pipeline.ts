@@ -3,6 +3,7 @@ import { createHash, randomUUID } from "node:crypto";
 import type { DbClient } from "@/lib/db/client";
 import { getImageGenerationProvider } from "./provider";
 import { isImageGenerationReady } from "./config";
+import { isAllowedAspectRatio, validateImageBytes } from "./image-validate";
 
 /**
  * SPEC-05A media pipeline. All transitions go through the SECURITY DEFINER
@@ -158,10 +159,22 @@ export async function stageManualUpload(
   db: DbClient,
   input: AssetInsertInput & { image: StageableImage },
 ): Promise<{ assetId: string }> {
+  // Validate decoded bytes — the claimed MIME is never trusted. The sniffed
+  // format becomes the recorded mime_type.
+  const check = validateImageBytes(input.image.bytes, input.image.mimeType);
+  if (!check.ok || !check.info) {
+    throw new Error(`invalid image: ${check.error ?? "unrecognized"}`);
+  }
+  const image: StageableImage = {
+    ...input.image,
+    mimeType: check.info.mimeType,
+    widthPx: check.info.widthPx,
+    heightPx: check.info.heightPx,
+  };
   const assetId = await insertAsset(db, { ...input, source: "manual_upload" });
   try {
     await rpc(db, "media_asset_begin_generation", { p_asset_id: assetId });
-    await uploadStageSubmit(db, assetId, input.category, input.image, null);
+    await uploadStageSubmit(db, assetId, input.category, image, null);
   } catch (err) {
     // If the failure happened before begin_generation the asset stays
     // 'requested' — mark_failed only applies pre-staging states.
@@ -212,45 +225,72 @@ export async function generateImageAsset(
   if (req.estimatedCostMinor <= 0) {
     throw new Error("a positive estimated cost is required for budget reservation");
   }
+  const aspect = req.aspectRatio ?? "1:1";
+  if (!isAllowedAspectRatio(aspect)) {
+    throw new Error(`unsupported aspect ratio: ${aspect}`);
+  }
 
-  // Atomic reservation BEFORE any paid call — concurrent requests cannot
-  // exceed the configured caps (enforced inside the DB function).
+  const assetId = await insertAsset(db, {
+    category: req.category,
+    source: "ai_generated",
+    idempotencyKey: `gen-${randomUUID()}`,
+    promptText: req.prompt,
+    promptVersion: req.promptVersion ?? null,
+    provider: provider.key,
+    model: null,
+    requestSettings: { aspectRatio: aspect },
+    estimatedCostMinor: req.estimatedCostMinor,
+    altText: req.altText ?? null,
+    attribution: req.attribution ?? null,
+    licenseProvenance: req.licenseProvenance ?? null,
+    intendedPlacement: req.intendedPlacement ?? null,
+  });
+
+  // Atomic reservation bound to THIS asset + requester — concurrent
+  // requests cannot exceed the configured caps (DB advisory lock).
   const { data: usageEventId, error: reserveError } = await db.rpc(
     "media_generation_budget_reserve" as never,
-    { p_estimated_cost_minor: req.estimatedCostMinor, p_currency: "USD" } as never,
+    {
+      p_estimated_cost_minor: req.estimatedCostMinor,
+      p_currency: "USD",
+      p_media_asset_id: assetId,
+    } as never,
   );
   if (reserveError || !usageEventId) {
+    await rpc(db, "media_asset_mark_failed", {
+      p_asset_id: assetId,
+      p_error_class: "budget_reserve",
+    }).catch(() => undefined);
     throw new Error(
       `budget reservation failed: ${reserveError?.message ?? "no reservation returned"}`,
     );
   }
 
-  let assetId: string | null = null;
+  let providerSucceeded = false;
   try {
-    assetId = await insertAsset(db, {
-      category: req.category,
-      source: "ai_generated",
-      idempotencyKey: `gen-${randomUUID()}`,
-      promptText: req.prompt,
-      promptVersion: req.promptVersion ?? null,
-      provider: provider.key,
-      model: null,
-      requestSettings: { aspectRatio: req.aspectRatio ?? "1:1" },
-      estimatedCostMinor: req.estimatedCostMinor,
-      altText: req.altText ?? null,
-      attribution: req.attribution ?? null,
-      licenseProvenance: req.licenseProvenance ?? null,
-      intendedPlacement: req.intendedPlacement ?? null,
-    });
     await rpc(db, "media_asset_begin_generation", { p_asset_id: assetId });
 
-    const image = await provider.generate(req.prompt, req.aspectRatio ?? "1:1");
-    await uploadStageSubmit(db, assetId, req.category, image, image.actualCostMinor);
+    const image = await provider.generate(req.prompt, aspect);
+    providerSucceeded = true;
+
+    // Re-validate decoded bytes — provider claims are not trusted.
+    const check = validateImageBytes(image.bytes, image.mimeType);
+    if (!check.ok) {
+      throw new Error(`provider image failed validation: ${check.error}`);
+    }
+    // Unknown actual cost → conservatively retain the estimate.
+    const accountedCost = image.actualCostMinor ?? req.estimatedCostMinor;
+    await uploadStageSubmit(db, assetId, req.category, {
+      bytes: image.bytes,
+      mimeType: check.info!.mimeType,
+      widthPx: check.info!.widthPx,
+      heightPx: check.info!.heightPx,
+    }, accountedCost);
 
     await rpc(db, "media_generation_budget_reconcile", {
       p_usage_event_id: usageEventId,
       p_status: "succeeded",
-      p_actual_cost_minor: image.actualCostMinor,
+      p_actual_cost_minor: accountedCost,
     });
     return { assetId };
   } catch (err) {
@@ -267,11 +307,14 @@ export async function generateImageAsset(
     try {
       await rpc(db, "media_generation_budget_reconcile", {
         p_usage_event_id: usageEventId,
-        p_status: "failed",
-        p_actual_cost_minor: null,
+        // Provider API failure before billing → failed at no cost.
+        // Provider succeeded but staging/DB failed → the generation WAS
+        // billed: record success at the conservative estimated cost.
+        p_status: providerSucceeded ? "succeeded" : "failed",
+        p_actual_cost_minor: providerSucceeded ? req.estimatedCostMinor : null,
       });
     } catch {
-      /* reservation row may not exist if insert failed early */
+      /* reservation may already be settled */
     }
     throw err;
   }
@@ -301,13 +344,23 @@ export async function publishAsset(
   asset: {
     id: string;
     category: MediaCategory;
+    status?: string | null;
     staging_bucket: string | null;
     staging_path: string | null;
+    content_hash?: string | null;
     mime_type: string | null;
   },
 ): Promise<{ publicBucket: string; publicPath: string }> {
+  // Pre-checks mirror the DB rules so we never create a public copy for an
+  // asset that cannot be published (the RPC re-checks everything anyway).
+  if (asset.status !== undefined && asset.status !== "approved") {
+    throw new Error(`asset is not approved (status: ${asset.status ?? "unknown"})`);
+  }
   if (!asset.staging_bucket || !asset.staging_path) {
     throw new Error("asset has no staged content");
+  }
+  if (asset.content_hash === null) {
+    throw new Error("asset lacks a content hash");
   }
   const publicBucket = publicBucketFor(asset.category);
   const publicPath = `${asset.category}/${asset.id}/published.${extForMime(asset.mime_type ?? "image/png")}`;
@@ -336,7 +389,24 @@ export async function publishAsset(
     });
   } catch (err) {
     // Roll back the public copy — approval alone must never expose content.
-    await db.storage.from(publicBucket).remove([publicPath]);
+    const { error: removeError } = await db.storage
+      .from(publicBucket)
+      .remove([publicPath]);
+    if (removeError) {
+      // Cleanup failed — record the orphan so ops can remove it safely.
+      // media_asset_record_orphan refuses published assets, so this can
+      // never orphan a live publication.
+      try {
+        await rpc(db, "media_asset_record_orphan", {
+          p_asset_id: asset.id,
+          p_public_bucket: publicBucket,
+          p_public_path: publicPath,
+          p_reason: `publish rollback failed: ${removeError.message}`.slice(0, 120),
+        });
+      } catch {
+        /* orphan recording itself failed — logged server-side via audit */
+      }
+    }
     throw err;
   }
   return { publicBucket, publicPath };

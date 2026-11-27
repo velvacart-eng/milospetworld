@@ -142,7 +142,7 @@ export async function publishMediaAction(formData: FormData): Promise<void> {
   if (!assetId) redirect("/admin/media?error=invalid");
   const { data: asset } = await db
     .from("media_generation_assets")
-    .select("id,category,staging_bucket,staging_path,mime_type")
+    .select("id,category,status,staging_bucket,staging_path,content_hash,mime_type")
     .eq("id", assetId)
     .maybeSingle();
   if (!asset) redirect("/admin/media?error=not-found");
@@ -151,8 +151,10 @@ export async function publishMediaAction(formData: FormData): Promise<void> {
     await publishAsset(db, {
       id: asset.id,
       category: asset.category as MediaCategory,
+      status: asset.status,
       staging_bucket: asset.staging_bucket,
       staging_path: asset.staging_path,
+      content_hash: asset.content_hash,
       mime_type: asset.mime_type,
     });
   } catch {

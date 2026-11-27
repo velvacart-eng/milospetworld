@@ -137,6 +137,8 @@ writes: `has_permission`, `has_any_permission`, `has_role`,
 `review_media_asset`, `publish_media_asset`,
 `media_generation_budget_allows`, `media_generation_budget_reserve`,
 `media_generation_budget_reconcile` (0020),
+`media_generation_reconcile_abandoned`, `media_asset_record_orphan`,
+`media_asset_orphans`, `media_asset_clear_orphan` (0021),
 `assessment_profile_frozen` (trigger).
 
 Trigger functions are revoked from API roles; gate functions are granted to
