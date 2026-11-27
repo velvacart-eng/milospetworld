@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { Heading } from "@/components/ui/heading";
 import { ArticleCard } from "@/components/content/article-card";
 import { ComingSoonPage, comingSoonMetadata } from "@/components/layout/coming-soon";
 import { Newspaper } from "lucide-react";
@@ -67,9 +68,9 @@ export default async function JournalPage() {
           <p className="text-sm font-semibold uppercase tracking-wider text-primary">
             From the team
           </p>
-          <h1 className="mt-2 font-heading text-3xl font-extrabold text-charcoal sm:text-4xl">
+          <Heading level={1} className="mt-2">
             The Happy Pet Journal
-          </h1>
+          </Heading>
           <p className="mt-3 text-muted-foreground">
             Stories, research notes and practical dog care writing.
           </p>
