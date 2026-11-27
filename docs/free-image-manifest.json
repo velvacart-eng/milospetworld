@@ -1,0 +1,98 @@
+[
+  {
+    "key": "hero",
+    "file": "/public/images/home/hero-golden-retriever.jpg",
+    "title": "Golden Retriever with tennis ball",
+    "creator": "Scott Beckner",
+    "creatorUrl": "https://www.flickr.com/photos/29949904@N00",
+    "sourceUrl": "https://commons.wikimedia.org/w/index.php?curid=2879132",
+    "license": "by",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "width": 3456,
+    "height": 2304
+  },
+  {
+    "key": "training",
+    "file": "/public/images/categories/training.jpg",
+    "title": "Golden Retriever puppy - 2010",
+    "creator": "epSos.de",
+    "creatorUrl": null,
+    "sourceUrl": "https://commons.wikimedia.org/w/index.php?curid=27942688",
+    "license": "by",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+    "width": 3072,
+    "height": 1728
+  },
+  {
+    "key": "toys-enrichment",
+    "file": "/public/images/categories/toys-enrichment.jpg",
+    "title": "Dog playing fetch park",
+    "creator": null,
+    "creatorUrl": null,
+    "sourceUrl": "https://www.rawpixel.com/image/3283813/free-photo-image-dog-run-eat",
+    "license": "cc0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "width": 1024,
+    "height": 684
+  },
+  {
+    "key": "grooming",
+    "file": "/public/images/categories/grooming.jpg",
+    "title": "Dog shower, animal photography",
+    "creator": null,
+    "creatorUrl": null,
+    "sourceUrl": "https://www.rawpixel.com/image/6025967/photo-image-public-domain-person-dog",
+    "license": "cc0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "width": 1024,
+    "height": 683
+  },
+  {
+    "key": "feeding",
+    "file": "/public/images/categories/feeding.jpg",
+    "title": "Dog food in a bowl",
+    "creator": "James Redekop",
+    "creatorUrl": null,
+    "sourceUrl": "https://commons.wikimedia.org/w/index.php?curid=128244943",
+    "license": "by-sa",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "width": 2096,
+    "height": 2096
+  },
+  {
+    "key": "smart-tech",
+    "file": "/public/images/categories/smart-tech.jpg",
+    "title": "Kippy Tracker Device",
+    "creator": "TudorTulok",
+    "creatorUrl": null,
+    "sourceUrl": "https://commons.wikimedia.org/w/index.php?curid=142927998",
+    "license": "cc0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en/",
+    "width": 3024,
+    "height": 4032
+  },
+  {
+    "key": "beds-comfort",
+    "file": "/public/images/categories/beds-comfort.jpg",
+    "title": "Dog Sleeping",
+    "creator": "Lisa Fotios",
+    "creatorUrl": "https://lisafotiosphotography.co.uk",
+    "sourceUrl": "https://stocksnap.io/photo/dog-sleeping-3JEC5JEU7O",
+    "license": "cc0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "width": 960,
+    "height": 640
+  },
+  {
+    "key": "walking-travel",
+    "file": "/public/images/categories/walking-travel.jpg",
+    "title": "Walking the dog 7th Brigade Park Chermside P1040698",
+    "creator": "John Robert McPherson",
+    "creatorUrl": "https://commons.wikimedia.org/wiki/User:John_Robert_McPherson",
+    "sourceUrl": "https://commons.wikimedia.org/w/index.php?curid=88711280",
+    "license": "by-sa",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "width": 4608,
+    "height": 3456
+  }
+]

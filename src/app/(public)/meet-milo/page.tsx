@@ -48,9 +48,21 @@ export default function MeetMiloPage() {
         <Link href="/how-we-research">research process</Link> or browse the{" "}
         <Link href="/dogs">dog categories</Link> we&apos;re currently covering.
       </p>
+      <figure className="my-8">
+        {/* eslint-disable-next-line @next/next/no-img-element -- local SVG brand asset */}
+        <img
+          src="/brand/mascot.svg"
+          alt="Milo, the Milo's Pet World mascot — a friendly golden retriever wearing a forest-green bandana"
+          className="mx-auto w-full max-w-xs rounded-[var(--radius-card)] border border-border bg-cream"
+        />
+        <figcaption className="mt-2 text-center text-sm text-muted-foreground">
+          Milo — original brand artwork
+        </figcaption>
+      </figure>
       <p className="text-sm text-muted-foreground">
-        Note: Milo is a brand character. No AI-generated or stock pet photography is used on this
-        site — official artwork will arrive with the final brand assets.
+        Note: Milo is an original brand character — the portrait above is our own artwork, not a
+        photograph. Photography elsewhere on the site uses verified free licenses (see photo
+        credits below).
       </p>
     </TrustPage>
   );

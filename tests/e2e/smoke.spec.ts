@@ -33,10 +33,13 @@ test.describe("homepage", () => {
     );
   });
 
-  test("brand asset fallback renders while photography is pending", async ({ page }) => {
+  test("homepage hero renders authorized photography", async ({ page }) => {
     await page.goto("/");
-    // No authorized hero photo yet — original SVG/CSS fallback must render
-    await expect(page.locator("img[src='/brand/logo-horizontal.svg']").first()).toBeVisible();
+    // Licensed hero photo is configured — it must render, not the fallback
+    // next/image serves via /_next/image?url=… — match the encoded path
+    await expect(
+      page.locator("img[src*='hero-golden-retriever']").first(),
+    ).toBeVisible();
   });
 
   test("no broken image references", async ({ page }) => {

@@ -20,6 +20,7 @@ import {
   MilosPicks,
   NewsletterSection,
 } from "@/components/home/data-sections";
+import { PhotoCredits } from "@/components/home/photo-credits";
 
 export const metadata: Metadata = pageMetadata({
   title: siteConfig.tagline,
@@ -57,6 +58,7 @@ export default function HomePage() {
       </Section>
 
       <AboutStrip />
+      <PhotoCredits />
     </>
   );
 }
