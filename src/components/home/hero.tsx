@@ -10,7 +10,7 @@ import { brandAssets } from "@/config/assets";
 export function Hero() {
   return (
     <section className="px-3 pb-3 pt-0 sm:px-4" aria-label="Welcome">
-      <div className="relative mx-auto flex max-w-[1500px] flex-col overflow-hidden rounded-[13px] bg-[#faefdf] lg:block lg:h-[372px] lg:bg-[linear-gradient(105deg,#fbe0c1_0%,#faefdf_35%,#faefdf_65%)]">
+      <div className="relative mx-auto flex max-w-[var(--container-content)] flex-col overflow-hidden rounded-[13px] bg-[#faefdf] lg:block lg:h-[372px] lg:bg-[linear-gradient(105deg,#fbe0c1_0%,#faefdf_35%,#faefdf_65%)]">
         {/* Wave accent — bottom-left, desktop only */}
         <svg
           className="pointer-events-none absolute bottom-0 left-0 z-0 hidden h-[115px] w-[165px] lg:block"
@@ -37,7 +37,7 @@ export function Hero() {
         <div className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,#fbe2c5_0%,#faefdf_24%,#faefdf_34%,rgba(250,239,223,.88)_39%,rgba(250,239,223,.42)_45%,rgba(250,239,223,0)_53%)] lg:block" />
 
         {/* Copy */}
-        <div className="relative z-10 order-1 mx-auto w-full max-w-[1318px] px-5 pb-6 pt-7 sm:px-8 lg:px-0 lg:pb-0 lg:pt-16">
+        <div className="relative z-10 order-1 mx-auto w-full max-w-[var(--container-content)] px-5 pb-6 pt-7 sm:px-8 lg:px-12 lg:pb-0 lg:pt-16">
           {/* Rays accent — desktop only */}
           <svg
             className="pointer-events-none absolute -left-[53px] top-[35px] hidden h-[60px] w-[55px] lg:block"

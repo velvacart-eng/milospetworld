@@ -346,7 +346,7 @@ const trustBarItems = [
 export function TrustBar() {
   return (
     <section className="bg-[#fbf7f1]">
-      <div className="mx-auto grid min-h-[71px] w-full max-w-[1318px] grid-cols-2 items-center px-4 sm:px-6 lg:grid-cols-4 lg:px-8">
+      <div className="mx-auto grid min-h-[71px] w-full max-w-[var(--container-content)] grid-cols-2 items-center px-4 sm:px-6 lg:grid-cols-4 lg:px-8">
         {trustBarItems.map((t, i) => (
           <div
             key={t.title}
@@ -373,7 +373,7 @@ export function TrustBar() {
 export function ShopByNeedTiles() {
   return (
     <Section className="bg-[#fbf7f1]">
-      <Container className="max-w-[1396px]">
+      <Container>
         <Heading level={2} className="text-center text-[30px] font-black tracking-[-0.6px] text-[#101614]">
           <span className="text-[#e7a936]">🐾</span> Shop by Need{" "}
           <span className="text-[#e7a936]">🐾</span>
@@ -383,7 +383,7 @@ export function ShopByNeedTiles() {
             <Link
               key={tile.slug}
               href={tile.href}
-              className="group overflow-hidden rounded-2xl border border-[#e4d5c2] bg-[#fbf5eb] shadow-[0_2px_3px_rgba(67,43,20,0.08)] transition-shadow hover:shadow-md"
+              className="group overflow-hidden rounded-2xl border border-[#e4d5c2] bg-[#fbf5eb] shadow-[0_2px_3px_rgba(67,43,20,0.08)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
             >
               <div className="relative h-[110px] w-full">
                 <Image

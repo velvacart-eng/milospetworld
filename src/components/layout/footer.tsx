@@ -16,14 +16,14 @@ export function Header() {
       </div>
 
       {/* Nav row — logo is absolutely positioned, overlapping the bars */}
-      <div className="relative mx-auto flex h-[85px] w-full max-w-[1318px] items-center gap-4 px-4 sm:px-6 lg:h-[92px] lg:gap-8 lg:px-8">
+      <div className="relative mx-auto flex h-[85px] w-full max-w-[var(--container-content)] items-center gap-4 px-4 sm:px-6 lg:h-[92px] lg:gap-8 lg:px-8">
         {/* eslint-disable-next-line @next/next/no-img-element -- local brand asset */}
         <img
           src="/graphics/v3/header-logo-v3.webp"
           alt={siteConfig.name}
-          width={305}
-          height={136}
-          className="relative z-[5] block h-[78px] w-[150px] shrink-0 object-contain min-[400px]:w-[175px] lg:absolute lg:-top-[34px] lg:left-0 lg:h-[136px] lg:w-[305px]"
+          width={250}
+          height={112}
+          className="relative z-[5] block h-[63px] w-[140px] shrink-0 object-contain min-[400px]:h-[76px] min-[400px]:w-[170px] lg:absolute lg:-top-[30px] lg:left-0 lg:h-[112px] lg:w-[250px]"
         />
 
         {/* Desktop nav with mega menu — offset right of the absolute logo */}

@@ -20,7 +20,7 @@
   --radius-card: 1rem;
   --radius-control: 0.625rem;
 
-  --container-content: 90rem;
+  --container-content: 84rem;
 
   --shadow-card: 0 1px 2px rgb(38 51 46 / 0.04), 0 4px 16px rgb(38 51 46 / 0.06);
   --shadow-popover: 0 8px 30px rgb(38 51 46 / 0.14);
@@ -34,6 +34,7 @@ body {
   background-color: var(--color-cream);
   color: var(--color-charcoal);
   font-family: var(--font-body);
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 

@@ -30,7 +30,7 @@ export function buttonClasses({
   className?: string;
 } = {}) {
   return cn(
-    "inline-flex items-center justify-center gap-2 rounded-[var(--radius-control)] font-semibold transition-colors",
+    "inline-flex items-center justify-center gap-2 rounded-[var(--radius-control)] font-semibold transition motion-safe:active:scale-[0.98]",
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
     "disabled:pointer-events-none disabled:opacity-50",
     variantClasses[variant],
