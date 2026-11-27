@@ -31,7 +31,7 @@ offer. Regression suite: 11 market-pricing tests.
 ## 3. Branch & commits
 
 - Branch: `feat/spec-05-product-assessments`
-- Head commit: `a3b43ec` (+ docs SHA update)
+- Head commit: `4b4b41c` (includes §12a hardening, migration 0021)
 
 ## 4. Pull request
 
