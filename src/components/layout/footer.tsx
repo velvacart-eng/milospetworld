@@ -10,20 +10,20 @@ export function Header() {
     <header className="sticky top-0 z-50 bg-[#faf5ed]">
       {/* Announcement bar — v3 reference: 45px, dark green */}
       <div className="bg-[#124d2c] text-white">
-        <p className="flex h-[45px] items-center justify-center px-4 text-center text-xs font-semibold sm:text-base lg:pl-[280px]">
+        <p className="flex h-[45px] items-center justify-center px-4 text-center text-xs font-semibold sm:text-base">
           🐾 Discover Dog Products, Helpful Guides &amp; Care Tips
         </p>
       </div>
 
       {/* Nav row — logo is absolutely positioned, overlapping the bars */}
-      <div className="relative mx-auto flex h-[85px] w-full max-w-[var(--container-content)] items-center gap-4 px-4 sm:px-6 lg:h-[92px] lg:gap-8 lg:px-8">
+      <div className="relative mx-auto flex h-[60px] w-full max-w-[var(--container-content)] items-center gap-4 px-4 sm:px-6 lg:h-[60px] lg:gap-8 lg:px-8">
         {/* eslint-disable-next-line @next/next/no-img-element -- local brand asset */}
         <img
           src="/graphics/v3/header-logo-v3.webp"
           alt={siteConfig.name}
-          width={250}
-          height={112}
-          className="relative z-[5] block h-[63px] w-[140px] shrink-0 object-contain min-[400px]:h-[76px] min-[400px]:w-[170px] lg:absolute lg:-top-[30px] lg:left-0 lg:h-[112px] lg:w-[250px]"
+          width={200}
+          height={90}
+          className="relative z-[5] block h-[56px] w-[125px] shrink-0 object-contain min-[400px]:h-[63px] min-[400px]:w-[140px] lg:absolute lg:-top-[22px] lg:left-0 lg:h-[90px] lg:w-[200px]"
         />
 
         {/* Desktop nav with mega menu — offset right of the absolute logo */}

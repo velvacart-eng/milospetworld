@@ -1,19 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Nunito_Sans } from "next/font/google";
+import { Roboto, Roboto_Condensed } from "next/font/google";
 import { Header, Footer } from "@/components/layout/footer";
 import { siteConfig } from "@/config/site";
 import { isIndexable, organizationJsonLd, websiteJsonLd } from "@/lib/seo";
 import "./globals.css";
 
-const inter = Inter({
+const roboto = Roboto({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: ["400", "500", "700"],
+  variable: "--font-roboto",
   display: "swap",
 });
 
-const nunitoSans = Nunito_Sans({
+const robotoCondensed = Roboto_Condensed({
   subsets: ["latin"],
-  variable: "--font-nunito-sans",
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-roboto-condensed",
   display: "swap",
 });
 
@@ -50,7 +52,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-US" className={`${inter.variable} ${nunitoSans.variable}`}>
+    <html lang="en-US" className={`${roboto.variable} ${robotoCondensed.variable}`}>
       <body className="flex min-h-dvh flex-col font-body">
         <script
           type="application/ld+json"

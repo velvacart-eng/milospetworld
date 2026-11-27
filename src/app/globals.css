@@ -14,8 +14,8 @@
   --color-border: #dde5df;
   --color-muted-foreground: #5d6b64;
 
-  --font-heading: var(--font-nunito-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-roboto-condensed), "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-roboto), ui-sans-serif, system-ui, sans-serif;
 
   --radius-card: 1rem;
   --radius-control: 0.625rem;
