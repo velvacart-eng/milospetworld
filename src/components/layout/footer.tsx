@@ -107,6 +107,7 @@ export function Footer() {
           <ul className="mt-4 space-y-2.5 text-sm">
             {[
               { label: "Affiliate Disclosure", href: "/affiliate-disclosure" },
+              { label: "Photo Credits", href: "/photo-credits" },
               { label: "Privacy Policy", href: "/privacy-policy" },
               { label: "Terms", href: "/terms" },
               { label: "Cookie Policy", href: "/cookie-policy" },

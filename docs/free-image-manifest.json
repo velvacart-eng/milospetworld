@@ -9,7 +9,10 @@
     "license": "by",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "width": 3456,
-    "height": 2304
+    "height": 2304,
+    "licenseVersion": "2.0",
+    "adapted": "resized to web JPEG (max 1200–1920px), recompressed",
+    "licenseVerified": "wikimedia-commons-api"
   },
   {
     "key": "training",
@@ -21,31 +24,40 @@
     "license": "by",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "width": 3072,
-    "height": 1728
+    "height": 1728,
+    "licenseVersion": "2.0",
+    "adapted": "resized to web JPEG (max 1200–1920px), recompressed",
+    "licenseVerified": "wikimedia-commons-api"
   },
   {
     "key": "toys-enrichment",
     "file": "/public/images/categories/toys-enrichment.jpg",
-    "title": "Dog playing fetch park",
-    "creator": null,
-    "creatorUrl": null,
-    "sourceUrl": "https://www.rawpixel.com/image/3283813/free-photo-image-dog-run-eat",
-    "license": "cc0",
-    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "title": "Dog with red kong",
+    "creator": "Hawkins",
+    "creatorUrl": "https://commons.wikimedia.org/wiki/User:Hawkins",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dog_with_red_kong.jpg",
+    "license": "by",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "width": 1024,
-    "height": 684
+    "height": 684,
+    "licenseVersion": "2.0",
+    "adapted": "resized to 1200px JPEG",
+    "licenseVerified": "wikimedia-commons-api"
   },
   {
     "key": "grooming",
     "file": "/public/images/categories/grooming.jpg",
-    "title": "Dog shower, animal photography",
-    "creator": null,
+    "title": "Grooming Poodle",
+    "creator": "daveynin",
     "creatorUrl": null,
-    "sourceUrl": "https://www.rawpixel.com/image/6025967/photo-image-public-domain-person-dog",
-    "license": "cc0",
-    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Grooming_Poodle.jpg",
+    "license": "by",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "width": 1024,
-    "height": 683
+    "height": 683,
+    "licenseVersion": "2.0",
+    "adapted": "resized to 1200px JPEG",
+    "licenseVerified": "wikimedia-commons-api"
   },
   {
     "key": "feeding",
@@ -57,7 +69,10 @@
     "license": "by-sa",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
     "width": 2096,
-    "height": 2096
+    "height": 2096,
+    "licenseVersion": "2.0",
+    "adapted": "resized to web JPEG (max 1200–1920px), recompressed",
+    "licenseVerified": "wikimedia-commons-api"
   },
   {
     "key": "smart-tech",
@@ -69,7 +84,10 @@
     "license": "cc0",
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en/",
     "width": 3024,
-    "height": 4032
+    "height": 4032,
+    "licenseVersion": "1.0",
+    "adapted": "resized to web JPEG (max 1200–1920px), recompressed",
+    "licenseVerified": "wikimedia-commons-api"
   },
   {
     "key": "beds-comfort",
@@ -81,7 +99,10 @@
     "license": "cc0",
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "width": 960,
-    "height": 640
+    "height": 640,
+    "licenseVersion": "1.0",
+    "adapted": "resized to web JPEG (max 1200–1920px), recompressed",
+    "licenseVerified": "source-page"
   },
   {
     "key": "walking-travel",
@@ -93,6 +114,9 @@
     "license": "by-sa",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
     "width": 4608,
-    "height": 3456
+    "height": 3456,
+    "licenseVersion": "4.0",
+    "adapted": "resized to web JPEG (max 1200–1920px), recompressed",
+    "licenseVerified": "wikimedia-commons-api"
   }
 ]
