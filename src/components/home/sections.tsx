@@ -5,14 +5,20 @@ import { Section } from "@/components/ui/section";
 import { Heading } from "@/components/ui/heading";
 import { ButtonLink } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { PawIcon } from "@/components/ui/paw-icon";
 import { CategoryTile } from "@/components/products/category-card";
 import { dogCategories, shopByNeeds, siteConfig } from "@/config/site";
 import { categoryTilesV3 } from "@/config/assets";
 import { cn } from "@/lib/utils";
 import {
   ArrowRight,
+  BedDouble,
   BookOpen,
+  Footprints,
+  PawPrint,
+  Scissors,
   Search,
+  Utensils,
   ClipboardCheck,
   GraduationCap,
   HeartHandshake,
@@ -292,8 +298,17 @@ export function AboutStrip() {
   ] as const;
 
   return (
-    <Section className="bg-charcoal text-white">
-      <Container>
+    <Section className="relative overflow-hidden bg-[linear-gradient(120deg,#0e3d25_0%,#124d2c_45%,#1b4634_100%)] text-white">
+      {/* subtle paw-pattern accent */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-honey/10 blur-3xl"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -bottom-20 left-1/4 size-56 rounded-full bg-white/5 blur-3xl"
+      />
+      <Container className="relative">
         <div className="max-w-2xl">
           <Badge variant="honey" className="mb-4">
             Why {siteConfig.name}
@@ -301,7 +316,7 @@ export function AboutStrip() {
           <Heading level={2} className="text-white">
             Pet wellbeing comes before commissions
           </Heading>
-          <p className="mt-4 leading-relaxed text-white/75">
+          <p className="mt-4 leading-relaxed text-white/80">
             {siteConfig.name} is an independent research publication for dog owners. We evaluate
             products against evidence — not affiliate payouts — and every assessment states plainly
             what we tested ourselves versus what we sourced.
@@ -311,10 +326,10 @@ export function AboutStrip() {
           {trustPoints.map((point) => (
             <div
               key={point.title}
-              className="rounded-[var(--radius-card)] border border-white/10 bg-white/5 p-5"
+              className="rounded-[var(--radius-card)] border border-white/15 bg-white/10 p-5 backdrop-blur-sm transition-colors hover:bg-white/15"
             >
               <h3 className="font-bold text-white">{point.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-white/70">{point.text}</p>
+              <p className="mt-2 text-sm leading-relaxed text-white/75">{point.text}</p>
             </div>
           ))}
         </div>
@@ -323,7 +338,7 @@ export function AboutStrip() {
             <Link
               key={link.href}
               href={link.href}
-              className="text-sm font-semibold text-honey hover:underline"
+              className="text-sm font-semibold text-honey hover:text-white hover:underline"
             >
               {link.label} →
             </Link>
@@ -368,6 +383,16 @@ export function TrustBar() {
   );
 }
 
+/** Shop-by-need tile slug → lucide icon (green on the cream label bar). */
+const tileIcons: Record<string, LucideIcon> = {
+  "beds-comfort": BedDouble,
+  "toys-enrichment": Puzzle,
+  "walking-travel": Footprints,
+  grooming: Scissors,
+  feeding: Utensils,
+  training: GraduationCap,
+};
+
 /* ── V3 shop by need — photo tiles ───────────────────────────────── */
 
 export function ShopByNeedTiles() {
@@ -375,11 +400,13 @@ export function ShopByNeedTiles() {
     <Section className="bg-[#fbf7f1]">
       <Container>
         <Heading level={2} className="text-center text-[30px] font-black tracking-[-0.6px] text-[#101614]">
-          <span className="text-[#e7a936]">🐾</span> Shop by Need{" "}
-          <span className="text-[#e7a936]">🐾</span>
+          <PawIcon className="mr-2 inline-block h-[26px] w-[28px] align-[-4px] text-[#e7a936]" /> Shop by
+          Need <PawIcon className="ml-2 inline-block h-[26px] w-[28px] align-[-4px] text-[#e7a936]" />
         </Heading>
         <div className="mt-4 grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
-          {categoryTilesV3.map((tile) => (
+          {categoryTilesV3.map((tile) => {
+            const TileIcon = tileIcons[tile.slug] ?? PawPrint;
+            return (
             <Link
               key={tile.slug}
               href={tile.href}
@@ -395,11 +422,15 @@ export function ShopByNeedTiles() {
                 />
               </div>
               <div className="flex h-[43px] items-center justify-between px-3 text-sm font-extrabold text-[#101614]">
-                {tile.name}
+                <span className="flex items-center gap-1.5">
+                  <TileIcon className="size-4 shrink-0 text-[#124d2c]" aria-hidden />
+                  {tile.name}
+                </span>
                 <ArrowRight className="size-4 text-[#124d2c] transition-transform group-hover:translate-x-0.5" aria-hidden />
               </div>
             </Link>
-          ))}
+            );
+          })}
         </div>
         <p className="mt-2 text-right text-[13px]">
           <Link href="/dogs" className="font-semibold text-[#124d2c] hover:underline">

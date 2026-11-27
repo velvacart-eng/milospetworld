@@ -47,7 +47,7 @@ export function DialogTitle({
 }: React.ComponentProps<typeof DialogPrimitive.Title>) {
   return (
     <DialogPrimitive.Title
-      className={cn("text-xl font-bold text-charcoal", className)}
+      className={cn("text-xl font-black tracking-[-0.01em] text-charcoal", className)}
       {...props}
     />
   );

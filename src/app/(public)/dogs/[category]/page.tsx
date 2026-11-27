@@ -128,19 +128,19 @@ export default async function DogCategoryPage({
       </section>
 
       <Section>
-        <Container className="max-w-4xl">
+        <Container className="max-w-5xl">
           {content ? (
             <div className="space-y-12">
               {/* Original introduction */}
               <div>
-                <h2 className="text-2xl font-bold text-charcoal">About this category</h2>
+                <h2 className="text-2xl font-black tracking-[-0.015em] text-charcoal">About this category</h2>
                 <p className="mt-4 leading-relaxed text-muted-foreground">{content.intro}</p>
               </div>
 
               {/* Relevant customer needs */}
               {relatedNeeds.length > 0 && (
                 <div>
-                  <h2 className="text-2xl font-bold text-charcoal">Common needs we see</h2>
+                  <h2 className="text-2xl font-black tracking-[-0.015em] text-charcoal">Common needs we see</h2>
                   <div className="mt-4 flex flex-wrap gap-2">
                     {relatedNeeds.map((need) => (
                       <Link
@@ -157,7 +157,7 @@ export default async function DogCategoryPage({
 
               {/* Buying considerations */}
               <div>
-                <h2 className="flex items-center gap-2 text-2xl font-bold text-charcoal">
+                <h2 className="flex items-center gap-2 text-2xl font-black tracking-[-0.015em] text-charcoal">
                   <Lightbulb className="size-6 text-honey" aria-hidden />
                   What we evaluate before recommending
                 </h2>
@@ -173,7 +173,7 @@ export default async function DogCategoryPage({
 
               {/* Safety considerations */}
               <div className="rounded-[var(--radius-card)] border border-honey/40 bg-honey-light p-6">
-                <h2 className="flex items-center gap-2 text-xl font-bold text-charcoal">
+                <h2 className="flex items-center gap-2 text-xl font-black tracking-[-0.01em] text-charcoal">
                   <ShieldCheck className="size-5 text-honey" aria-hidden />
                   Safety considerations
                 </h2>
@@ -204,7 +204,7 @@ export default async function DogCategoryPage({
           <Container>
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <h2 className="text-2xl font-bold text-charcoal">
+                <h2 className="text-2xl font-black tracking-[-0.015em] text-charcoal">
                   Researched {cat.name.toLowerCase()} products
                 </h2>
                 <p className="mt-2 text-sm text-muted-foreground">
@@ -226,8 +226,8 @@ export default async function DogCategoryPage({
       {/* Brands with published products here */}
       {brands.length > 0 && (
         <Section className="pt-0">
-          <Container className="max-w-4xl">
-            <h2 className="text-xl font-bold text-charcoal">Brands in this category</h2>
+          <Container className="max-w-5xl">
+            <h2 className="text-xl font-black tracking-[-0.01em] text-charcoal">Brands in this category</h2>
             <div className="mt-5 flex flex-wrap gap-2">
               {brands.map((b) => (
                 <Link
@@ -247,8 +247,8 @@ export default async function DogCategoryPage({
       {/* Published guides linked to this category (SPEC-04 §10) */}
       {guides.length > 0 && (
         <Section className="pt-0">
-          <Container className="max-w-4xl">
-            <h2 className="text-xl font-bold text-charcoal">Related guides</h2>
+          <Container className="max-w-5xl">
+            <h2 className="text-xl font-black tracking-[-0.01em] text-charcoal">Related guides</h2>
             <ul className="mt-4 space-y-3">
               {guides.map((g) => (
                 <li key={g.id}>
@@ -276,8 +276,8 @@ export default async function DogCategoryPage({
       {/* Static related guides fallback — hidden until real published guides exist */}
       {content?.relatedGuides && content.relatedGuides.length > 0 && (
         <Section className="pt-0">
-          <Container className="max-w-4xl">
-            <h2 className="text-xl font-bold text-charcoal">Related guides</h2>
+          <Container className="max-w-5xl">
+            <h2 className="text-xl font-black tracking-[-0.01em] text-charcoal">Related guides</h2>
             <ul className="mt-4 space-y-2">
               {content.relatedGuides.map((guide) => (
                 <li key={guide.href}>
@@ -294,8 +294,8 @@ export default async function DogCategoryPage({
       {/* Related categories */}
       {relatedCats.length > 0 && (
         <Section className="bg-white pt-0">
-          <Container className="max-w-4xl">
-            <h2 className="text-xl font-bold text-charcoal">Related categories</h2>
+          <Container className="max-w-5xl">
+            <h2 className="text-xl font-black tracking-[-0.01em] text-charcoal">Related categories</h2>
             <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {relatedCats.map((rel) => (
                 <CategoryTile

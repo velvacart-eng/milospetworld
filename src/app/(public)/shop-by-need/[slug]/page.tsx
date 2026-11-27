@@ -97,7 +97,7 @@ export default async function NeedDetailPage({ params }: { params: Params }) {
           {/* Relevant considerations */}
           {editorial && editorial.considerations.length > 0 && (
             <div className="mt-12 max-w-3xl">
-              <h2 className="flex items-center gap-2 text-xl font-bold text-charcoal">
+              <h2 className="flex items-center gap-2 text-xl font-black tracking-[-0.01em] text-charcoal">
                 <Lightbulb className="size-5 text-honey" aria-hidden />
                 What to consider
               </h2>
@@ -117,7 +117,7 @@ export default async function NeedDetailPage({ params }: { params: Params }) {
             <div className="mt-14">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <h2 className="text-2xl font-bold text-charcoal">
+                  <h2 className="text-2xl font-black tracking-[-0.015em] text-charcoal">
                     Products that fit this need
                   </h2>
                   <p className="mt-2 text-sm text-muted-foreground">
@@ -140,7 +140,7 @@ export default async function NeedDetailPage({ params }: { params: Params }) {
           {/* Related categories */}
           {categories.length > 0 && (
             <div className="mt-14">
-              <h2 className="text-xl font-bold text-charcoal">Related categories</h2>
+              <h2 className="text-xl font-black tracking-[-0.01em] text-charcoal">Related categories</h2>
               <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {categories.map((c) => (
                   <Link
@@ -163,7 +163,7 @@ export default async function NeedDetailPage({ params }: { params: Params }) {
           {/* Related educational content */}
           {content.length > 0 && (
             <div className="mt-14">
-              <h2 className="text-xl font-bold text-charcoal">Related reading</h2>
+              <h2 className="text-xl font-black tracking-[-0.01em] text-charcoal">Related reading</h2>
               <ul className="mt-5 grid gap-4 sm:grid-cols-2">
                 {content.map((c) => (
                   <li key={c.id}>

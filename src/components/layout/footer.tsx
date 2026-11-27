@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { dogCategories, siteConfig } from "@/config/site";
 import { Container } from "@/components/ui/container";
+import { PawIcon } from "@/components/ui/paw-icon";
 import { MobileNav } from "./mobile-nav";
 import { DesktopNav } from "./desktop-nav";
 import { SearchButton } from "./search-button";
@@ -11,7 +12,8 @@ export function Header() {
       {/* Announcement bar — v3 reference: 45px, dark green */}
       <div className="bg-[#124d2c] text-white">
         <p className="flex h-[45px] items-center justify-center px-4 text-center text-xs font-semibold sm:text-base">
-          🐾 Discover Dog Products, Helpful Guides &amp; Care Tips
+          <PawIcon className="mr-1 inline-block h-[1em] w-[1.1em] align-[-0.15em] text-[#e7a936]" />{" "}
+          Discover Dog Products, Helpful Guides &amp; Care Tips
         </p>
       </div>
 
@@ -47,16 +49,15 @@ export function Footer() {
       <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div className="lg:col-span-1">
           <p className="flex items-center gap-2.5">
-            {/* eslint-disable-next-line @next/next/no-img-element -- local brand asset */}
-            <img
-              src="/graphics/branding/paw-mark.webp"
-              alt=""
-              width={32}
-              height={33}
-              className="size-8 rounded-lg object-cover"
-            />
-            <span className="font-heading text-lg font-extrabold text-white">
-              Milo&apos;s Pet World
+            <span className="inline-flex items-center rounded-lg bg-cream px-3 py-1.5">
+              {/* eslint-disable-next-line @next/next/no-img-element -- local brand asset */}
+              <img
+                src="/graphics/v3/header-logo-v3.webp"
+                alt={siteConfig.name}
+                width={140}
+                height={63}
+                className="h-9 w-auto object-contain"
+              />
             </span>
           </p>
           <p className="mt-1 text-xs font-bold uppercase tracking-[0.18em] text-honey">

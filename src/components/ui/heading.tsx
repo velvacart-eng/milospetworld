@@ -7,9 +7,9 @@ type HeadingProps = ComponentProps<"h1"> & {
 };
 
 const sizeMap = {
-  display: "text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.05]",
-  title: "text-3xl sm:text-4xl font-extrabold leading-tight",
-  section: "text-2xl sm:text-3xl font-bold leading-snug",
+  display: "text-4xl sm:text-5xl lg:text-6xl font-black tracking-[-0.02em] leading-[1.05]",
+  title: "text-3xl sm:text-4xl font-black tracking-[-0.02em] leading-tight",
+  section: "text-2xl sm:text-3xl font-black tracking-[-0.015em] leading-snug",
   card: "text-lg font-bold leading-snug",
 } as const;
 

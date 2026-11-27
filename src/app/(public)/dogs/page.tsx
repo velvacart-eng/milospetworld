@@ -120,7 +120,7 @@ export default async function DogsPage() {
           <Container>
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <h2 className="flex items-center gap-2 text-2xl font-bold text-charcoal">
+                <h2 className="flex items-center gap-2 text-2xl font-black tracking-[-0.015em] text-charcoal">
                   <Target className="size-6 text-primary" aria-hidden />
                   Shop by need
                 </h2>
@@ -182,7 +182,7 @@ export default async function DogsPage() {
           <Container>
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <h2 className="text-2xl font-bold text-charcoal">Recently reviewed</h2>
+                <h2 className="text-2xl font-black tracking-[-0.015em] text-charcoal">Recently reviewed</h2>
                 <p className="mt-2 text-sm text-muted-foreground">
                   Our most recently assessed products.
                 </p>

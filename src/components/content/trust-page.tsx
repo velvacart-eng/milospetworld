@@ -24,7 +24,7 @@ export function TrustPage({
   children: React.ReactNode;
 }) {
   return (
-    <Container className="max-w-3xl py-14">
+    <Container className="max-w-4xl py-14">
       <Breadcrumb items={[{ label: "Home", href: "/" }, { label: title }]} />
       {banner && (
         // eslint-disable-next-line @next/next/no-img-element -- local brand asset

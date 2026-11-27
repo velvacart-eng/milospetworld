@@ -22,7 +22,7 @@ export function PageHeader({
       <Breadcrumb items={items} className="mb-2" />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-heading text-2xl font-bold text-charcoal">{title}</h1>
+          <h1 className="font-heading text-2xl font-black tracking-[-0.015em] text-charcoal">{title}</h1>
           {description && <p className="mt-1 text-sm text-charcoal/60">{description}</p>}
         </div>
         {actions && <div className="flex items-center gap-2">{actions}</div>}
