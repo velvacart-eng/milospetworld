@@ -1,54 +1,139 @@
-import { getAdminSession, hasAdminAreaAccess } from "@/lib/admin/auth";
-import { isSupabaseConfigured } from "@/lib/env";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { requireAdminArea } from "@/lib/admin/auth";
+import { createDbClient } from "@/lib/db/client";
+import { getPermissions } from "@/lib/admin/permissions";
+import { getDashboardMetrics, type MetricResult } from "@/lib/admin/dashboard";
+import { PageHeader } from "@/components/admin/page-header";
 
-export default async function AdminHomePage() {
-  const session = await getAdminSession();
-  if (!session) return null; // layout guard already redirected
-  const configured = isSupabaseConfigured();
-  const canAccess = configured ? await hasAdminAreaAccess() : false;
+export const dynamic = "force-dynamic";
 
-  return (
-    <div className="space-y-6">
+function MetricCard({
+  label,
+  metric,
+  href,
+}: {
+  label: string;
+  metric: MetricResult;
+  href?: string;
+}) {
+  const inner = (
+    <div className="rounded-xl border border-border bg-white p-4 shadow-card transition-colors hover:border-primary/30">
+      <p className="text-xs font-semibold uppercase tracking-wide text-charcoal/50">{label}</p>
+      <p className="mt-1 font-heading text-2xl font-bold text-charcoal">
+        {metric.status === "ok" ? metric.value.toLocaleString() : "—"}
+      </p>
+      {metric.status === "unavailable" && (
+        <p className="mt-0.5 text-[11px] text-charcoal/40">Unavailable</p>
+      )}
+    </div>
+  );
+  return href ? <Link href={href}>{inner}</Link> : inner;
+}
+
+function fmtDate(iso: string) {
+  return new Date(iso).toLocaleString("en-US", {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+export default async function AdminDashboardPage() {
+  const session = await requireAdminArea("/admin");
+  const db = await createDbClient();
+
+  if (!db) {
+    return (
       <div>
-        <h1 className="text-2xl font-bold">Admin</h1>
-        <p className="mt-1 text-stone-600">
-          Signed in as <span className="font-medium">{session.email ?? session.userId}</span>
+        <PageHeader title="Dashboard" />
+        <p className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+          Supabase is not configured — set environment variables to enable the admin backend.
         </p>
       </div>
+    );
+  }
 
-      <section className="rounded-xl border border-stone-200 bg-white p-5">
-        <h2 className="font-semibold">Access</h2>
-        {!configured ? (
-          <p className="mt-2 text-sm text-amber-700">
-            Supabase is not configured — set environment variables to enable the admin backend.
-          </p>
-        ) : !canAccess ? (
-          <p className="mt-2 text-sm text-amber-700">
-            Your account is authenticated but has no administrative permissions.
-          </p>
-        ) : (
-          <dl className="mt-3 grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
-            <div>
-              <dt className="text-stone-500">User ID</dt>
-              <dd className="font-mono text-xs">{session.userId}</dd>
-            </div>
-            <div>
-              <dt className="text-stone-500">Roles</dt>
-              <dd>{session.roles.length ? session.roles.join(", ") : "(permission-based access)"}</dd>
-            </div>
-          </dl>
+  const perms = await getPermissions(db);
+  const m = await getDashboardMetrics(db, perms);
+
+  return (
+    <div>
+      <PageHeader
+        title="Dashboard"
+        description={`Signed in as ${session.email ?? session.userId}`}
+      />
+
+      {/* Catalogue metrics */}
+      <h2 className="mb-3 font-heading text-sm font-semibold uppercase tracking-wide text-charcoal/50">
+        Catalogue
+      </h2>
+      <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <MetricCard label="Total products" metric={m.products.total} href="/admin/products" />
+        <MetricCard label="Published" metric={m.products.published} href="/admin/products?editorial=published" />
+        <MetricCard label="Drafts" metric={m.products.draft} href="/admin/products?lifecycle=draft" />
+        <MetricCard label="Awaiting review" metric={m.products.awaitingReview} href="/admin/products?editorial=in_review" />
+        <MetricCard label="Safety blocked" metric={m.products.safetyBlocked} href="/admin/safety" />
+      </div>
+
+      {/* Workflow metrics */}
+      <h2 className="mb-3 font-heading text-sm font-semibold uppercase tracking-wide text-charcoal/50">
+        Work queues
+      </h2>
+      <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <MetricCard label="Open research tasks" metric={m.researchTasks} href="/admin/research" />
+        <MetricCard label="Editorial in review" metric={m.pendingEditorial} href="/admin/editorial" />
+        <MetricCard label="Media awaiting approval" metric={m.mediaAwaitingApproval} href="/admin/media" />
+        <MetricCard label="Approved affiliate programs" metric={m.approvedAffiliatePrograms} href="/admin/affiliates" />
+        {m.aiBudget && (
+          <div className="rounded-xl border border-border bg-white p-4 shadow-card">
+            <p className="text-xs font-semibold uppercase tracking-wide text-charcoal/50">
+              AI budget (month)
+            </p>
+            <p className="mt-1 font-heading text-2xl font-bold text-charcoal">
+              {m.aiBudget.monthSpend.status === "ok"
+                ? `${((m.aiBudget.monthSpend.value ?? 0) / 100).toFixed(2)}`
+                : "—"}
+              <span className="ml-1 text-sm font-normal text-charcoal/50">
+                / {m.aiBudget.monthlyLimit.status === "ok"
+                  ? `${((m.aiBudget.monthlyLimit.value ?? 0) / 100).toFixed(2)}`
+                  : "—"}{" "}
+                {m.aiBudget.currency ?? ""}
+              </span>
+            </p>
+          </div>
         )}
-      </section>
+      </div>
 
-      <section className="rounded-xl border border-stone-200 bg-white p-5">
-        <h2 className="font-semibold">Coming in later specifications</h2>
-        <ul className="mt-2 list-inside list-disc text-sm text-stone-600">
-          <li>Product catalogue management (SPEC-04)</li>
-          <li>Editorial workflow and review queues</li>
-          <li>Research, safety and scoring tools</li>
-          <li>Affiliate program and offer management</li>
-        </ul>
-      </section>
+      {/* Recent activity */}
+      {m.recentActivity.length > 0 && (
+        <section className="rounded-xl border border-border bg-white shadow-card">
+          <header className="flex items-center justify-between border-b border-border px-5 py-4">
+            <h2 className="font-heading text-base font-semibold text-charcoal">Recent activity</h2>
+            <Link
+              href="/admin/audit"
+              className="flex items-center gap-1 text-sm text-primary hover:underline"
+            >
+              View audit log <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </header>
+          <ul className="divide-y divide-border">
+            {m.recentActivity.map((a) => (
+              <li key={a.id} className="flex items-center gap-3 px-5 py-3 text-sm">
+                <span className="h-2 w-2 rounded-full bg-primary" aria-hidden />
+                <span className="font-mono text-xs text-charcoal/70">{a.operation}</span>
+                {a.targetType && (
+                  <span className="text-xs text-charcoal/40">on {a.targetType}</span>
+                )}
+                <span className="ml-auto text-xs text-charcoal/40">
+                  {a.actorLabel ?? "system"} · {fmtDate(a.createdAt)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

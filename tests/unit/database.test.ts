@@ -1334,3 +1334,94 @@ describe("SPEC-05A media hardening (0021)", () => {
     expect(writes).toEqual([]);
   });
 });
+
+describe("SPEC-06 admin workspace (0023)", () => {
+  it("my_permissions returns only the caller's active permission keys", async () => {
+    const reviewer = await makeUser("reviewer");
+    await asUser(db, reviewer);
+    const perms = (await q("select public.my_permissions() as k")).map((r: any) => r.k);
+    expect(perms).toContain("safety.review");
+    expect(perms).toContain("media.approve");
+    expect(perms).toContain("products.read_internal");
+    expect(perms).not.toContain("admin.roles.manage");
+    expect(perms).not.toContain("products.write");
+    expect(perms).not.toContain("ai.manage");
+
+    const nobody = await makeUser();
+    await asUser(db, nobody);
+    expect(await q("select public.my_permissions() as k")).toEqual([]);
+
+    await asAnon(db);
+    await expect(q("select public.my_permissions()")).rejects.toThrow(
+      /permission denied|forbidden/i
+    );
+  });
+
+  it("role management: permission-gated, no self-grant, last super_admin protected", async () => {
+    const sa1 = await makeUser("super_admin");
+    const sa2 = await makeUser();
+    const admin = await makeUser("admin"); // admin lacks admin.roles.manage
+    const target = await makeUser();
+
+    // 'admin' role does not hold admin.roles.manage — all grants rejected
+    await asUser(db, admin);
+    await expect(
+      exec(`select public.admin_grant_role('${target}', 'analyst')`)
+    ).rejects.toThrow(/forbidden|permission/i);
+    await expect(
+      exec(`select public.admin_grant_role('${target}', 'super_admin')`)
+    ).rejects.toThrow(/forbidden|permission/i);
+
+    // super_admin cannot grant roles to themselves
+    await asUser(db, sa1);
+    await expect(
+      exec(`select public.admin_grant_role('${sa1}', 'analyst')`)
+    ).rejects.toThrow(/yourself/i);
+
+    // super_admin grants analyst and a second super_admin
+    await exec(`select public.admin_grant_role('${target}', 'analyst')`);
+    await exec(`select public.admin_grant_role('${sa2}', 'super_admin')`);
+    const targetRoles = await q(
+      `select r.key from public.user_roles ur join public.roles r on r.id = ur.role_id
+       where ur.user_id = $1`, [target]
+    );
+    expect(targetRoles.map((r: any) => r.key)).toContain("analyst");
+
+    // grant is audited
+    const grants = await q(
+      `select count(*)::int c from public.audit_events
+       where operation = 'role.grant' and target_id = $1`, [target]
+    );
+    expect(grants[0].c).toBeGreaterThanOrEqual(1);
+
+    // two super_admins exist — sa1 may revoke sa2's super_admin
+    await exec(`select public.admin_revoke_role('${sa2}', 'super_admin')`);
+
+    // sa1 is now the last super_admin: self-revoke blocked
+    await asUser(db, sa1);
+    await expect(
+      exec(`select public.admin_revoke_role('${sa1}', 'super_admin')`)
+    ).rejects.toThrow(/own roles|last active super_admin/i);
+
+    // isolate sa1 as the ONLY super_admin (earlier suites seeded others),
+    // then even the service role cannot remove the last one
+    await asOwner();
+    await q(
+      `delete from public.user_roles ur
+       using public.roles r
+       where ur.role_id = r.id and r.key = 'super_admin' and ur.user_id <> $1`,
+      [sa1]
+    );
+    await asService(db);
+    await expect(
+      exec(`select public.admin_revoke_role('${sa1}', 'super_admin')`)
+    ).rejects.toThrow(/last active super_admin/i);
+
+    // ordinary users cannot call the RPCs at all
+    const nobody = await makeUser();
+    await asUser(db, nobody);
+    await expect(
+      exec(`select public.admin_revoke_role('${sa1}', 'super_admin')`)
+    ).rejects.toThrow(/forbidden|permission/i);
+  });
+});

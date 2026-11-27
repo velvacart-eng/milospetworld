@@ -11,15 +11,34 @@ export async function hasPerm(db: DbClient, key: string): Promise<boolean> {
   return data === true;
 }
 
-/** Staff asset list — RLS already restricts to media.manage/media.approve. */
-export async function listMediaAssets(db: DbClient, limit = 50): Promise<MediaAsset[]> {
-  const { data, error } = await db
+/**
+ * Staff asset list — RLS already restricts to media.manage/media.approve.
+ * SPEC-06 §18: bounded server-side search/filter/pagination.
+ */
+export async function listMediaAssets(
+  db: DbClient,
+  opts: { status?: string; category?: string; q?: string; page?: number; perPage?: number } = {},
+): Promise<{ items: MediaAsset[]; total: number }> {
+  const page = Math.max(1, opts.page ?? 1);
+  const perPage = Math.min(50, Math.max(5, opts.perPage ?? 20));
+  const from = (page - 1) * perPage;
+
+  let query = db
     .from("media_generation_assets")
-    .select("*")
+    .select("*", { count: "exact" })
     .order("created_at", { ascending: false })
-    .limit(limit);
+    .range(from, from + perPage - 1);
+
+  if (opts.status) query = query.eq("status", opts.status);
+  if (opts.category) query = query.eq("category", opts.category);
+  if (opts.q) {
+    const like = `%${opts.q.replace(/[%_\\]/g, (c) => `\\${c}`)}%`;
+    query = query.or(`prompt_text.ilike.${like},alt_text.ilike.${like},attribution.ilike.${like}`);
+  }
+
+  const { data, count, error } = await query;
   if (error) throw new Error(`media list failed: ${error.message}`);
-  return (data ?? []) as MediaAsset[];
+  return { items: (data ?? []) as MediaAsset[], total: count ?? 0 };
 }
 
 /** Short-lived signed URL for private staging previews (staff only). */

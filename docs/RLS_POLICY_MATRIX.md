@@ -92,6 +92,10 @@ tables to `authenticated`, so column restrictions are per-table opt-in.
 - ordinary authenticated user → no internal rows; own `user_roles` only
 - self role-grant via table insert and `admin_grant_role()` → rejected
 - admin cannot grant self roles via function
+- SPEC-06 (0023): `my_permissions()` returns caller keys only (empty for
+  role-less users, denied for anon); non-super_admin cannot grant/revoke
+  `super_admin`; self grant/revoke rejected; last active `super_admin`
+  cannot be revoked even by service role; grants/revokes audited
 - draft/unpublished content invisible to anon (`public_content` = published only)
 - expired offer absent from `public_product_offers`
 - `audit_events` update/delete → permission denied
@@ -139,7 +143,8 @@ writes: `has_permission`, `has_any_permission`, `has_role`,
 `media_generation_budget_reconcile` (0020),
 `media_generation_reconcile_abandoned`, `media_asset_record_orphan`,
 `media_asset_orphans`, `media_asset_clear_orphan` (0021),
-`assessment_profile_frozen` (trigger).
+`assessment_profile_frozen` (trigger), `my_permissions` (0023 — permission
+keys only; revoked from anon).
 
 Trigger functions are revoked from API roles; gate functions are granted to
 `authenticated` + `service_role` (they re-check permissions internally);

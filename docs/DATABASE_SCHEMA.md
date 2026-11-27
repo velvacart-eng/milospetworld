@@ -1,6 +1,6 @@
 # Database Schema — Milo's Pet World (SPEC-03 + SPEC-04)
 
-PostgreSQL (Supabase) schema implemented by `supabase/migrations/0001`–`0019`.
+PostgreSQL (Supabase) schema implemented by `supabase/migrations/0001`–`0023`.
 All domain tables use UUID primary keys, `timestamptz` timestamps (UTC),
 integer minor units for money, ISO 4217 currencies, explicit lifecycle
 statuses and prefer archive states over deletion.
@@ -151,6 +151,20 @@ SPEC-05B (`0022_media_accounting_integrity.sql`):
   `content_versions.status` correctly (published versions could never
   re-publish before); `ai_budget_limits.updated_at` column added (the
   `set_updated_at` trigger previously broke every UPDATE).
+
+SPEC-06 (`0023_admin_workspace.sql`):
+
+- `my_permissions()` — SECURITY DEFINER `setof text` returning the caller's
+  active permission keys (joins `user_roles`→`roles`→`role_permissions`→
+  `permissions`, active only). One RPC powers permission-aware admin nav;
+  execute granted to `authenticated`/`service_role`, revoked from
+  `public`/`anon`.
+- `admin_grant_role`/`admin_revoke_role` hardened: `super_admin` target
+  requires the caller to hold `super_admin`; the last active `super_admin`
+  cannot be revoked by any caller including service role. Existing
+  `admin.roles.manage` gate, self-action protection and audit writes kept.
+- Admin-query indexes: product sort/status, audit range/filter, open safety
+  flags, research/editorial/media job queues, offers, taxonomy link tables.
 
 See `docs/RLS_POLICY_MATRIX.md`, `docs/PUBLIC_DATA_ACCESS.md`,
 `docs/DATABASE_ERD.md` and `docs/PRODUCT_CATALOGUE.md`.
