@@ -1,6 +1,6 @@
 # Implementation Status
 
-_Last updated: SPEC-04 merged (PR #3 + PR #4 price fix); SPEC-05 + SPEC-05A implemented on `feat/spec-05-product-assessments` (PR pending owner approval)._
+_Last updated: SPEC-05 + SPEC-05A + hardening (0020–0022) merged (PR #5, merge `8a09fcd`); SPEC-06 admin dashboard in progress on `feat/spec-06-admin-dashboard`._
 
 ## ✅ Complete
 
@@ -53,7 +53,7 @@ _Last updated: SPEC-04 merged (PR #3 + PR #4 price fix); SPEC-05 + SPEC-05A impl
 - Mascot/social/hero/category photography pending authorized assets
 - Manual visual review of screenshots still recommended (automated checks pass)
 
-## SPEC-05 + SPEC-05A — Product Assessments & Controlled Image Generation (implemented; PR pending)
+## SPEC-05 + SPEC-05A + hardening — Product Assessments & Controlled Image Generation (merged, PR #5 `8a09fcd`)
 
 - SPEC-04 §1.1 precondition merged first: PR #4 (`2d69767`) — market-scoped
   pricing with fail-closed currency validation; 95/95 unit at merge.
@@ -90,9 +90,10 @@ _Last updated: SPEC-04 merged (PR #3 + PR #4 price fix); SPEC-05 + SPEC-05A impl
 - Original SVG drafts prepared: `public/brand/mascot.svg`,
   `social-cover.svg` — pending owner approval, not wired into
   `brandAssets`.
-- Tests: 105 unit (incl. market-pricing, media-gen gates, 43 DB
-  regression tests on PGlite covering assessment views + media lifecycle
-  + budget fail-closed), 39 Playwright.
+- Tests at merge: 129 unit (incl. market-pricing, media-gen gates,
+  image-validate, provider-billing, publish-asset, 51 DB regression
+  tests on PGlite), 39 Playwright; migrations 0020–0022 applied
+  remotely; 16/16 remote RLS checks; both Vercel previews green.
 - Docs: `PRODUCT_ASSESSMENTS.md`, `ASSESSMENT_PUBLICATION.md`,
   `IMAGE_GENERATION_ARCHITECTURE.md`, `IMAGE_GENERATION_SECURITY.md`,
   `SPEC-05_IMPLEMENTATION_REPORT.md`.
