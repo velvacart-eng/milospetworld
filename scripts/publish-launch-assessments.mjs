@@ -50,6 +50,15 @@ if (!url || !anon) {
 const sb = createClient(url, anon);
 
 const SLUGS = [
+  // digital training programs (ClickBank-first phase)
+  "brain-training-for-dogs",
+  "k9-training-institute",
+  "spiritdog-training",
+  "pupford-academy",
+  "doggy-dan-online-trainer",
+  "dunbar-academy",
+  "zak-george-dog-training",
+  // physical launch candidates
   "kong-classic-dog-toy",
   "outward-hound-hide-a-squirrel",
   "chuckit-ultra-ball",
@@ -60,6 +69,11 @@ const SLUGS = [
   "petsafe-clik-r-clicker",
   "hertzko-self-cleaning-slicker-brush",
   "four-paws-nail-clippers",
+  // physical catalogue additions (evidence-reviewed 2026-11-27)
+  "west-paw-toppl",
+  "nina-ottosson-dog-brick",
+  "kong-wobbler",
+  "lickimat",
 ].filter((s) => !ONLY || s === ONLY);
 if (ONLY && SLUGS.length === 0) {
   console.error(`unknown --item slug: ${ONLY}`);
