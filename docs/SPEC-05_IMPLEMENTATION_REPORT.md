@@ -31,11 +31,12 @@ offer. Regression suite: 11 market-pricing tests.
 ## 3. Branch & commits
 
 - Branch: `feat/spec-05-product-assessments`
-- Head commit: _see PR_
+- Head commit: `a3b43ec` (+ docs SHA update)
 
 ## 4. Pull request
 
-_Open — awaiting owner approval; do not merge._
+https://github.com/gotraveled/milospetworld/pull/5 — **open, awaiting
+owner approval; do not merge.** Both Vercel previews pass.
 
 ## 5. Files created / modified
 
