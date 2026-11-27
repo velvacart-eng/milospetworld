@@ -1,9 +1,15 @@
 import type { MetadataRoute } from "next";
 import { dogCategories, siteConfig } from "@/config/site";
+import { createDbClient } from "@/lib/db/client";
+import { isSupabaseConfigured } from "@/lib/env";
+import { contentHref } from "@/lib/db/catalogue";
 
 const staticRoutes = [
   "",
   "/dogs",
+  "/products",
+  "/shop-by-need",
+  "/brands",
   "/about",
   "/meet-milo",
   "/editorial-policy",
@@ -15,12 +21,48 @@ const staticRoutes = [
   "/cookie-policy",
 ] as const;
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const routes = [...staticRoutes, ...dogCategories.map((c) => c.href)];
-  return routes.map((path) => ({
+/**
+ * Dynamic sitemap (SPEC-04): static routes plus every publicly visible
+ * product, need, brand and published content item — all read through the
+ * public projection views so unpublished/blocked records never appear.
+ */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const routes: string[] = [...staticRoutes, ...dogCategories.map((c) => c.href)];
+
+  if (isSupabaseConfigured()) {
+    try {
+      const db = await createDbClient();
+      if (db) {
+        const [products, needs, brands, content] = await Promise.all([
+          db.from("public_product_catalog").select("slug").not("slug", "is", null),
+          db.from("customer_needs").select("slug").eq("is_active", true),
+          db.from("public_brands").select("slug").not("slug", "is", null),
+          db.from("public_content").select("kind,slug"),
+        ]);
+        for (const p of products.data ?? []) {
+          if (p.slug) routes.push(`/products/${p.slug}`);
+        }
+        for (const n of needs.data ?? []) {
+          if (n.slug) routes.push(`/shop-by-need/${n.slug}`);
+        }
+        for (const b of brands.data ?? []) {
+          if (b.slug) routes.push(`/brands/${b.slug}`);
+        }
+        for (const c of content.data ?? []) {
+          const href = contentHref(c.kind, c.slug);
+          if (href) routes.push(href);
+        }
+      }
+    } catch {
+      // Sitemap must never fail the build/deploy — static routes still emit.
+    }
+  }
+
+  const now = new Date();
+  return [...new Set(routes)].map((path) => ({
     url: `${siteConfig.url}${path}`,
-    lastModified: new Date(),
+    lastModified: now,
     changeFrequency: path === "" ? "weekly" : "monthly",
-    priority: path === "" ? 1 : 0.6,
+    priority: path === "" ? 1 : path.startsWith("/products/") ? 0.8 : 0.6,
   }));
 }

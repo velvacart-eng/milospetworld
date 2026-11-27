@@ -1,9 +1,10 @@
-# RLS Policy Matrix — Milo's Pet World (SPEC-03 §21)
+# RLS Policy Matrix — Milo's Pet World (SPEC-03 §21 + SPEC-04)
 
 Deny-by-default. Every application table has RLS enabled. Internal tables
-have **no anonymous policies**; the public sees data only through the five
-security-definer projection views (owner bypasses base RLS by design —
-views expose explicit column lists and pre-filtered rows).
+have **no anonymous policies**; the public sees data only through the
+security-barrier projection views (SPEC-03's five + SPEC-04's eight catalogue
+views — owner bypasses base RLS by design; views expose explicit column
+lists and pre-filtered rows).
 
 Permission checks inside policies call `has_permission()` /
 `has_any_permission()` (SECURITY DEFINER, fixed `search_path`, execute
@@ -76,6 +77,13 @@ repeat this pattern (revoke table DML → grant column lists → transition
 functions). `alter default privileges` still grants full DML on *new*
 tables to `authenticated`, so column restrictions are per-table opt-in.
 
+## Storage buckets (migration 0019)
+
+| Bucket | public | Policies |
+|---|---|---|
+| `product-media` / `editorial-media` | yes | publication targets — approved assets only (gate is the `public_product_media` view + approval workflow) |
+| `product-media-staging` / `editorial-media-staging` | no | staff `media.manage` select/insert/update/delete only; no anon access |
+
 ## Verified by tests (`tests/unit/database.test.ts`, real PostgreSQL)
 
 - anon reads of internal tables → empty or permission denied
@@ -86,6 +94,12 @@ tables to `authenticated`, so column restrictions are per-table opt-in.
 - expired offer absent from `public_product_offers`
 - `audit_events` update/delete → permission denied
 - `admin_bootstrap` requires service role; grants `super_admin` idempotently
+- SPEC-04 projections: draft product absent from `public_product_catalog`,
+  `search_discovery`, variants and media views; safety-blocked product
+  absent until reviewer clears `safety_review_status`; editorial score NULL
+  unless `evidence_sufficient`; `commercial_assessments` denied to anon;
+  expired offers hidden from `public_product_offers`; static test guarantees
+  no public read path imports the privileged client
 - `products.write` cannot UPDATE `editorial_status`/`safety_review_status`/
   `lifecycle_status` directly; gate functions reject `'published'`/`'archived'`
 - `editorial.write` cannot set `content_items.workflow_status='published'`

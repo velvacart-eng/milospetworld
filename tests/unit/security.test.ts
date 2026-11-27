@@ -32,4 +32,28 @@ describe("server-only isolation", () => {
       expect(content).not.toContain("GEMINI_API_KEY");
     }
   });
+
+  it("public catalogue reads never use the privileged client (SPEC-04 §5/§25)", () => {
+    const publicRoots = [
+      path.join(SRC, "app", "(public)"),
+      path.join(SRC, "app", "api", "search"),
+      path.join(SRC, "app", "sitemap.ts"),
+      path.join(SRC, "lib", "db", "catalogue.ts"),
+      path.join(SRC, "lib", "db", "products.ts"),
+      path.join(SRC, "lib", "db", "taxonomy.ts"),
+    ];
+    const files = publicRoots.flatMap((p) => {
+      try {
+        return statSync(p).isDirectory() ? walk(p) : [p];
+      } catch {
+        return [];
+      }
+    });
+    for (const file of files.filter((f) => /\.(ts|tsx)$/.test(f))) {
+      const content = readFileSync(file, "utf8");
+      expect(content, file).not.toContain("createPrivilegedClient");
+      expect(content, file).not.toContain("supabase/admin");
+      expect(content, file).not.toContain("SUPABASE_SERVICE_ROLE_KEY");
+    }
+  });
 });

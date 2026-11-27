@@ -63,6 +63,27 @@ const infoPages: SearchEntry[] = [
     type: "page",
     keywords: "home start",
   },
+  {
+    title: "Product Catalogue",
+    description: "Browse all researched dog products with filters and sorting.",
+    href: "/products",
+    type: "page",
+    keywords: "products catalogue shop buy",
+  },
+  {
+    title: "Shop by Need",
+    description: "Find dog products by the situation you're solving.",
+    href: "/shop-by-need",
+    type: "page",
+    keywords: "need situation help",
+  },
+  {
+    title: "Brands",
+    description: "Brands with products researched on Milo's Pet World.",
+    href: "/brands",
+    type: "page",
+    keywords: "brands manufacturers",
+  },
 ];
 
 export const searchIndex: SearchEntry[] = [
@@ -77,7 +98,7 @@ export const searchIndex: SearchEntry[] = [
   ...shopByNeeds.map((n) => ({
     title: n.name,
     description: `Dog products and guidance for: ${n.name.toLowerCase()}.`,
-    href: n.href,
+    href: `/shop-by-need/${n.slug}`,
     type: "need" as const,
     keywords: `need ${n.slug.replace(/-/g, " ")}`,
   })),

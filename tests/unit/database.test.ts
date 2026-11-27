@@ -481,6 +481,214 @@ describe("publication hardening (0017)", () => {
   });
 });
 
+describe("public catalogue projections (0018)", () => {
+  it("catalog view exposes only published products with safe fields", async () => {
+    await asOwner();
+    const pet = (await q("select id from public.pet_types where key='dog'"))[0].id;
+    const cat = (await q("select id from public.categories where slug='training'"))[0].id;
+    const brand = (await q(
+      `insert into public.brands (slug,name,description) values ('b-cat','CatBrand','A real brand') returning id`
+    ))[0].id;
+    const [pub] = await q(
+      `insert into public.products (slug,name,short_description,product_type,pet_type_id,brand_id,
+         lifecycle_status,editorial_status,safety_review_status)
+       values ('cat-pub','Zenith Harness','A well-made harness','physical',$1,$2,
+         'active','published','cleared') returning id`, [pet, brand]
+    );
+    await q(`insert into public.product_categories (product_id,category_id,is_primary) values ($1,$2,true)`, [pub.id, cat]);
+    await q(
+      `insert into public.products (slug,name,product_type,pet_type_id,lifecycle_status,editorial_status)
+       values ('cat-draft','Hidden Draft','physical',$1,'active','draft')`, [pet]
+    );
+    await asAnon(db);
+    const rows = await q("select * from public.public_product_catalog where slug in ('cat-pub','cat-draft')");
+    expect(rows).toHaveLength(1);
+    expect(rows[0].slug).toBe("cat-pub");
+    expect(rows[0].brand_name).toBe("CatBrand");
+    expect(rows[0].primary_category_slug).toBe("training");
+    expect(rows[0].search_vector).toBeTruthy();
+    // internal fields must not exist on the projection
+    expect(rows[0]).not.toHaveProperty("internal_notes");
+    expect(rows[0]).not.toHaveProperty("research_status");
+  });
+
+  it("media/attributes/variants/needs projections enforce approval", async () => {
+    await asOwner();
+    const pet = (await q("select id from public.pet_types where key='dog'"))[0].id;
+    const [p] = await q(
+      `insert into public.products (slug,name,product_type,pet_type_id,lifecycle_status,editorial_status,safety_review_status)
+       values ('proj-prod','Proj','physical',$1,'active','published','cleared') returning id`, [pet]
+    );
+    await q(`insert into public.product_media (product_id,storage_path,kind,approval_status,alt_text)
+             values ($1,'a.jpg','image','approved','ok'),($1,'b.jpg','image','pending','no')`, [p.id]);
+    const ad = (await q(
+      `insert into public.attribute_definitions (key,name,data_type,enum_options)
+       values ('dog_size','Dog size','enum','["small","large"]') returning id`
+    ))[0].id;
+    await q(`insert into public.product_attribute_values (product_id,attribute_id,value_status,value_enum)
+             values ($1,$2,'verified','large')`, [p.id, ad]);
+    // a second attribute on the same product with unknown status
+    const ad2 = (await q(
+      `insert into public.attribute_definitions (key,name,data_type) values ('washable','Washable','boolean') returning id`
+    ))[0].id;
+    await q(`insert into public.product_attribute_values (product_id,attribute_id,value_status)
+             values ($1,$2,'unknown')`, [p.id, ad2]);
+    await asAnon(db);
+    const media = await q("select * from public.public_product_media where product_id=$1", [p.id]);
+    expect(media).toHaveLength(1);
+    expect(media[0].storage_path).toBe("a.jpg");
+    const attrs = await q("select * from public.public_product_attributes where product_id=$1", [p.id]);
+    expect(attrs.every((a: any) => a.value_status !== "unknown")).toBe(true);
+    expect(attrs.every((a: any) => a.value_enum !== null || a.value_text !== null || a.value_number !== null || a.value_boolean !== null)).toBe(true);
+  });
+
+  it("search_discovery finds published products, categories and needs only", async () => {
+    await asOwner();
+    const pet = (await q("select id from public.pet_types where key='dog'"))[0].id;
+    await q(
+      `insert into public.products (slug,name,short_description,product_type,pet_type_id,lifecycle_status,editorial_status,safety_review_status)
+       values ('srch-prod','Quokka Chew Toy','Durable natural chew','physical',$1,'active','published','cleared'),
+              ('srch-draft','Quokka Secret','hidden draft','physical',$1,'active','draft','cleared')`, [pet]
+    );
+    await asAnon(db);
+    const rows = await q("select * from public.search_discovery('quokka', 10)");
+    const products = rows.filter((r: any) => r.kind === "product");
+    expect(products.map((r: any) => r.href)).toContain("/products/srch-prod");
+    expect(products.map((r: any) => r.href)).not.toContain("/products/srch-draft");
+    expect(rows.every((r: any) => r.href && !r.href.includes("srch-draft"))).toBe(true);
+    // category + need hits for a generic query
+    const cats = await q("select * from public.search_discovery('training', 10)");
+    expect(cats.some((r: any) => r.kind === "category" && r.href === "/dogs/training")).toBe(true);
+    // empty/whitespace query returns nothing
+    expect(await q("select * from public.search_discovery('   ', 10)")).toEqual([]);
+  });
+});
+
+describe("SPEC-04 catalogue fixtures & security regressions", () => {
+  it("digital product, multiple variants and categories project correctly", async () => {
+    await asOwner();
+    const pet = (await q("select id from public.pet_types where key='dog'"))[0].id;
+    const cats = await q("select id,slug from public.categories where slug in ('training','toys-enrichment') order by slug");
+    const brand = (await q(
+      `insert into public.brands (slug,name) values ('b-spec04','Spec04 Brand') returning id`
+    ))[0].id;
+    const [p] = await q(
+      `insert into public.products (slug,name,short_description,product_type,pet_type_id,brand_id,
+         lifecycle_status,editorial_status,safety_review_status)
+       values ('spec04-digital','Spec04 Course','Digital training course','digital',$1,$2,
+         'active','published','cleared') returning id`, [pet, brand]
+    );
+    // product belongs to BOTH categories (multiple-category fixture)
+    for (const c of cats) {
+      await q(`insert into public.product_categories (product_id,category_id,is_primary)
+               values ($1,$2,$3)`, [p.id, c.id, c.slug === "training"]);
+    }
+    // multiple variants
+    await q(
+      `insert into public.product_variants (product_id,name,size_label,sku)
+       values ($1,'Basic','small','SKU-A'),($1,'Pro','large','SKU-B')`, [p.id]
+    );
+    await q(
+      `insert into public.product_customer_needs (product_id, customer_need_id)
+       select $1, id from public.customer_needs where slug in ('keep-my-dog-entertained','train-my-new-puppy')`,
+      [p.id]
+    );
+    await asAnon(db);
+    const row = (await q("select * from public.public_product_catalog where slug='spec04-digital'"))[0];
+    expect(row.product_type).toBe("digital");
+    expect(row.brand_name).toBe("Spec04 Brand");
+    const variants = await q("select * from public.public_product_variants where product_id=$1 order by name", [p.id]);
+    expect(variants.map((v: any) => v.name)).toEqual(["Basic", "Pro"]);
+    const needs = await q("select need_slug from public.public_product_needs where product_id=$1 order by need_slug", [p.id]);
+    expect(needs.map((n: any) => n.need_slug)).toEqual(["keep-my-dog-entertained", "train-my-new-puppy"]);
+    const brands = await q("select * from public.public_brands where slug='b-spec04'");
+    expect(brands).toHaveLength(1);
+  });
+
+  it("variants and media of unpublished products cannot leak", async () => {
+    await asOwner();
+    const pet = (await q("select id from public.pet_types where key='dog'"))[0].id;
+    const [p] = await q(
+      `insert into public.products (slug,name,product_type,pet_type_id,lifecycle_status,editorial_status)
+       values ('spec04-draft','Draft Prod','physical',$1,'active','draft') returning id`, [pet]
+    );
+    await q(`insert into public.product_variants (product_id,name) values ($1,'leak')`, [p.id]);
+    await q(`insert into public.product_media (product_id,storage_path,kind,approval_status)
+             values ($1,'draft.jpg','image','approved')`, [p.id]);
+    await asAnon(db);
+    expect(await q("select * from public.public_product_variants where product_id=$1", [p.id])).toEqual([]);
+    expect(await q("select * from public.public_product_media where product_id=$1", [p.id])).toEqual([]);
+    expect(await q("select * from public.search_discovery('Draft Prod', 10)")).toEqual([]);
+  });
+
+  it("safety-blocked products vanish from every public surface", async () => {
+    await asOwner();
+    const pet = (await q("select id from public.pet_types where key='dog'"))[0].id;
+    const [p] = await q(
+      `insert into public.products (slug,name,short_description,product_type,pet_type_id,
+         lifecycle_status,editorial_status,safety_review_status)
+       values ('spec04-unsafe','Unsafe Gizmo','risky','physical',$1,'active','published','cleared') returning id`, [pet]
+    );
+    // critical + confirmed flag = hard publication blocker
+    await q(
+      `insert into public.product_safety_flags (product_id,concern_type,severity,title,verification_status,resolution_status)
+       values ($1,'choking_hazard','critical','Hazard','confirmed','open')`, [p.id]
+    );
+    await asAnon(db);
+    expect(await q("select * from public.public_product_catalog where slug='spec04-unsafe'")).toEqual([]);
+    expect(await q("select * from public.search_discovery('Unsafe Gizmo', 10)")).toEqual([]);
+    // resolving the flag alone does not restore — a reviewer must clear
+    // the product's safety_review_status (mirrors set_product_safety_status)
+    await asOwner();
+    await q("update public.product_safety_flags set resolution_status='resolved', resolved_at=now()");
+    expect((await q("select safety_review_status from public.products where slug='spec04-unsafe'"))[0].safety_review_status).toBe("flagged");
+    await q("update public.products set safety_review_status='cleared' where slug='spec04-unsafe'");
+    await asAnon(db);
+    expect(await q("select slug from public.public_product_catalog where slug='spec04-unsafe'")).toHaveLength(1);
+  });
+
+  it("editorial score only appears when evidence is sufficient", async () => {
+    await asOwner();
+    const pet = (await q("select id from public.pet_types where key='dog'"))[0].id;
+    const rubric = (await q(
+      "select id from public.scoring_rubrics where key='physical-product-editorial' and status='active'"
+    ))[0].id;
+    const [p] = await q(
+      `insert into public.products (slug,name,product_type,pet_type_id,lifecycle_status,editorial_status,safety_review_status)
+       values ('spec04-score','Scored Prod','physical',$1,'active','published','cleared') returning id`, [pet]
+    );
+    await q(
+      `insert into public.editorial_assessments (product_id,rubric_id,rubric_version,status,overall_score,evidence_sufficient)
+       values ($1,$2,1,'complete',8.5,false)`, [p.id, rubric]
+    );
+    await asAnon(db);
+    const row = (await q("select * from public.public_product_catalog where slug='spec04-score'"))[0];
+    expect(row.editorial_score).toBeNull();
+    // commercial scores stay private — anon cannot read the table at all
+    await expect(q("select * from public.commercial_assessments")).rejects.toThrow();
+  });
+
+  it("expired offers disappear from the catalogue offer projection", async () => {
+    await asOwner();
+    const pet = (await q("select id from public.pet_types where key='dog'"))[0].id;
+    const market = (await q("select id from public.markets where code='US'"))[0].id;
+    const [m] = await q(`insert into public.merchants (slug,name,status) values ('m-spec04','M','approved') returning id`);
+    const [p] = await q(
+      `insert into public.products (slug,name,product_type,pet_type_id,lifecycle_status,editorial_status,safety_review_status)
+       values ('spec04-offer','Offer Prod','physical',$1,'active','published','cleared') returning id`, [pet]
+    );
+    const [o] = await q(
+      `insert into public.product_offers (product_id,merchant_id,market_id,offer_status,
+         price_amount_minor,price_currency,price_display_eligibility,availability,
+         last_verified_at,expires_at)
+       values ($1,$2,$3,'active',1999,'USD','allowed','in_stock',now(),now()-interval '1 day') returning id`,
+      [p.id, m.id, market]
+    );
+    await asAnon(db);
+    expect(await q("select * from public.public_product_offers where id=$1", [o.id])).toEqual([]);
+  });
+});
+
 describe("bootstrap & roles", () => {
   it("admin_bootstrap requires service role", async () => {
     const admin = await makeUser("admin");

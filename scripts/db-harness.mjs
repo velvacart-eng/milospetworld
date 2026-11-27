@@ -53,6 +53,12 @@ export async function createTestDb() {
     -- PGlite lacks contrib extensions; provide minimal stand-ins.
     -- gen_random_uuid() is built into PG13+ so pgcrypto is unneeded.
     create domain citext as text;
+
+    -- pg_trgm stand-in: similarity() always returns 0 so trigram
+    -- match/rank paths are deterministic no-ops under test. FTS and
+    -- ILIKE paths remain fully exercised.
+    create or replace function public.similarity(text, text)
+      returns real language sql immutable as $$ select 0::real $$;
   `);
 
   const files = readdirSync(migDir).filter((f) => f.endsWith(".sql")).sort();
@@ -60,7 +66,9 @@ export async function createTestDb() {
   for (const file of files) {
     const sql = readFileSync(join(migDir, file), "utf8")
       // Contrib extensions aren't available in PGlite; stubs above cover them.
-      .replace(/^create extension[^;]*;/gim, "");
+      .replace(/^create extension[^;]*;/gim, "")
+      // pg_trgm GIN opclass indexes can't build without the extension.
+      .replace(/^create index[^;]*gin_trgm_ops[^;]*;/gim, "");
     try {
       await db.exec(sql);
       applied.push(file);

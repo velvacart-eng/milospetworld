@@ -2,26 +2,28 @@ import Link from "next/link";
 import Image from "next/image";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Package } from "lucide-react";
+import type { CatalogProduct, PriceInfo } from "@/lib/db/catalogue";
 
 /**
- * Product card foundation (SPEC-02 §14). Renders only data-backed fields —
- * never fabricates prices, ratings, review counts or offers. Optional
- * fields appear only when real data exists.
+ * Product card (SPEC-04 §9). Renders only data-backed fields — never
+ * fabricates prices, ratings, review counts, discounts or stock urgency.
+ * Optional fields appear only when real verified data exists.
  */
 export type ProductCardData = {
   slug: string;
   name: string;
   brand?: string;
-  category: string;
+  category?: string;
+  productType?: "physical" | "digital";
   summary?: string;
   imageUrl?: string | null;
-  /** Editorial lifecycle state — shown as a badge, never a fake rating. */
-  editorialStatus?: "published" | "in_review" | "draft";
+  imageAlt?: string | null;
   /** Verified editorial score (0–10) — only when a real assessment exists. */
   editorialScore?: number;
   /** Lowest authorized current merchant price — only when verified. */
-  price?: { amount: number; currency: string; merchant: string };
+  price?: { amount: number; currency: string; merchant?: string | null };
+  lastReviewedAt?: string | null;
 };
 
 export function ProductCard({ product }: { product: ProductCardData }) {
@@ -31,30 +33,31 @@ export function ProductCard({ product }: { product: ProductCardData }) {
         {product.imageUrl ? (
           <Image
             src={product.imageUrl}
-            alt={product.name}
+            alt={product.imageAlt ?? product.name}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             className="object-cover"
           />
         ) : (
-          <div className="flex size-full items-center justify-center text-sm font-medium text-muted-foreground">
-            Product image
+          <div
+            className="flex size-full flex-col items-center justify-center gap-2 text-muted-foreground"
+            role="img"
+            aria-label={`${product.name} — no approved image yet`}
+          >
+            <Package className="size-8 opacity-50" aria-hidden />
+            <span className="text-xs font-medium">Image coming soon</span>
           </div>
         )}
-        {product.editorialStatus === "in_review" && (
-          <Badge variant="honey" className="absolute left-3 top-3">
-            Under review
-          </Badge>
-        )}
-        {product.editorialScore !== undefined && (
+        {product.editorialScore !== undefined && product.editorialScore !== null && (
           <Badge variant="primary" className="absolute right-3 top-3">
-            {product.editorialScore.toFixed(1)}/10 editorial score
+            {Number(product.editorialScore).toFixed(1)}/10 editorial score
           </Badge>
         )}
       </div>
       <CardHeader>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="outline">{product.category}</Badge>
+          {product.category && <Badge variant="outline">{product.category}</Badge>}
+          {product.productType === "digital" && <Badge variant="soft">Digital</Badge>}
           {product.brand && (
             <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               {product.brand}
@@ -76,19 +79,50 @@ export function ProductCard({ product }: { product: ProductCardData }) {
               {new Intl.NumberFormat("en-US", {
                 style: "currency",
                 currency: product.price.currency,
-              }).format(product.price.amount)}
-            </strong>{" "}
-            at {product.price.merchant}
+              }).format(product.price.amount / 100)}
+            </strong>
+            {product.price.merchant ? ` at ${product.price.merchant}` : ""}
             <span className="ml-1 text-xs">(price checked by our team)</span>
+          </p>
+        )}
+        {product.lastReviewedAt && (
+          <p className="text-xs text-muted-foreground">
+            Last reviewed{" "}
+            {new Date(product.lastReviewedAt).toLocaleDateString("en-US", {
+              year: "numeric", month: "short",
+            })}
           </p>
         )}
         <Link
           href={`/products/${product.slug}`}
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
         >
-          Read our assessment <ArrowRight className="size-4" />
+          View product <ArrowRight className="size-4" />
         </Link>
       </CardFooter>
     </Card>
   );
+}
+
+/** Map a catalogue projection row (+ optional price) to card data. */
+export function toCardData(
+  p: CatalogProduct,
+  price?: PriceInfo | null,
+  imageUrl?: string | null,
+): ProductCardData {
+  return {
+    slug: p.slug ?? "",
+    name: p.name ?? "",
+    brand: p.brand_name ?? undefined,
+    category: p.primary_category_name ?? undefined,
+    productType: (p.product_type as "physical" | "digital" | null) ?? undefined,
+    summary: p.short_description ?? p.summary ?? undefined,
+    imageUrl: imageUrl ?? null,
+    imageAlt: p.image_alt ?? p.name ?? null,
+    editorialScore: p.editorial_score ?? undefined,
+    price: price
+      ? { amount: price.amount, currency: price.currency, merchant: price.merchant }
+      : undefined,
+    lastReviewedAt: p.last_reviewed_at ?? null,
+  };
 }

@@ -10,11 +10,17 @@ import { ButtonLink } from "@/components/ui/button";
 import { dogCategories, shopByNeeds } from "@/config/site";
 import { categoryPageContent } from "@/config/category-pages";
 import { absoluteUrl, breadcrumbJsonLd } from "@/lib/seo";
+import { createDbClient } from "@/lib/db/client";
+import { isSupabaseConfigured } from "@/lib/env";
+import {
+  listCategoryProducts,
+  listCategoryBrands,
+  listContentForCategory,
+} from "@/lib/db/catalogue";
+import { ProductGrid } from "@/components/products/product-grid";
 import { AlertTriangle, ArrowRight, ClipboardCheck, Lightbulb, ShieldCheck } from "lucide-react";
 
-export function generateStaticParams() {
-  return dogCategories.map((c) => ({ category: c.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -47,6 +53,26 @@ export default async function DogCategoryPage({
   const relatedCats = (content?.relatedCategories ?? [])
     .map((slug) => dogCategories.find((c) => c.slug === slug))
     .filter((c): c is (typeof dogCategories)[number] => Boolean(c));
+
+  // Database-driven discovery sections (SPEC-04 §10). All reads go through
+  // public projection views; sections hide when there is no real data.
+  let products: Awaited<ReturnType<typeof listCategoryProducts>> | null = null;
+  let brands: Awaited<ReturnType<typeof listCategoryBrands>> = [];
+  let guides: Awaited<ReturnType<typeof listContentForCategory>> = [];
+  if (isSupabaseConfigured()) {
+    const db = await createDbClient();
+    if (db) {
+      try {
+        [products, brands, guides] = await Promise.all([
+          listCategoryProducts(db, cat.slug, { perPage: 12 }),
+          listCategoryBrands(db, cat.slug, 8),
+          listContentForCategory(db, cat.slug, 6),
+        ]);
+      } catch {
+        products = null;
+      }
+    }
+  }
 
   const crumbs = [
     { name: "Home", url: absoluteUrl("/") },
@@ -152,7 +178,82 @@ export default async function DogCategoryPage({
         </Container>
       </Section>
 
-      {/* Related guides — hidden until real published guides exist */}
+      {/* Researched products in this category (SPEC-04 §10) */}
+      {products && products.page.total > 0 && (
+        <Section>
+          <Container>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h2 className="text-2xl font-bold text-charcoal">
+                  Researched {cat.name.toLowerCase()} products
+                </h2>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  {products.page.total} {products.page.total === 1 ? "product has" : "products have"}{" "}
+                  passed our editorial and safety review.
+                </p>
+              </div>
+              <ButtonLink href={`/products?category=${cat.slug}`} variant="outline" size="sm">
+                Filter &amp; sort all
+              </ButtonLink>
+            </div>
+            <div className="mt-8">
+              <ProductGrid products={products.items} prices={products.prices} />
+            </div>
+          </Container>
+        </Section>
+      )}
+
+      {/* Brands with published products here */}
+      {brands.length > 0 && (
+        <Section className="pt-0">
+          <Container className="max-w-4xl">
+            <h2 className="text-xl font-bold text-charcoal">Brands in this category</h2>
+            <div className="mt-5 flex flex-wrap gap-2">
+              {brands.map((b) => (
+                <Link
+                  key={b.slug}
+                  href={`/brands/${b.slug}`}
+                  className="rounded-full border border-border bg-white px-4 py-2 text-sm font-medium text-charcoal transition-colors hover:border-primary/40 hover:text-primary"
+                >
+                  {b.name}
+                  <span className="ml-1.5 text-xs text-muted-foreground">({b.product_count})</span>
+                </Link>
+              ))}
+            </div>
+          </Container>
+        </Section>
+      )}
+
+      {/* Published guides linked to this category (SPEC-04 §10) */}
+      {guides.length > 0 && (
+        <Section className="pt-0">
+          <Container className="max-w-4xl">
+            <h2 className="text-xl font-bold text-charcoal">Related guides</h2>
+            <ul className="mt-4 space-y-3">
+              {guides.map((g) => (
+                <li key={g.id}>
+                  <Link
+                    href={g.href!}
+                    className="group block rounded-[var(--radius-card)] border border-border bg-white p-5 transition-shadow hover:shadow-[var(--shadow-popover)]"
+                  >
+                    <span className="text-xs font-bold uppercase tracking-wide text-primary">
+                      {g.kind?.replace(/_/g, " ")}
+                    </span>
+                    <span className="mt-1 block font-bold text-charcoal group-hover:text-primary">
+                      {g.title}
+                    </span>
+                    {g.excerpt && (
+                      <span className="mt-1 block text-sm text-muted-foreground">{g.excerpt}</span>
+                    )}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Container>
+        </Section>
+      )}
+
+      {/* Static related guides fallback — hidden until real published guides exist */}
       {content?.relatedGuides && content.relatedGuides.length > 0 && (
         <Section className="pt-0">
           <Container className="max-w-4xl">

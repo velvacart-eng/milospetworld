@@ -58,14 +58,21 @@ export function Footer() {
         <nav aria-label="Explore">
           <h2 className="text-sm font-bold uppercase tracking-wider text-white">Explore</h2>
           <ul className="mt-4 space-y-2.5 text-sm">
-            <li>
-              <Link
-                href="/dogs"
-                className="font-semibold text-white/90 transition-colors hover:text-honey"
-              >
-                Dogs
-              </Link>
-            </li>
+            {[
+              { label: "Product Catalogue", href: "/products" },
+              { label: "Shop by Need", href: "/shop-by-need" },
+              { label: "Brands", href: "/brands" },
+              { label: "Dogs", href: "/dogs" },
+            ].map((link) => (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  className="font-semibold text-white/90 transition-colors hover:text-honey"
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
             {dogCategories.map((child) => (
               <li key={child.href} className="ml-3">
                 <Link href={child.href} className="transition-colors hover:text-honey">

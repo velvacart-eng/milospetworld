@@ -1,6 +1,6 @@
-# Database Schema — Milo's Pet World (SPEC-03)
+# Database Schema — Milo's Pet World (SPEC-03 + SPEC-04)
 
-PostgreSQL (Supabase) schema implemented by `supabase/migrations/0001`–`0016`.
+PostgreSQL (Supabase) schema implemented by `supabase/migrations/0001`–`0019`.
 All domain tables use UUID primary keys, `timestamptz` timestamps (UTC),
 integer minor units for money, ISO 4217 currencies, explicit lifecycle
 statuses and prefer archive states over deletion.
@@ -48,13 +48,39 @@ statuses and prefer archive states over deletion.
 ## Public surface
 
 Anonymous/authenticated clients never read base tables for public content.
-Five security-definer views expose only approved columns:
+SPEC-04 (`0018`) extended the projection layer; all views are
+`security_barrier` and gate on `published + active + safety-cleared`:
+
+SPEC-03 views:
 
 - `public_products` — published + active + safety-cleared products
 - `public_product_categories` — category links for published products
-- `public_product_offers` — verified, active, approved, unexpired offers;
-  price columns are NULL unless `price_display_eligibility = 'allowed'`
+- `public_product_offers` — verified, active, approved, unexpired offers on
+  active markets; price columns are NULL unless
+  `price_display_eligibility = 'allowed'`
 - `public_content` — published content items + their live version
 - `public_comparisons` — published comparisons
 
-See `docs/RLS_POLICY_MATRIX.md` and `docs/DATABASE_ERD.md`.
+SPEC-04 views (`0018_public_catalogue.sql`):
+
+- `public_product_catalog` — rich card/detail projection: brand, primary
+  category, editorial score (only when `evidence_sufficient`), approved
+  primary image, stored `search_vector`
+- `public_product_variants`, `public_product_media` (approved only),
+  `public_product_attributes` (verified values only),
+  `public_product_needs`, `public_brands`,
+  `public_product_content`, `public_content_categories`
+
+SPEC-04 functions/indexes (`0018`):
+
+- `products.search_vector` tsvector + GIN; pg_trgm GIN indexes on
+  products/brands/categories/customer_needs names
+- `mpw_similarity`, `mpw_trgm_match` helpers; `search_discovery(text,int)`
+  SECURITY INVOKER RPC (kind/title/description/href/rank_score)
+
+SPEC-04 storage (`0019_media_staging.sql`): private
+`product-media-staging` / `editorial-media-staging` buckets — unapproved
+uploads are unreachable by URL; public buckets are publication targets only.
+
+See `docs/RLS_POLICY_MATRIX.md`, `docs/PUBLIC_DATA_ACCESS.md`,
+`docs/DATABASE_ERD.md` and `docs/PRODUCT_CATALOGUE.md`.

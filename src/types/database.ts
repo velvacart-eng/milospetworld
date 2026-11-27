@@ -2258,6 +2258,7 @@ export interface Database {
       official_url: string | null;
       short_description: string | null;
       is_digital_download: boolean;
+      search_vector: unknown | null;
         };
         Insert: {
       id?: string;
@@ -2280,6 +2281,7 @@ export interface Database {
       official_url?: string | null;
       short_description?: string | null;
       is_digital_download?: boolean;
+      search_vector?: unknown | null;
         };
         Update: {
       id?: string | null;
@@ -2302,6 +2304,7 @@ export interface Database {
       official_url?: string | null;
       short_description?: string | null;
       is_digital_download?: boolean | null;
+      search_vector?: unknown | null;
         };
         Relationships: [];
       };
@@ -2745,6 +2748,18 @@ export interface Database {
       };
     };
     Views: {
+      public_brands: {
+        Row: {
+      id: string | null;
+      slug: string | null;
+      name: string | null;
+      description: string | null;
+      logo_url: string | null;
+      official_url: string | null;
+      product_count: number | null;
+        };
+        Relationships: [];
+      };
       public_comparisons: {
         Row: {
       id: string | null;
@@ -2772,6 +2787,64 @@ export interface Database {
         };
         Relationships: [];
       };
+      public_content_categories: {
+        Row: {
+      content_item_id: string | null;
+      kind: string | null;
+      slug: string | null;
+      title: string | null;
+      excerpt: string | null;
+      category_id: string | null;
+      category_slug: string | null;
+      category_name: string | null;
+        };
+        Relationships: [];
+      };
+      public_product_attributes: {
+        Row: {
+      id: string | null;
+      product_id: string | null;
+      variant_id: string | null;
+      attribute_key: string | null;
+      attribute_name: string | null;
+      data_type: string | null;
+      unit: string | null;
+      value_text: string | null;
+      value_number: number | null;
+      value_boolean: boolean | null;
+      value_enum: string | null;
+        };
+        Relationships: [];
+      };
+      public_product_catalog: {
+        Row: {
+      id: string | null;
+      slug: string | null;
+      name: string | null;
+      pet_type_id: string | null;
+      brand_id: string | null;
+      product_type: string | null;
+      short_description: string | null;
+      summary: string | null;
+      description: string | null;
+      primary_category_id: string | null;
+      primary_category_slug: string | null;
+      primary_category_name: string | null;
+      brand_name: string | null;
+      brand_slug: string | null;
+      brand_description: string | null;
+      last_reviewed_at: string | null;
+      created_at: string | null;
+      updated_at: string | null;
+      editorial_score: number | null;
+      editorial_score_at: string | null;
+      image_bucket: string | null;
+      image_path: string | null;
+      image_alt: string | null;
+      search_vector: unknown | null;
+        };
+        Relationships: [];
+      };
       public_product_categories: {
         Row: {
       product_id: string | null;
@@ -2779,6 +2852,41 @@ export interface Database {
       is_primary: boolean | null;
       category_slug: string | null;
       category_name: string | null;
+        };
+        Relationships: [];
+      };
+      public_product_content: {
+        Row: {
+      product_id: string | null;
+      content_item_id: string | null;
+      kind: string | null;
+      slug: string | null;
+      title: string | null;
+      excerpt: string | null;
+        };
+        Relationships: [];
+      };
+      public_product_media: {
+        Row: {
+      id: string | null;
+      product_id: string | null;
+      variant_id: string | null;
+      storage_bucket: string | null;
+      storage_path: string | null;
+      kind: string | null;
+      alt_text: string | null;
+      attribution: string | null;
+      sort_order: number | null;
+        };
+        Relationships: [];
+      };
+      public_product_needs: {
+        Row: {
+      product_id: string | null;
+      need_id: string | null;
+      need_slug: string | null;
+      need_name: string | null;
+      need_description: string | null;
         };
         Relationships: [];
       };
@@ -2798,6 +2906,20 @@ export interface Database {
       merchant_name: string | null;
       market_code: string | null;
       market_currency: string | null;
+        };
+        Relationships: [];
+      };
+      public_product_variants: {
+        Row: {
+      id: string | null;
+      product_id: string | null;
+      name: string | null;
+      size_label: string | null;
+      color_label: string | null;
+      material_label: string | null;
+      model_label: string | null;
+      pack_quantity: number | null;
+      sort_order: number | null;
         };
         Relationships: [];
       };

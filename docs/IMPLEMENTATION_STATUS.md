@@ -55,7 +55,7 @@ _Last updated: SPEC-02 homepage + navigation (PR #2, pending merge)._
 
 ## ❌ Not started (by design — future specs)
 
-- SPEC-03 through SPEC-23 per PROJECT_MASTER_SPEC.md §11
+- SPEC-05 through SPEC-23 per PROJECT_MASTER_SPEC.md §11
 - No products, offers, reviews, or ratings in DB or UI
 - No auth flows, admin dashboard, AI pipeline, affiliate tracking,
   checkout, accounts — all feature-flagged OFF
@@ -70,3 +70,59 @@ _Last updated: SPEC-02 homepage + navigation (PR #2, pending merge)._
 - Remote Supabase VERIFIED: all 17 migrations applied to project
   gqmnohpjnqlckvnbmpdk (with `_migrations` tracking), 16/16 anon RLS
   checks pass post-hardening, admin bootstrapped (`super_admin`).
+
+## SPEC-04 — Dynamic Catalogue & Product Discovery (implemented)
+
+- Migration `0018_public_catalogue.sql` (applied remotely): `public_product_catalog`,
+  `public_product_variants`, `public_product_media`, `public_product_attributes`,
+  `public_product_needs`, `public_brands`, `public_product_content`,
+  `public_content_categories` views; FTS tsvector + pg_trgm indexes;
+  `mpw_similarity`/`mpw_trgm_match` helpers; `search_discovery` RPC
+  (SECURITY INVOKER — publication/safety gates enforced by the views).
+- `/products`: full catalogue — URL-driven filters (category, brand, type,
+  need, market, verified price range, dynamic verified attributes), six
+  sort modes, server-side pagination, desktop sidebar + mobile drawer,
+  empty/loading/error states.
+- `/products/[slug]`: gallery (approved media only), variants, verified
+  specs, needs, availability, editorial score + last-reviewed, related
+  products/content, affiliate disclosure when eligible. Real 404s.
+- 7 category pages: DB-driven products, brands, published guides +
+  needs alongside existing editorial content.
+- `/dogs` hub: categories + needs with real product counts + recently
+  reviewed products. `/shop-by-need` + `/shop-by-need/[slug]` (12 seeded
+  needs, original editorial intros, noindex when thin).
+- `/brands` + `/brands/[slug]` (noindex when thin, no partnership claims).
+- Unified search: `/api/search` → `search_discovery` (FTS + trigram,
+  typo tolerance); dialog debounced 250 ms with AbortController
+  cancellation; static info pages merged client-side.
+- Content detail routes `/guides/[slug]`, `/journal/[slug]` render
+  published `public_content` only.
+- Dynamic sitemap: products, needs, brands, content from public views.
+- `src/lib/db/catalogue.ts` repository + `src/lib/catalogue-filters.ts`
+  client-safe URL contract; unit tests for parse/serialize round-trip.
+- Note: global `app/loading.tsx` removed — Suspense boundaries flush the
+  shell with HTTP 200 before `notFound()` resolves, producing soft-404s.
+  Segment-level `loading.tsx` retained for `/products` only.
+- Post-review audit (sections 16–31):
+  - `0019_media_staging.sql` (applied remotely): private
+    `product-media-staging`/`editorial-media-staging` buckets — unapproved
+    uploads no longer fetchable by URL; public buckets are publication
+    targets only.
+  - Market facets restricted to `markets.is_active`; offers already gated
+    by `mk.is_active` in `public_product_offers` (no FX conversion).
+  - `attr_*` filters validated against attribute keys present in
+    `public_product_attributes` — unknown keys dropped, never false.
+  - `/products` `generateMetadata`: any query param → `noindex` + canonical
+    `/products` (arbitrary filter combos not indexed).
+  - Pagination bounded (`page` ≤ 10000, `per_page` ≤ 60).
+  - SPEC-04 fixture/security regression tests: digital product, multi-
+    variant, multi-category, draft non-leakage, safety-block removal +
+    reviewer re-clear, score gating, commercial-score privacy, expired
+    offers, static no-service-role guarantee.
+  - Screenshots: `docs/screenshots/spec-04/` via tagged `shot-*` fixtures
+    (`scripts/spec04-fixtures.mjs`), removed after capture.
+- Docs: `SPEC-04_IMPLEMENTATION_REPORT.md`, `PRODUCT_CATALOGUE.md`,
+  `SEARCH_ARCHITECTURE.md`, `PUBLIC_DATA_ACCESS.md`, `SEO_ARCHITECTURE.md`.
+- Gates: typecheck, lint, **84/84 unit** (incl. 37 real-PG DB tests), build,
+  **38/38 Playwright**, `audit --omit=dev` 0 vulns, **16/16 remote RLS
+  checks**, migrations through `0019` applied remotely.

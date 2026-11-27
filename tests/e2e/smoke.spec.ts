@@ -179,7 +179,6 @@ test.describe("homepage sections", () => {
     await page.goto("/");
     const primaryNav = page.getByRole("navigation", { name: "Primary" });
     for (const planned of [
-      "Product Discovery",
       "Buying Guides",
       "Comparisons",
       "Pet Tools",
@@ -189,10 +188,11 @@ test.describe("homepage sections", () => {
     }
     // Live sections remain
     await expect(primaryNav.getByRole("link", { name: "Dog Training" })).toBeVisible();
+    await expect(primaryNav.getByRole("link", { name: "Product Discovery" })).toBeVisible();
   });
 
   test("coming-soon routes still resolve with noindex", async ({ page }) => {
-    for (const path of ["/products", "/guides", "/compare", "/tools", "/journal"]) {
+    for (const path of ["/guides", "/compare", "/tools", "/journal"]) {
       await page.goto(path);
       const robots = await page.locator('meta[name="robots"]').getAttribute("content");
       expect(robots).toContain("noindex");
@@ -223,6 +223,38 @@ test.describe("category pages", () => {
   test("unknown category 404s", async ({ page }) => {
     const res = await page.goto("/dogs/not-a-category");
     expect(res?.status()).toBe(404);
+  });
+});
+
+test.describe("SPEC-04 discovery pages", () => {
+  test("/products renders the catalogue shell", async ({ page }) => {
+    await page.goto("/products");
+    await expect(
+      page.getByRole("heading", { level: 1, name: /product catalogue/i }),
+    ).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toBeVisible();
+  });
+
+  test("/shop-by-need and /brands render", async ({ page }) => {
+    await page.goto("/shop-by-need");
+    await expect(
+      page.getByRole("heading", { level: 1, name: /shop by need/i }),
+    ).toBeVisible();
+    await page.goto("/brands");
+    await expect(page.getByRole("heading", { level: 1, name: /brands/i })).toBeVisible();
+  });
+
+  test("unknown product, need and brand slugs 404", async ({ page }) => {
+    for (const path of [
+      "/products/no-such-product",
+      "/shop-by-need/no-such-need",
+      "/brands/no-such-brand",
+      "/guides/no-such-guide",
+      "/journal/no-such-article",
+    ]) {
+      const res = await page.goto(path);
+      expect(res?.status(), path).toBe(404);
+    }
   });
 });
 
@@ -259,7 +291,7 @@ test.describe("footer", () => {
 
 test.describe("noindex behavior", () => {
   test("coming-soon pages are noindex", async ({ page }) => {
-    await page.goto("/products");
+    await page.goto("/guides");
     const robots = await page.locator('meta[name="robots"]').getAttribute("content");
     expect(robots).toContain("noindex");
   });

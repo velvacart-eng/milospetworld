@@ -19,8 +19,6 @@ describe("site config", () => {
 
   it("nav contains no coming-soon routes", () => {
     const comingSoon = [
-      "/products",
-      "/shop-by-need",
       "/best",
       "/compare",
       "/guides",
