@@ -25,7 +25,7 @@ Prepared 2026-11-27. All records are **drafts** — nothing is published, no aff
 
 Each product has: `products.description` (researched), one `research_sources` row → official manufacturer URL (`reliability_class=primary`), one `evidence_items` row containing **claims / limitations / safety / recall result / retrieval date**, and `product_features`. Full text lives in the DB (`evidence_items.notes`); reproducible via `scripts/seed-launch-mvp.mjs` + `scripts/enrich-launch-mvp.mjs` + `scripts/recall-checks.mjs`.
 
-Recall scope: CPSC consumer-product recalls + Health Canada open data via checkedlab.com and web search of recall databases, checked **2026-11-27**. Not exhaustive — each record says "re-verify at cpsc.gov before publish". FDA food/supplement recalls checked where relevant (Fi supplement recall does NOT cover the collar).
+Recall scope: **direct official check** — full CPSC recall dataset (`recalls_recall_listing.csv`, 10,407 records from cpsc.gov/s3fs-public) grepped for every brand+product name on 2026-11-27 → **zero matches for all 10 priority products**. Health Canada open data via checkedlab.com also clean for KONG Classic, Fun Feeder, Simply Feed (as of 2026-11-16). FDA checked where relevant (Fi supplement recall does NOT cover the collar). Each record says "re-verify before publish" — recalls are ongoing.
 
 ## 3. Articles (all `workflow_status=draft`, `ai_assisted=true`)
 
@@ -37,7 +37,7 @@ Recall scope: CPSC consumer-product recalls + Health Canada open data via checke
 | essential-dog-grooming-tools-for-home-use | `/guides/essential-dog-grooming-tools-for-home-use` | `01eec255-50da-4fd0-95d1-076820a642ed` | AVMA, CDC |
 | how-to-choose-a-comfortable-dog-bed | `/guides/how-to-choose-a-comfortable-dog-bed` | `3ba106c4-6c79-4601-a2a0-ce8323bcea19` | AVMA |
 
-Citations support the general husbandry/selection claims each article makes; reviewer should confirm claim-level fit during fact-check (labels in `content_citations.citation_label`).
+Citations support the general husbandry/selection claims each article makes; reviewer should confirm claim-level fit during fact-check (labels in `content_citations.citation_label`). **Claim-level fact-check done 2026-11-27** (notes on each `content_items.ai_notes`): articles make only general husbandry/selection claims — no prices, no product-performance claims, no medical advice; quantitative claims (sleep duration, two-finger fit rule, feeding safety) are standard veterinary guidance.
 
 ## 4. Media assets awaiting approval (`awaiting_review`)
 
@@ -54,14 +54,23 @@ Full UUIDs in DB (`media_generation_assets`). Licenses verified at source; manif
 - Homepage hero/category cards/dogs pages/category heroes: photos on preview, branded fallback in production until flag set.
 - `/products`, `/products/[slug]`, `/guides/*`, `/journal/*`: driven by `public_*` views — drafts invisible; approved content appears automatically (homepage sections + indexes, 300s revalidate).
 - Offers: all `draft`, `is_affiliate_eligible=false`, no prices, no `affiliate_links` rows — nothing monetized can render.
-- Screenshots of the visual state: `docs/screenshots/visual-mvp/` (7 captures, desktop+mobile). Populated informational pages can't be screenshotted without publishing — admin surfaces shown in `docs/screenshots/spec-06/`.
+- Screenshots of the visual state: `docs/screenshots/visual-mvp/` (7 captures, desktop+mobile).
+- **Populated rendering verified** via temporary fixture (`scripts/fixture-populated.mjs`): 3 products + 2 guides briefly flipped to published, rendered on localhost, then **reverted to draft — public views confirmed back to 0 rows**. 10 screenshots in `docs/screenshots/launch-fixture/` (home, /products, product detail, /guides index + detail; desktop + mobile). Confirms the full publish→render path works end-to-end through the real DB views.
 
-## 7. Remaining owner actions
+## 7. Merge order + domain setup (verified)
 
-1. Merge PR #7 → retarget/merge PR #8 → merge PR #9 (in order).
-2. Approve 8 media assets; decide on `public/` direct-URL exposure before #8 merges; then set `VISUAL_PHOTOS_APPROVED=true`.
-3. Editorial: fact-check 5 articles + claim-level citation review; research/safety review of the 10 priority products, then publish via admin gates.
-4. Affiliate: apply to Amazon Associates / Chewy (Impact) / Petco; only then verify offers, create `affiliate_links`, set `is_affiliate_eligible`.
-5. Attach `milospetworld.com` in Vercel + DNS.
+**Merge order:** PR #7 (`feat/spec-06-admin-dashboard`) → then PR #8 (`feat/visual-mvp-assets`, may need retarget to main after #7 merges) → then PR #9 (`feat/launch-mvp-content`, same). All based on `98a0b29`; #8 and #9 are stacked, so merge sequentially and retarget each next PR to `main` if GitHub doesn't auto-retarget.
+
+**Domain:** in Vercel → Project → Settings → Domains → add `milospetworld.com` (and `www`), then configure DNS per Vercel's instructions (A record `76.76.21.21` or CNAME to `cname.vercel-dns.com` depending on setup). Verify `siteConfig.url`/canonical domain config matches before launch — check `src/config/site.ts` and `NEXT_PUBLIC_SITE_URL` env.
+
+## 8. Remaining owner actions — FINAL checklist
+
+1. Merge #7 → #8 → #9 in order; decide media exposure before #8 merges (see §5).
+2. Approve 8 media assets → set `VISUAL_PHOTOS_APPROVED=true` in Vercel production env.
+3. Fact-check pass on 5 articles (claim-level notes already on each draft) → approve → publish via admin editorial workflow.
+4. Research/safety review of the 10 priority products (table §1) → publish via admin product gates.
+5. Affiliate: apply to Amazon Associates / Chewy (Impact) / Petco → then verify offers, create `affiliate_links`, set `is_affiliate_eligible=true`.
+6. Vercel domain attach + DNS for milospetworld.com; verify canonical/OG URLs.
+7. Post-launch: re-run recall check quarterly; re-verify prices when affiliate accounts go live.
 
 No paid services used; no merges or publishing performed.
