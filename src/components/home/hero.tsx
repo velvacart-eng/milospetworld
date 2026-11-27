@@ -3,6 +3,7 @@ import { Container } from "@/components/ui/container";
 import { ButtonLink } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { brandAssets } from "@/config/assets";
+import { licensedPhotosEnabled } from "@/lib/media";
 import { siteConfig } from "@/config/site";
 
 /**
@@ -39,7 +40,7 @@ export function Hero() {
         </div>
 
         {/* Visual: authorized photo when available, original fallback otherwise */}
-        {brandAssets.heroImage ? (
+        {brandAssets.heroImage && licensedPhotosEnabled() ? (
           <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-card)]">
             <Image
               src={brandAssets.heroImage}

@@ -44,6 +44,16 @@ test.describe("homepage", () => {
 
   test("no broken image references", async ({ page }) => {
     await page.goto("/");
+    // Lazy-loaded images below the fold finish after the load event —
+    // wait for every image to settle before asserting none are broken.
+    await page.waitForFunction(
+      () =>
+        Array.from(document.images).every(
+          (img) => img.complete && img.naturalWidth > 0,
+        ),
+      undefined,
+      { timeout: 15000 },
+    );
     const broken = await page.evaluate(() =>
       Array.from(document.images)
         .filter((img) => !img.complete || img.naturalWidth === 0)

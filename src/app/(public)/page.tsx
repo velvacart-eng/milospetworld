@@ -21,6 +21,9 @@ import {
   NewsletterSection,
 } from "@/components/home/data-sections";
 import { PhotoCredits } from "@/components/home/photo-credits";
+import { getHomeArticles, getHomeGuides, getHomePicks } from "@/lib/db/home";
+
+export const revalidate = 300;
 
 export const metadata: Metadata = pageMetadata({
   title: siteConfig.tagline,
@@ -33,7 +36,12 @@ export const metadata: Metadata = pageMetadata({
  * arrays until genuine content ships (SPEC-04+) and render nothing —
  * no empty grids, fake cards or placeholder products.
  */
-export default function HomePage() {
+export default async function HomePage() {
+  const [picks, guides, articles] = await Promise.all([
+    getHomePicks(),
+    getHomeGuides(),
+    getHomeArticles(),
+  ]);
   return (
     <>
       <Hero />
@@ -41,13 +49,14 @@ export default function HomePage() {
       <ExploreByCategory />
       <DiscoverByNeed />
 
-      {/* Data-driven sections — hidden until real content exists */}
-      <MilosPicks picks={[]} />
+      {/* Data-driven sections — populated from published content only;
+          render nothing until editorial approval publishes real items. */}
+      <MilosPicks picks={picks} />
       <TrainingResources />
       <FeaturedComparisons comparisons={[]} />
-      <FeaturedGuides guides={[]} />
+      <FeaturedGuides guides={guides} />
       <FreeTools tools={[]} />
-      <JournalSection articles={[]} />
+      <JournalSection articles={articles} />
       <NewsletterSection enabled={false} />
 
       {/* Affiliate transparency — always visible */}
