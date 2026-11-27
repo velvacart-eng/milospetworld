@@ -5,9 +5,8 @@ import { siteConfig } from "@/config/site";
 import { brandAssets } from "@/config/assets";
 
 /**
- * Brand logo using the owner-supplied header lockup (milo-graphics kit).
- * The artwork is full-bleed inside its canvas, so rendered height maps
- * directly to visible artwork: ~56px mobile, ~90px desktop per mockup.
+ * Brand logo — supplied horizontal wordmark lockup, rendered at the
+ * reference size (~300px desktop / ~175px mobile) with no frame.
  */
 export function Wordmark({ className }: { className?: string }) {
   return (
@@ -17,11 +16,11 @@ export function Wordmark({ className }: { className?: string }) {
       aria-label={`${siteConfig.name} — home`}
     >
       <Image
-        src={brandAssets.headerLogo}
+        src={brandAssets.horizontalWordmark}
         alt={siteConfig.name}
-        width={304}
-        height={136}
-        className="h-14 w-auto rounded-xl object-cover lg:h-[90px]"
+        width={722}
+        height={204}
+        className="h-auto w-[175px] lg:w-[300px]"
         priority={false}
       />
     </Link>
