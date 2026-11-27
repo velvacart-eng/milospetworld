@@ -82,5 +82,36 @@ SPEC-04 storage (`0019_media_staging.sql`): private
 `product-media-staging` / `editorial-media-staging` buckets — unapproved
 uploads are unreachable by URL; public buckets are publication targets only.
 
+SPEC-05 (`0020_product_assessments_media.sql`):
+
+- `product_assessment_profiles` — structured assessment fields bound to a
+  `content_versions` row; frozen by trigger once the version is
+  approved/published/archived. Staff-only (no anon access).
+- `media_generation_assets` — controlled image pipeline records
+  (category, source, prompt provenance, staging/public locations, hash,
+  dimensions, cost, review + publication audit columns). Status columns
+  are writable only via lifecycle functions.
+- `media_asset_status` / `media_asset_category` / `media_asset_source`
+  enums; `ai_operation` gains `'image_generation'`.
+- Lifecycle functions (SECURITY DEFINER, permission-checked,
+  audit-logged): `media_asset_begin_generation`,
+  `media_asset_mark_staged`, `media_asset_submit_for_review`,
+  `media_asset_mark_failed`, `review_media_asset`,
+  `publish_media_asset`.
+- Atomic budget functions: `media_generation_budget_allows`,
+  `media_generation_budget_reserve`,
+  `media_generation_budget_reconcile` — advisory-locked reservation
+  against `ai_budget_limits` scope `operation:image_generation`
+  (seeded $0/month → fails closed).
+- Permission `media.generate` granted to super_admin/admin roles.
+- Public views (security_barrier, granted to anon+authenticated):
+  `public_product_assessments`, `public_product_assessment_citations`,
+  `public_product_score_breakdown` — full publication gate chain
+  re-checked in SQL (see `docs/ASSESSMENT_PUBLICATION.md`).
+- Latent fixes: `publish_content_item`/`unpublish_content_item` now move
+  `content_versions.status` correctly (published versions could never
+  re-publish before); `ai_budget_limits.updated_at` column added (the
+  `set_updated_at` trigger previously broke every UPDATE).
+
 See `docs/RLS_POLICY_MATRIX.md`, `docs/PUBLIC_DATA_ACCESS.md`,
 `docs/DATABASE_ERD.md` and `docs/PRODUCT_CATALOGUE.md`.

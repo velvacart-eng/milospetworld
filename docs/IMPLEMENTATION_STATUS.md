@@ -1,6 +1,6 @@
 # Implementation Status
 
-_Last updated: SPEC-04 merged (PR #3 + PR #4 price fix); SPEC-05 in progress._
+_Last updated: SPEC-04 merged (PR #3 + PR #4 price fix); SPEC-05 + SPEC-05A implemented on `feat/spec-05-product-assessments` (PR pending owner approval)._
 
 ## ✅ Complete
 
@@ -52,6 +52,41 @@ _Last updated: SPEC-04 merged (PR #3 + PR #4 price fix); SPEC-05 in progress._
 - CSP uses `unsafe-inline` for scripts — nonce-based CSP planned for SPEC-21
 - Mascot/social/hero/category photography pending authorized assets
 - Manual visual review of screenshots still recommended (automated checks pass)
+
+## SPEC-05 + SPEC-05A — Product Assessments & Controlled Image Generation (implemented; PR pending)
+
+- SPEC-04 §1.1 precondition merged first: PR #4 (`2d69767`) — market-scoped
+  pricing with fail-closed currency validation; 95/95 unit at merge.
+- Migration `0020_product_assessments_media.sql` (applied remotely):
+  `product_assessment_profiles` (frozen post-approval),
+  `media_generation_assets` + full lifecycle/budget functions,
+  `media.generate` permission, `image_generation` ai_operation,
+  corrected `publish/unpublish_content_item` (latent re-publish bug),
+  `ai_budget_limits.updated_at` (latent trigger bug).
+- Public projections: `public_product_assessments`,
+  `public_product_assessment_citations`, `public_product_score_breakdown`
+  — every publication/safety gate re-checked in SQL; drafts, commercial
+  assessments and insufficient-evidence scores unreachable.
+- `/products/[slug]` shows an assessment summary card when a published
+  assessment exists; `/products/[slug]/assessment` renders the full
+  evidence-based page (verdict, structured benefits/trade-offs, safety
+  notes, score breakdown, citations, Article JSON-LD). 404 otherwise.
+- SPEC-05A pipeline (`src/lib/media-gen/`): provider interface + Gemini
+  client, private staging buckets, atomic budget reservation ($0 default
+  → fails closed), manual upload works without AI credentials, publish
+  copies staging→public with rollback. Generation disabled by default
+  (`IMAGE_GENERATION_ENABLED` + provider row + credentials + budget).
+- Admin `/admin/media`: upload, gated generation form, review queue,
+  approve/reject/publish — all permission-checked server actions.
+- Original SVG drafts prepared: `public/brand/mascot.svg`,
+  `social-cover.svg` — pending owner approval, not wired into
+  `brandAssets`.
+- Tests: 105 unit (incl. market-pricing, media-gen gates, 43 DB
+  regression tests on PGlite covering assessment views + media lifecycle
+  + budget fail-closed), 39 Playwright.
+- Docs: `PRODUCT_ASSESSMENTS.md`, `ASSESSMENT_PUBLICATION.md`,
+  `IMAGE_GENERATION_ARCHITECTURE.md`, `IMAGE_GENERATION_SECURITY.md`,
+  `SPEC-05_IMPLEMENTATION_REPORT.md`.
 
 ## ❌ Not started (by design — future specs)
 

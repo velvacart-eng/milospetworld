@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="Milo's Pet World — better choices, happier pets">
+  <!-- Original social-share composition (vector). Pending owner approval.
+       1200×630 OG format. Brand palette only; no photography. -->
+  <rect width="1200" height="630" fill="#FFF8EC"/>
+  <rect x="0" y="0" width="1200" height="14" fill="#E7A936"/>
+
+  <!-- soft green panel -->
+  <rect x="720" y="60" width="400" height="510" rx="32" fill="#F4F7F4"/>
+  <circle cx="920" cy="315" r="150" fill="#E8F0EA"/>
+
+  <!-- simplified Milo mark inside panel: paw + bandana -->
+  <g transform="translate(920 315)">
+    <ellipse cx="0" cy="18" rx="34" ry="28" fill="#245C46"/>
+    <ellipse cx="-26" cy="-8" rx="13" ry="17" fill="#245C46"/>
+    <ellipse cx="-9" cy="-24" rx="13" ry="17" fill="#245C46"/>
+    <ellipse cx="9" cy="-24" rx="13" ry="17" fill="#245C46"/>
+    <ellipse cx="26" cy="-8" rx="13" ry="17" fill="#FFFFFF" opacity="0.0"/>
+    <ellipse cx="-26" cy="-8" rx="13" ry="17" fill="#245C46"/>
+    <ellipse cx="0" cy="18" rx="34" ry="28" fill="#245C46"/>
+    <g fill="#FFFFFF">
+      <ellipse cx="0" cy="20" rx="20" ry="16"/>
+      <ellipse cx="-24" cy="2" rx="8" ry="10"/>
+      <ellipse cx="-8" cy="-12" rx="8" ry="10"/>
+      <ellipse cx="8" cy="-12" rx="8" ry="10"/>
+      <ellipse cx="24" cy="2" rx="8" ry="10"/>
+    </g>
+    <path d="M-30 52 L-16 42 L-2 52 L-8 62 L-24 62 Z" fill="#E7A936"/>
+  </g>
+
+  <!-- wordmark -->
+  <text x="80" y="240" font-family="Nunito Sans, Arial, sans-serif" font-size="72" font-weight="800" fill="#245C46">Milo's</text>
+  <text x="80" y="330" font-family="Nunito Sans, Arial, sans-serif" font-size="72" font-weight="800" fill="#245C46">Pet World</text>
+  <rect x="84" y="370" width="120" height="8" rx="4" fill="#E7A936"/>
+  <text x="80" y="430" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="700" letter-spacing="6" fill="#5D6B64">BETTER CHOICES. HAPPIER PETS.</text>
+  <text x="80" y="500" font-family="Inter, Arial, sans-serif" font-size="22" fill="#5D6B64">Research-backed product assessments for dogs.</text>
+
+  <!-- footer strip -->
+  <text x="80" y="580" font-family="Inter, Arial, sans-serif" font-size="18" fill="#8A978F">milospetworld.com</text>
+</svg>

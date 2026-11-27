@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Milo, the Milo's Pet World mascot — a friendly dog wearing a honey bandana">
+  <!-- Original mascot artwork for Milo's Pet World. Project-owned.
+       Friendly dog portrait in brand palette: primary green, honey accent,
+       cream background. Pending owner approval before use. -->
+  <circle cx="120" cy="120" r="112" fill="#FFF8EC"/>
+  <circle cx="120" cy="120" r="112" fill="none" stroke="#E7A936" stroke-width="6" stroke-dasharray="2 10" stroke-linecap="round" opacity="0.55"/>
+
+  <!-- ears -->
+  <ellipse cx="52" cy="118" rx="26" ry="44" fill="#8A5A33" transform="rotate(18 52 118)"/>
+  <ellipse cx="188" cy="118" rx="26" ry="44" fill="#8A5A33" transform="rotate(-18 188 118)"/>
+  <ellipse cx="56" cy="122" rx="14" ry="30" fill="#C99B6B" transform="rotate(18 56 122)"/>
+  <ellipse cx="184" cy="122" rx="14" ry="30" fill="#C99B6B" transform="rotate(-18 184 122)"/>
+
+  <!-- head -->
+  <ellipse cx="120" cy="126" rx="72" ry="66" fill="#D9A066"/>
+
+  <!-- muzzle -->
+  <ellipse cx="120" cy="152" rx="34" ry="24" fill="#F3DFC0"/>
+
+  <!-- eyes -->
+  <circle cx="94" cy="112" r="9" fill="#26332E"/>
+  <circle cx="146" cy="112" r="9" fill="#26332E"/>
+  <circle cx="97" cy="109" r="3" fill="#FFFFFF"/>
+  <circle cx="149" cy="109" r="3" fill="#FFFFFF"/>
+
+  <!-- brows -->
+  <path d="M82 96 q12 -8 24 -2" stroke="#8A5A33" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M134 94 q12 -6 24 2" stroke="#8A5A33" stroke-width="5" fill="none" stroke-linecap="round"/>
+
+  <!-- nose -->
+  <ellipse cx="120" cy="140" rx="11" ry="8" fill="#26332E"/>
+  <path d="M120 148 q0 8 -8 10 M120 148 q0 8 8 10" stroke="#26332E" stroke-width="3" fill="none" stroke-linecap="round"/>
+
+  <!-- smile -->
+  <path d="M104 162 q16 14 32 0" stroke="#8A5A33" stroke-width="4" fill="none" stroke-linecap="round"/>
+
+  <!-- blush -->
+  <ellipse cx="76" cy="140" rx="10" ry="6" fill="#E7A936" opacity="0.45"/>
+  <ellipse cx="164" cy="140" rx="10" ry="6" fill="#E7A936" opacity="0.45"/>
+
+  <!-- honey bandana -->
+  <path d="M66 178 Q120 158 174 178 L168 196 Q120 180 72 196 Z" fill="#E7A936"/>
+  <circle cx="120" cy="176" r="7" fill="#245C46"/>
+  <path d="M172 180 l14 10 -6 12 -12 -8 z" fill="#E7A936"/>
+  <path d="M68 180 l-14 10 6 12 12 -8 z" fill="#E7A936"/>
+
+  <!-- collar tag -->
+  <circle cx="120" cy="206" r="8" fill="#245C46"/>
+  <circle cx="120" cy="206" r="3.5" fill="#FFF8EC"/>
+</svg>

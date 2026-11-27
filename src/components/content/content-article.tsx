@@ -5,7 +5,7 @@ import type { PublicContent } from "@/lib/db/catalogue";
  * Renders a published content item's body. Markdown is rendered as safe
  * structured text (no raw HTML) until a full renderer is adopted.
  */
-function renderBlocks(markdown: string) {
+export function renderMarkdownBlocks(markdown: string) {
   const blocks = markdown.split(/\n{2,}/).map((b) => b.trim()).filter(Boolean);
   return blocks.map((block, i) => {
     const lines = block.split("\n");
@@ -76,7 +76,7 @@ export function ContentArticle({ content }: { content: PublicContent }) {
         </p>
       </header>
       {content.body_markdown && (
-        <div className="mt-8">{renderBlocks(content.body_markdown)}</div>
+        <div className="mt-8">{renderMarkdownBlocks(content.body_markdown)}</div>
       )}
     </article>
   );

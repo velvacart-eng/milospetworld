@@ -712,3 +712,191 @@ describe("bootstrap & roles", () => {
     expect((await q("select public.has_permission('admin.roles.manage') h"))[0].h).toBe(true);
   });
 });
+
+describe("SPEC-05 assessments & media pipeline (0020)", () => {
+  // Full editorial path: draft → submit → approve → publish, using the real
+  // permission-checked functions (editor submits, reviewer approves+publishes).
+  async function seedPublishedAssessment(tag: string) {
+    await asOwner();
+    const pet = (await q("select id from public.pet_types where key='dog'"))[0].id;
+    const [p] = await q(
+      `insert into public.products (slug,name,short_description,product_type,pet_type_id,
+         lifecycle_status,editorial_status,safety_review_status)
+       values ($1,$1,'d','physical',$2,'active','published','cleared') returning id`,
+      [`pa-${tag}`, pet]
+    );
+    const [ci] = await q(
+      `insert into public.content_items (kind,slug,title,workflow_status)
+       values ('product_assessment',$1,$1,'draft') returning id`, [`ca-${tag}`]
+    );
+    const [cv] = await q(
+      `insert into public.content_versions (content_item_id,version_number,title,body_markdown,status)
+       values ($1,1,'Assessment body','Verdict: solid.','draft') returning id`, [ci.id]
+    );
+    await q(
+      `insert into public.content_products (content_version_id,product_id,role) values ($1,$2,'subject')`,
+      [cv.id, p.id]
+    );
+    // structured profile while the version is still a draft
+    await q(
+      `insert into public.product_assessment_profiles
+         (content_version_id,verdict,assessment_summary,key_benefits,trade_offs,evidence_confidence)
+       values ($1,'Recommended','A well-rounded choice.',
+         '[{"text":"Durable build","basis":"evidence"}]',
+         '[{"text":"Premium price","basis":"interpretation"}]','moderate')`,
+      [cv.id]
+    );
+    const editor = await makeUser("editor");
+    const reviewer = await makeUser("reviewer");
+    await asUser(db, editor);
+    await exec(`select public.submit_content_version('${cv.id}')`);
+    await asUser(db, reviewer);
+    await exec(`select public.review_content_version('${cv.id}','approved')`);
+    await exec(`select public.publish_content_item('${ci.id}','${cv.id}')`);
+    return { p: p.id as string, ci: ci.id as string, cv: cv.id as string };
+  }
+
+  it("publishes an assessment end-to-end and exposes it publicly", async () => {
+    const f = await seedPublishedAssessment("ok");
+    await asAnon(db);
+    const rows = await q(
+      "select * from public.public_product_assessments where product_id=$1", [f.p]
+    );
+    expect(rows).toHaveLength(1);
+    expect(rows[0].verdict).toBe("Recommended");
+    expect(rows[0].key_benefits[0].basis).toBe("evidence");
+    expect(rows[0].content_slug).toBe("ca-ok");
+    // draft profile edits after approval are frozen
+    await asOwner();
+    await expect(
+      exec(`update public.product_assessment_profiles set verdict='Changed'
+            where content_version_id='${f.cv}'`)
+    ).rejects.toThrow(/frozen|approved/);
+  });
+
+  it("keeps draft/unapproved/unpublished assessments invisible", async () => {
+    await asOwner();
+    const pet = (await q("select id from public.pet_types where key='dog'"))[0].id;
+    const [p] = await q(
+      `insert into public.products (slug,name,product_type,pet_type_id,lifecycle_status,editorial_status,safety_review_status)
+       values ('pa-neg','Neg','physical',$1,'active','published','cleared') returning id`, [pet]
+    );
+    // draft content item — never published
+    const [ciDraft] = await q(
+      `insert into public.content_items (kind,slug,title) values ('product_assessment','ca-draft','D') returning id`
+    );
+    const [cvDraft] = await q(
+      `insert into public.content_versions (content_item_id,version_number,title,status)
+       values ($1,1,'T','draft') returning id`, [ciDraft.id]
+    );
+    await q(`insert into public.content_products (content_version_id,product_id,role) values ($1,$2,'subject')`, [cvDraft.id, p.id]);
+    // approved version but item NOT published (no publication record)
+    const [ciAppr] = await q(
+      `insert into public.content_items (kind,slug,title,workflow_status) values ('product_assessment','ca-appr','A','approved') returning id`
+    );
+    const [cvAppr] = await q(
+      `insert into public.content_versions (content_item_id,version_number,title,status,approved_at)
+       values ($1,1,'T','approved',now()) returning id`, [ciAppr.id]
+    );
+    await q(`insert into public.content_products (content_version_id,product_id,role) values ($1,$2,'subject')`, [cvAppr.id, p.id]);
+    await q(`insert into public.content_reviews (content_version_id,reviewer_id,decision)
+             select $1,id,'approved' from public.profiles limit 1`, [cvAppr.id]);
+    await asAnon(db);
+    expect(await q("select * from public.public_product_assessments where product_id=$1", [p.id])).toEqual([]);
+  });
+
+  it("critical safety flag removes the published assessment immediately", async () => {
+    const f = await seedPublishedAssessment("unsafe");
+    await asOwner();
+    await q(
+      `insert into public.product_safety_flags (product_id,concern_type,severity,title,verification_status,resolution_status)
+       values ($1,'choking_hazard','critical','Hazard','confirmed','open')`, [f.p]
+    );
+    await asAnon(db);
+    expect(await q("select * from public.public_product_assessments where product_id=$1", [f.p])).toEqual([]);
+    expect(await q("select * from public.public_product_score_breakdown where product_id=$1", [f.p])).toEqual([]);
+  });
+
+  it("score breakdown only exposes evidence-sufficient assessments", async () => {
+    await asOwner();
+    const pet = (await q("select id from public.pet_types where key='dog'"))[0].id;
+    const rubric = (await q("select id from public.scoring_rubrics where key='physical-product-editorial' and status='active'"))[0].id;
+    const crit = (await q("select id from public.scoring_criteria where rubric_id=$1 limit 1", [rubric]))[0].id;
+    const [p] = await q(
+      `insert into public.products (slug,name,product_type,pet_type_id,lifecycle_status,editorial_status,safety_review_status)
+       values ('pa-score','Score','physical',$1,'active','published','cleared') returning id`, [pet]
+    );
+    const [a] = await q(
+      `insert into public.editorial_assessments (product_id,rubric_id,rubric_version,status,overall_score,evidence_sufficient,assessed_at)
+       values ($1,$2,1,'complete',7.5,true,now()) returning id`, [p.id, rubric]
+    );
+    await q(`insert into public.editorial_assessment_scores (assessment_id,criterion_id,score) values ($1,$2,8)`, [a.id, crit]);
+    await asAnon(db);
+    const rows = await q("select * from public.public_product_score_breakdown where product_id=$1", [p.id]);
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows[0]).not.toHaveProperty("notes");
+    expect(rows[0]).not.toHaveProperty("evidence_ids");
+  });
+
+  it("media assets: staff-only, status via functions, budget fails closed", async () => {
+    await asOwner();
+    const editor = await makeUser("editor");       // media.manage, no media.approve
+    const reviewer = await makeUser("reviewer");   // media.approve
+    const asset = (await q(
+      `insert into public.media_generation_assets (category,source,prompt_text,idempotency_key)
+       values ('lifestyle','manual_upload','a golden retriever','idem-1') returning id`
+    ))[0].id;
+
+    await asAnon(db);
+    await expect(q("select * from public.media_generation_assets")).rejects.toThrow(/permission denied/i);
+
+    // editor can read + insert but cannot update status directly (column grant)
+    await asUser(db, editor);
+    expect((await q("select id from public.media_generation_assets where id=$1", [asset])).length).toBe(1);
+    await expect(
+      exec(`update public.media_generation_assets set status='approved' where id='${asset}'`)
+    ).rejects.toThrow(/permission denied/i);
+
+    // lifecycle: requested → generating → staged → awaiting_review
+    await exec(`select public.media_asset_begin_generation('${asset}')`);
+    await exec(`select public.media_asset_mark_staged('${asset}','editorial-media-staging','a/b.png','hash','image/png',1024,800,600)`);
+    await exec(`select public.media_asset_submit_for_review('${asset}')`);
+
+    // editor lacks media.approve → review rejected
+    await expect(
+      exec(`select public.review_media_asset('${asset}','approved')`)
+    ).rejects.toThrow(/forbidden/i);
+
+    // reviewer approves; publish requires approved+staged content
+    await asUser(db, reviewer);
+    await exec(`select public.review_media_asset('${asset}','approved')`);
+    await exec(`select public.publish_media_asset('${asset}','editorial-media','a/b.png')`);
+    const pub = (await q("select status,public_bucket,public_path from public.media_generation_assets where id=$1", [asset]))[0];
+    expect(pub.status).toBe("published");
+    expect(pub.public_bucket).toBe("editorial-media");
+
+    // budget: permission check precedes budget check — reviewer lacks media perms
+    await expect(
+      exec(`select public.media_generation_budget_reserve(1)`)
+    ).rejects.toThrow(/forbidden/i);
+    // anon cannot call budget functions at all
+    await asAnon(db);
+    await expect(exec(`select public.media_generation_budget_reserve(1)`)).rejects.toThrow();
+  });
+
+  it("budget reservation succeeds once a positive cap is configured", async () => {
+    await asOwner();
+    await q(`update public.ai_budget_limits set max_cost_minor=1000
+             where scope='operation:image_generation' and period='monthly'`);
+    const editor = await makeUser("editor");
+    await asUser(db, editor);
+    const id = (await q(`select public.media_generation_budget_reserve(500,'USD') as id`))[0].id;
+    expect(id).toBeTruthy();
+    await exec(`select public.media_generation_budget_reconcile('${id}','succeeded',420)`);
+    // second reservation of 600 exceeds remaining 500 → blocked
+    await expect(exec(`select public.media_generation_budget_reserve(600,'USD')`)).rejects.toThrow(/budget/i);
+    await asOwner();
+    await q(`update public.ai_budget_limits set max_cost_minor=0
+             where scope='operation:image_generation' and period='monthly'`);
+  });
+});

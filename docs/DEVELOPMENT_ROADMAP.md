@@ -8,7 +8,7 @@ execution notes: dependencies, risks and entry criteria per spec.
 | SPEC-02 | Complete homepage + responsive nav | SPEC-00/01 ✅ | ✅ Merged (PR #2)                                  |
 | SPEC-03 | Supabase schema, auth, RLS         | SPEC-00/01 ✅ | ✅ Merged (PR #2) — remote verified                |
 | SPEC-04 | Product catalogue + category pages | SPEC-03       | ✅ Merged (PR #3 + PR #4)                          |
-| SPEC-05 | Individual product pages           | SPEC-04       | Assessment data model finalized                    |
+| SPEC-05 | Individual product pages           | SPEC-04       | 🔄 In progress — PR pending; assessment projections + premium page + gated image pipeline built |
 | SPEC-06 | Admin dashboard                    | SPEC-03       | RBAC roles defined                                 |
 | SPEC-07 | Merchants + affiliate management   | SPEC-03/06    | Affiliate program applications approved            |
 | SPEC-08 | Research sources + evidence engine | SPEC-03/09    | Source allowlist + legal review                    |

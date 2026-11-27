@@ -1,0 +1,155 @@
+# SPEC-05 + SPEC-05A Implementation Report
+
+_Premium product assessment pages + controlled AI image-generation
+pipeline._
+
+## 1. Executive summary
+
+SPEC-04's product detail page is now backed by a real assessment model:
+published `product_assessment` content with a structured, version-frozen
+profile, exposed through security-barrier public views that re-check
+every publication and safety gate in SQL. A dedicated assessment page
+delivers the evidence-based editorial experience — verdict, weighted
+score breakdown, citation-backed benefits/trade-offs, safety notes —
+with honest empty states and no fabricated content.
+
+SPEC-05A adds a fully gated image-generation pipeline: provider
+interface, Gemini client, private staging buckets, atomic budget
+reservation, human review and publication. Generation is disabled by
+default at four independent layers; manual upload works with zero AI
+configuration.
+
+## 2. SPEC-04 correction outcome
+
+PR #4 (`fix/spec-04-market-pricing`) merged as `2d69767` before this work:
+`priceForOffers`/`winningOfferForMarket` resolve prices within exactly
+one market and its permitted currency — no cross-market fallback,
+fail-closed on missing/ambiguous `market_currency`, and the displayed
+price, merchant and verified date all derive from the single winning
+offer. Regression suite: 11 market-pricing tests.
+
+## 3. Branch & commits
+
+- Branch: `feat/spec-05-product-assessments`
+- Head commit: _see PR_
+
+## 4. Pull request
+
+_Open — awaiting owner approval; do not merge._
+
+## 5. Files created / modified
+
+**Created**
+
+- `supabase/migrations/0020_product_assessments_media.sql`
+- `src/lib/db/assessments.ts` — public assessment repositories
+- `src/lib/media-gen/{config,provider,pipeline}.ts` — SPEC-05A pipeline
+- `src/lib/admin/media.ts` — staff media helpers
+- `src/components/products/assessment.tsx` — assessment UI components
+- `src/app/(public)/products/[slug]/assessment/page.tsx`
+- `src/app/admin/(panel)/media/{page,actions,media-forms}.tsx`
+- `public/brand/{mascot, social-cover}.svg` — original drafts (pending approval)
+- `scripts/{spec05-fixtures,capture-spec05-screenshots}.mjs`
+- `tests/unit/media-gen.test.ts`
+- Docs: `PRODUCT_ASSESSMENTS.md`, `ASSESSMENT_PUBLICATION.md`,
+  `IMAGE_GENERATION_ARCHITECTURE.md`, `IMAGE_GENERATION_SECURITY.md`,
+  this report
+- `docs/screenshots/spec-05/*.png`
+
+**Modified**
+
+- `src/app/(public)/products/[slug]/page.tsx` — assessment summary card
+- `src/components/content/content-article.tsx` — exported markdown renderer
+- `src/lib/admin/auth.ts` — media permissions grant `/admin` access
+- `src/lib/env.ts`, `.env.example` — `IMAGE_GENERATION_ENABLED` flag
+- `src/types/database.ts` — regenerated (79 tables, 16 views)
+- `tests/unit/database.test.ts` — 6 new SPEC-05/05A DB test groups
+- `tests/e2e/smoke.spec.ts` — assessment 404 + admin/media guard tests
+- `docs/{BRAND_ASSET_MANIFEST,DATABASE_SCHEMA,RLS_POLICY_MATRIX,
+  SEO_ARCHITECTURE,EDITORIAL_POLICY,DEVELOPMENT_ROADMAP,
+  IMPLEMENTATION_STATUS}.md`
+
+## 6. Database migration
+
+`0020_product_assessments_media.sql` — applied to remote project and
+verified (`79 tables, 16 views, 166 policies, 125 functions`):
+
+- `product_assessment_profiles` + freeze trigger
+- 3 public assessment views (security_barrier)
+- `media_generation_assets` + status/category/source enums
+- 7 lifecycle/budget SECURITY DEFINER functions + grants
+- `media.generate` permission → super_admin/admin
+- `ai_operation` + `'image_generation'`; budget seeded $0/month
+- Fixed latent bugs: `publish/unpublish_content_item` version status,
+  `ai_budget_limits.updated_at`
+
+## 7. Public projection & RLS verification
+
+- PGlite: 43/43 DB tests — assessment views expose only fully-gated
+  published versions; draft edits invisible; critical flags block;
+  insufficient evidence yields no score rows; commercial assessments
+  unreachable; media lifecycle transitions enforced; budget fails closed
+  at $0 and succeeds under a positive cap with atomic reservation.
+- Remote: `verify-remote-rls.mjs` 16/16 PASS post-migration; anon REST
+  reads of the three new views return data only for gate-passing rows
+  (verified with temporary shot05-* fixtures, since removed).
+- No service-role client anywhere in the public read path.
+
+## 8. Screenshots
+
+`docs/screenshots/spec-05/`:
+
+- `product-detail-assessment{,-mobile}.png` — summary card on detail page
+- `assessment-page{,-full,-mobile,-scores}.png` — full assessment page
+
+Captured against the production build with temporary `shot05-*` fixtures
+(a fully published assessment chain); **all fixtures deleted afterwards**
+and remote residue verified zero.
+
+## 9. Image-generation architecture
+
+See `IMAGE_GENERATION_ARCHITECTURE.md`. Provider interface
+(`ImageGenerationProvider`) + `GeminiImageProvider`; pipeline:
+insert → begin → private staging upload → mark_staged → submit_for_review
+→ human review → publish (staging→public copy with rollback).
+
+## 10. Generated asset examples
+
+None — generation stays disabled; no paid API calls were made. Manual
+upload path is implemented and exercised by unit/integration tests.
+
+## 11. Provider configuration
+
+`AI_PROVIDER=gemini`, `GEMINI_API_KEY`, `GEMINI_MODEL`,
+`IMAGE_GENERATION_ENABLED=false` (default), plus DB-side
+`ai_providers.is_enabled` and `ai_budget_limits` cap. Documented in
+`.env.example`; no credentials committed.
+
+## 12. Budget enforcement tests
+
+- $0 monthly cap → `media_generation_budget_reserve` raises for staff
+- Positive cap → reservation succeeds once; second oversized reservation
+  rejected; reconcile records actual cost
+- Advisory-lock serialization prevents concurrent overspend
+- Anon cannot execute budget functions
+
+## 13. Test results
+
+- Unit: **105/105** (11 files) — incl. 11 market-pricing, 4 media-gen gate,
+  43 DB regression
+- Playwright: **39/39**
+- typecheck ✅ lint ✅ build ✅
+- `npm audit`: 3 advisories, all in **dev-only** `vitest`/`tinypool`
+  (pre-existing at 3.2.7; fix requires breaking vitest 5 upgrade —
+  deferred, no production dependency affected)
+- Remote RLS: 16/16 PASS; migration 0020 applied
+
+## 14. Known limitations / deferred
+
+- Assessment authoring UI (creating profiles/versions) is function-level
+  only — editorial workflow UI is SPEC-12/13 scope.
+- Generated-image dimensions rely on header sniffing (PNG/JPEG); WebP/AVIF
+  fall back to null dimensions — acceptable for staging metadata.
+- CWV not measured — not claimed.
+- `contentHref` does not map `product_assessment` items into "Related
+  reading" (they have a dedicated product-scoped route instead).

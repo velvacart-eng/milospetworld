@@ -349,6 +349,7 @@ export interface Database {
       currency: string;
       is_active: boolean;
       created_at: string;
+      updated_at: string;
         };
         Insert: {
       id?: string;
@@ -358,6 +359,7 @@ export interface Database {
       currency?: string;
       is_active?: boolean;
       created_at?: string;
+      updated_at?: string;
         };
         Update: {
       id?: string | null;
@@ -367,6 +369,7 @@ export interface Database {
       currency?: string | null;
       is_active?: boolean | null;
       created_at?: string | null;
+      updated_at?: string | null;
         };
         Relationships: [];
       };
@@ -1474,6 +1477,120 @@ export interface Database {
         };
         Relationships: [];
       };
+      media_generation_assets: {
+        Row: {
+      id: string;
+      category: string;
+      status: string;
+      source: unknown;
+      prompt_text: string | null;
+      prompt_version: string | null;
+      provider: string | null;
+      model: string | null;
+      request_settings: Json | null;
+      idempotency_key: string | null;
+      staging_bucket: string | null;
+      staging_path: string | null;
+      public_bucket: string | null;
+      public_path: string | null;
+      content_hash: string | null;
+      mime_type: string | null;
+      byte_size: number | null;
+      width_px: number | null;
+      height_px: number | null;
+      estimated_cost_minor: number | null;
+      actual_cost_minor: number | null;
+      currency: string;
+      license_provenance: string | null;
+      intended_placement: string | null;
+      alt_text: string | null;
+      attribution: string | null;
+      error_class: string | null;
+      reviewed_by: string | null;
+      reviewed_at: string | null;
+      rejection_reason: string | null;
+      published_by: string | null;
+      published_at: string | null;
+      created_by: string | null;
+      created_at: string;
+      updated_at: string;
+        };
+        Insert: {
+      id?: string;
+      category: string;
+      status?: string;
+      source?: unknown;
+      prompt_text?: string | null;
+      prompt_version?: string | null;
+      provider?: string | null;
+      model?: string | null;
+      request_settings?: Json | null;
+      idempotency_key?: string | null;
+      staging_bucket?: string | null;
+      staging_path?: string | null;
+      public_bucket?: string | null;
+      public_path?: string | null;
+      content_hash?: string | null;
+      mime_type?: string | null;
+      byte_size?: number | null;
+      width_px?: number | null;
+      height_px?: number | null;
+      estimated_cost_minor?: number | null;
+      actual_cost_minor?: number | null;
+      currency?: string;
+      license_provenance?: string | null;
+      intended_placement?: string | null;
+      alt_text?: string | null;
+      attribution?: string | null;
+      error_class?: string | null;
+      reviewed_by?: string | null;
+      reviewed_at?: string | null;
+      rejection_reason?: string | null;
+      published_by?: string | null;
+      published_at?: string | null;
+      created_by?: string | null;
+      created_at?: string;
+      updated_at?: string;
+        };
+        Update: {
+      id?: string | null;
+      category?: string | null;
+      status?: string | null;
+      source?: unknown | null;
+      prompt_text?: string | null;
+      prompt_version?: string | null;
+      provider?: string | null;
+      model?: string | null;
+      request_settings?: Json | null;
+      idempotency_key?: string | null;
+      staging_bucket?: string | null;
+      staging_path?: string | null;
+      public_bucket?: string | null;
+      public_path?: string | null;
+      content_hash?: string | null;
+      mime_type?: string | null;
+      byte_size?: number | null;
+      width_px?: number | null;
+      height_px?: number | null;
+      estimated_cost_minor?: number | null;
+      actual_cost_minor?: number | null;
+      currency?: string | null;
+      license_provenance?: string | null;
+      intended_placement?: string | null;
+      alt_text?: string | null;
+      attribution?: string | null;
+      error_class?: string | null;
+      reviewed_by?: string | null;
+      reviewed_at?: string | null;
+      rejection_reason?: string | null;
+      published_by?: string | null;
+      published_at?: string | null;
+      created_by?: string | null;
+      created_at?: string | null;
+      updated_at?: string | null;
+        };
+        Relationships: [];
+      };
       merchant_markets: {
         Row: {
       merchant_id: string;
@@ -1613,6 +1730,57 @@ export interface Database {
       name?: string | null;
       is_active?: boolean | null;
       is_public?: boolean | null;
+      created_at?: string | null;
+      updated_at?: string | null;
+        };
+        Relationships: [];
+      };
+      product_assessment_profiles: {
+        Row: {
+      id: string;
+      content_version_id: string;
+      verdict: string | null;
+      assessment_summary: string | null;
+      key_benefits: Json;
+      trade_offs: Json;
+      best_suited_for: Json;
+      important_considerations: Json;
+      safety_notes: string | null;
+      evidence_confidence: string | null;
+      created_by: string | null;
+      updated_by: string | null;
+      created_at: string;
+      updated_at: string;
+        };
+        Insert: {
+      id?: string;
+      content_version_id: string;
+      verdict?: string | null;
+      assessment_summary?: string | null;
+      key_benefits?: Json;
+      trade_offs?: Json;
+      best_suited_for?: Json;
+      important_considerations?: Json;
+      safety_notes?: string | null;
+      evidence_confidence?: string | null;
+      created_by?: string | null;
+      updated_by?: string | null;
+      created_at?: string;
+      updated_at?: string;
+        };
+        Update: {
+      id?: string | null;
+      content_version_id?: string | null;
+      verdict?: string | null;
+      assessment_summary?: string | null;
+      key_benefits?: Json | null;
+      trade_offs?: Json | null;
+      best_suited_for?: Json | null;
+      important_considerations?: Json | null;
+      safety_notes?: string | null;
+      evidence_confidence?: string | null;
+      created_by?: string | null;
+      updated_by?: string | null;
       created_at?: string | null;
       updated_at?: string | null;
         };
@@ -2800,6 +2968,44 @@ export interface Database {
         };
         Relationships: [];
       };
+      public_product_assessment_citations: {
+        Row: {
+      product_id: string | null;
+      version_id: string | null;
+      citation_id: string | null;
+      citation_label: string | null;
+      citation_kind: string | null;
+      claim_text: string | null;
+      claim_category: string | null;
+      claim_status: string | null;
+      source_name: string | null;
+      source_type: string | null;
+        };
+        Relationships: [];
+      };
+      public_product_assessments: {
+        Row: {
+      product_id: string | null;
+      content_item_id: string | null;
+      content_slug: string | null;
+      title: string | null;
+      version_id: string | null;
+      version_number: number | null;
+      body_markdown: string | null;
+      excerpt: string | null;
+      first_published_at: string | null;
+      last_substantive_update_at: string | null;
+      verdict: string | null;
+      assessment_summary: string | null;
+      key_benefits: Json | null;
+      trade_offs: Json | null;
+      best_suited_for: Json | null;
+      important_considerations: Json | null;
+      safety_notes: string | null;
+      evidence_confidence: string | null;
+        };
+        Relationships: [];
+      };
       public_product_attributes: {
         Row: {
       id: string | null;
@@ -2906,6 +3112,18 @@ export interface Database {
       merchant_name: string | null;
       market_code: string | null;
       market_currency: string | null;
+        };
+        Relationships: [];
+      };
+      public_product_score_breakdown: {
+        Row: {
+      product_id: string | null;
+      assessment_id: string | null;
+      criterion_key: string | null;
+      criterion_name: string | null;
+      weight_pct: number | null;
+      score: number | null;
+      assessed_at: string | null;
         };
         Relationships: [];
       };
