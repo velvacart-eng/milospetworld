@@ -112,9 +112,20 @@ tagged `shot-*` fixtures, removed after capture.
 
 ## 11. Known limitations
 
-- Catalogue filtering is an in-memory pass over the public projections —
-  correct for a curated catalogue (hundreds of products); revisit with SQL
-  pushdown if it grows into the tens of thousands.
+- **Scalability limitation (explicit):** catalogue filtering, sorting,
+  faceting and pagination run in application memory over the public
+  projections (`loadCatalogueData` pages at 1000 rows/request). This is
+  correct and deterministic for a small curated catalogue, but it does not
+  scale. Migration to database-side filtering/sorting, cursor or keyset
+  pagination, exact counts, market-scoped price filtering and facet
+  aggregation is required when **any** of these observed triggers fire:
+  - `public_product_catalog` row count exceeds ~2,000 published products,
+  - `/products` p95 server response time exceeds ~800 ms,
+  - per-request DB egress for catalogue reads becomes a measurable cost,
+  - facet computation dominates request CPU.
+  The replacement must keep the same public projection access pattern,
+  deterministic ordering and market-scoped price rules, and be benchmarked
+  with query-plan verification before cutover.
 - Media approval workflow is DB-enforced but the admin UI for it lands in
   a later spec; until then staff copy cleared assets from `*-staging` into
   the public buckets manually (documented in `docs/PUBLIC_DATA_ACCESS.md`).

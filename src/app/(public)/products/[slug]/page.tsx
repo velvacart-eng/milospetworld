@@ -21,7 +21,7 @@ import {
   listRelatedProducts,
   listActiveMarkets,
   listContentForProduct,
-  priceForOffers,
+  winningOfferForMarket,
   type PriceInfo,
 } from "@/lib/db/catalogue";
 import { publicStorageUrl } from "@/lib/media";
@@ -109,21 +109,17 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
     (o) => o.price_amount_minor !== null || o.affiliate_url || o.merchant_name,
   );
   const hasAffiliate = displayOffers.some((o) => o.affiliate_url);
-  const priceOffer = displayOffers
-    .filter((o) => o.price_amount_minor !== null)
-    .sort((a, b) => (a.price_amount_minor ?? Infinity) - (b.price_amount_minor ?? Infinity))[0];
-  const primaryPrice: PriceInfo | null = priceForOffers(
-    displayOffers.map((o) => ({
-      product_id: o.product_id,
-      market_id: o.market_id,
-      market_code: o.market_code,
-      price_amount_minor: o.price_amount_minor,
-      price_currency: o.price_currency,
-      market_currency: o.market_currency,
-      merchant_name: o.merchant_name,
-    })),
-    undefined,
-  );
+  // Price, merchant and last-verified date all come from the SAME winning
+  // eligible offer in the launch market (SPEC-05 §1.1) — they can never
+  // diverge across offers or markets.
+  const priceOffer = winningOfferForMarket(displayOffers, undefined);
+  const primaryPrice: PriceInfo | null = priceOffer
+    ? {
+        amount: priceOffer.price_amount_minor!,
+        currency: priceOffer.market_currency!,
+        merchant: priceOffer.merchant_name ?? null,
+      }
+    : null;
   const gallery = media.filter((m) => m.kind === "image");
   const heroImage = gallery[0];
   const heroUrl = publicStorageUrl(heroImage?.storage_bucket, heroImage?.storage_path);

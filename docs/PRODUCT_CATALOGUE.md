@@ -64,8 +64,18 @@ GB/GBP, CA/CAD, AU/AUD are prepared but inactive. No FX conversion.
   copy object to public bucket. Until the admin media UI ships, this copy
   step is manual (see `docs/PUBLIC_DATA_ACCESS.md`).
 
-## Performance note
+## Performance note — known scalability limitation
 
 `loadCatalogueData` fetches all published products + links once per request
-(paged at 1000 rows) and filters/sorts/facets in memory. Appropriate for a
-curated catalogue; documented limitation in the SPEC-04 report.
+(paged at 1000 rows) and filters/sorts/facets/paginates **in application
+memory**. Correct and deterministic for a curated catalogue, but it does
+not scale. The future architecture must move to database-side indexed
+filtering, stable sorting, cursor/keyset pagination, exact counts,
+market-scoped price filtering and facet aggregation — still through the
+same authorized public projections.
+
+**Migration trigger (observed, not assumed):** move to DB-side querying
+when published products exceed ~2,000 rows, `/products` p95 exceeds
+~800 ms, catalogue-read egress becomes a measurable cost, or facet
+computation dominates request CPU. Benchmarks and query-plan verification
+are required before cutover. See `docs/DEVELOPMENT_ROADMAP.md`.

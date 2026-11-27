@@ -56,7 +56,7 @@ export interface PriceInfo {
 // Internal data shapes for catalogue filtering/sorting/facets
 // ------------------------------------------------------------------
 
-type OfferLite = {
+export type OfferLite = {
   product_id: string | null;
   market_id: string | null;
   market_code: string | null;
@@ -88,7 +88,7 @@ type NeedLink = {
   need_slug: string | null;
 };
 
-interface CatalogueData {
+export interface CatalogueData {
   products: CatalogProduct[];
   /** product_id → set of category slugs (any, not just primary) */
   cats: Map<string, Set<string>>;
@@ -238,24 +238,66 @@ async function loadCatalogueData(db: DbClient): Promise<CatalogueData> {
 // carry non-null displayable prices (SPEC-03 §offer gates, verified 0017).
 // ------------------------------------------------------------------
 
+/** Launch market used when no market is selected (SPEC-02 §23 / SPEC-05 §1.1). */
+export const LAUNCH_MARKET_CODE = "US";
+export const LAUNCH_MARKET_CURRENCY = "USD";
+
+/**
+ * Resolves the single displayable price for a product (SPEC-05 §1.1).
+ *
+ * - An explicit market selects ONLY that market's eligible, displayable
+ *   offers; no offer in that market → null. Never falls back across markets.
+ * - No market → the configured launch market (US), not the cheapest price
+ *   across currencies.
+ * - All candidates must be denominated in the market's own currency
+ *   (`market_currency` from the public offers view); offers priced in any
+ *   other currency are excluded rather than compared across currencies.
+ * - Public offers already passed the full eligibility chain, so anything
+ *   reaching here is displayable by definition.
+ */
 export function priceForOffers(
   offers: OfferLite[] | undefined,
-  preferredMarket?: string,
+  market?: string,
 ): PriceInfo | null {
-  const priced = (offers ?? []).filter((o) => o.price_amount_minor !== null);
-  if (priced.length === 0) return null;
-  const pool = preferredMarket
-    ? priced.filter((o) => o.market_code === preferredMarket)
-    : priced;
-  const candidates = pool.length > 0 ? pool : priced;
-  const best = candidates.reduce((a, b) =>
-    (a.price_amount_minor ?? Infinity) <= (b.price_amount_minor ?? Infinity) ? a : b,
-  );
+  const best = winningOfferForMarket(offers, market);
+  if (!best) return null;
   return {
     amount: best.price_amount_minor!,
-    currency: best.price_currency ?? best.market_currency ?? "USD",
+    currency: best.market_currency!,
     merchant: best.merchant_name ?? null,
   };
+}
+
+/**
+ * The single eligible offer that wins price display for a market — the
+ * cheapest offer denominated in that market's own currency. Callers that
+ * need additional fields (merchant, last_verified_at) must read them from
+ * this same row so price, merchant and verification date can never diverge
+ * (SPEC-05 §1.1 review correction).
+ */
+export function winningOfferForMarket<T extends OfferLite>(
+  offers: T[] | undefined,
+  market?: string,
+): T | null {
+  const resolved = market ?? LAUNCH_MARKET_CODE;
+  const priced = (offers ?? []).filter(
+    (o) => o.market_code === resolved && o.price_amount_minor !== null,
+  );
+  if (priced.length === 0) return null;
+  // market_currency is joined from markets.currency — identical for every
+  // offer of a given market. ANY missing value or disagreement fails closed
+  // rather than comparing across currencies (SPEC-05 §1.1).
+  const marketCurrencies = priced.map((o) => o.market_currency);
+  if (marketCurrencies.some((c) => !c)) return null;
+  if (new Set(marketCurrencies).size !== 1) return null;
+  const permitted = marketCurrencies[0]!;
+  const pool = priced.filter(
+    (o) => (o.price_currency ?? o.market_currency) === permitted,
+  );
+  if (pool.length === 0) return null;
+  return pool.reduce((a, b) =>
+    (a.price_amount_minor ?? Infinity) <= (b.price_amount_minor ?? Infinity) ? a : b,
+  );
 }
 
 function attrValue(attr: AttrLite): string | null {
@@ -275,7 +317,8 @@ type SkipKey =
   | "q" | "category" | "brand" | "type" | "need"
   | "market" | "price" | "attrs";
 
-function productMatches(
+/** Exported for tests: single-product filter evaluation (SPEC-05 §1.1). */
+export function productMatches(
   p: CatalogProduct,
   filters: CatalogueFilters,
   attrs: Record<string, string[]>,
@@ -354,15 +397,19 @@ function relevanceScore(p: CatalogProduct, q: string): number {
   return 4;
 }
 
-function sortProducts(
+/** Exported for tests: deterministic catalogue sort (SPEC-05 §1.1). */
+export function sortProducts(
   rows: CatalogProduct[],
   sort: CatalogueFilters["sort"],
   q: string | undefined,
   data: CatalogueData,
+  market?: string,
 ): CatalogProduct[] {
   const out = [...rows];
+  // Price sorts resolve within the selected market's currency only
+  // (SPEC-05 §1.1) — missing prices always sort last.
   const priceOf = (p: CatalogProduct) =>
-    priceForOffers(data.offers.get(p.id ?? ""), undefined)?.amount ?? null;
+    priceForOffers(data.offers.get(p.id ?? ""), market)?.amount ?? null;
   switch (sort) {
     case "name-asc":
       return out.sort(compareName);
@@ -557,7 +604,7 @@ export async function listCatalogueProducts(
   const matched = data.products.filter((p) =>
     productMatches(p, filters, attrs, data),
   );
-  const sorted = sortProducts(matched, filters.sort, filters.q, data);
+  const sorted = sortProducts(matched, filters.sort, filters.q, data, filters.market);
 
   const from = (filters.page - 1) * filters.per_page;
   const items = sorted.slice(from, from + filters.per_page);
