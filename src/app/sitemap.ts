@@ -1,8 +1,13 @@
 import type { MetadataRoute } from "next";
 import { dogCategories, siteConfig } from "@/config/site";
+import { breedSlugs } from "@/config/breeds";
 import { createPublicDbClient } from "@/lib/db/client";
 import { isSupabaseConfigured } from "@/lib/env";
 import { contentHref } from "@/lib/db/catalogue";
+
+// Re-render on a schedule so newly published products/content enter the
+// sitemap without a redeploy (publication happens between deploys).
+export const revalidate = 300;
 
 const staticRoutes = [
   "",
@@ -29,7 +34,12 @@ const staticRoutes = [
  * public projection views so unpublished/blocked records never appear.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const routes: string[] = [...staticRoutes, ...dogCategories.map((c) => c.href)];
+  const routes: string[] = [
+    ...staticRoutes,
+    ...dogCategories.map((c) => c.href),
+    "/dog-breeds",
+    ...breedSlugs().map((s) => `/dog-breeds/${s}`),
+  ];
 
   if (isSupabaseConfigured()) {
     try {

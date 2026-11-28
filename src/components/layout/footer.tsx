@@ -73,6 +73,7 @@ export function Footer() {
               { label: "Dog Training", href: "/training" },
               { label: "Comparisons", href: "/compare" },
               { label: "Shop by Need", href: "/shop-by-need" },
+              { label: "Dog Breeds", href: "/dog-breeds" },
               { label: "Brands", href: "/brands" },
               { label: "Dogs", href: "/dogs" },
             ].map((link) => (
