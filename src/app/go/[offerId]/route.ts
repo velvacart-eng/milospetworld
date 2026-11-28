@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createPublicDbClient, createPrivilegedClient } from "@/lib/db/client";
+import { offerUrlAllowed, offerUrlHost } from "@/lib/admin/offer-url";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +42,23 @@ export async function GET(
   } catch {
     return fallback;
   }
-  if (dest.protocol !== "https:" && dest.protocol !== "http:") return fallback;
+  // Active affiliate destinations must be HTTPS — no plaintext redirects.
+  if (dest.protocol !== "https:") return fallback;
+
+  // Host allowlist at resolution time: the destination must live on the
+  // merchant's own domain or a recognised affiliate-network host. The
+  // merchant website is not in the public projection, so this one field is
+  // read via the service role (read-only; never exposed to the client).
+  const svc = createPrivilegedClient();
+  if (!svc || !offer.merchant_id) return fallback;
+  const { data: merchant } = await svc
+    .from("merchants")
+    .select("website_url")
+    .eq("id", offer.merchant_id)
+    .maybeSingle();
+  const merchantHost = offerUrlHost(merchant?.website_url);
+  const destHost = offerUrlHost(dest.toString());
+  if (!destHost || !offerUrlAllowed(destHost, merchantHost)) return fallback;
 
   // Sanitized attribution params — internal paths only, no arbitrary text.
   const srcParam = req.nextUrl.searchParams.get("src");
@@ -54,7 +71,6 @@ export async function GET(
   const country = req.headers.get("x-vercel-ip-country")?.slice(0, 2) ?? null;
 
   try {
-    const svc = createPrivilegedClient();
     await svc.from("affiliate_click_events").insert({
       offer_id: offer.id,
       product_id: offer.product_id,

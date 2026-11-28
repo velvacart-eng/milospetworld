@@ -38,8 +38,16 @@ export interface DashboardMetrics {
   };
   researchTasks: MetricResult;
   pendingEditorial: MetricResult;
+  /** Content items whose latest version awaits review/publish (drafts + v2 updates). */
+  pendingContentReviews: MetricResult;
   mediaAwaitingApproval: MetricResult;
   approvedAffiliatePrograms: MetricResult;
+  /** Offers currently active (offer_status = 'active'). */
+  activeOffers: MetricResult;
+  /** Published products with no offer carrying an affiliate URL. */
+  missingAffiliateLinks: MetricResult;
+  /** Affiliate outbound clicks in the last 7 days. */
+  recentClicks7d: MetricResult;
   aiBudget: {
     monthlyLimit: MetricResult;
     monthSpend: MetricResult;
@@ -69,8 +77,12 @@ export async function getDashboardMetrics(
     },
     researchTasks: { status: "unavailable" },
     pendingEditorial: { status: "unavailable" },
+    pendingContentReviews: { status: "unavailable" },
     mediaAwaitingApproval: { status: "unavailable" },
     approvedAffiliatePrograms: { status: "unavailable" },
+    activeOffers: { status: "unavailable" },
+    missingAffiliateLinks: { status: "unavailable" },
+    recentClicks7d: { status: "unavailable" },
     aiBudget: null,
     recentActivity: [],
   };
@@ -135,6 +147,61 @@ export async function getDashboardMetrics(
           .from("content_versions")
           .select("id", { count: "exact", head: true })
           .eq("status", "in_review"),
+      ),
+    );
+  }
+
+  // Content items awaiting review — draft versions on any item (covers
+  // first drafts and v2 updates on already-published items).
+  if (
+    has("editorial.review") ||
+    has("editorial.write") ||
+    has("content.publish") ||
+    has("products.read_internal")
+  ) {
+    try {
+      const { data: draftVersions } = await db
+        .from("content_versions")
+        .select("content_item_id")
+        .in("status", ["draft", "submitted", "in_review"])
+        .limit(2000);
+      const ids = new Set((draftVersions ?? []).map((v) => v.content_item_id));
+      metrics.pendingContentReviews = { status: "ok", value: ids.size };
+    } catch {
+      metrics.pendingContentReviews = { status: "unavailable" };
+    }
+  }
+
+  // Affiliate offer health.
+  if (has("offers.manage") || has("affiliates.manage") || has("products.read_internal")) {
+    metrics.activeOffers = await count(
+      head(
+        db.from("product_offers").select("id", { count: "exact", head: true })
+          .eq("offer_status", "active"),
+      ),
+    );
+    try {
+      const [{ data: activeProducts }, { data: linkedOffers }] = await Promise.all([
+        db.from("products").select("id").eq("lifecycle_status", "active"),
+        db.from("product_offers").select("product_id").not("affiliate_url", "is", null),
+      ]);
+      const linked = new Set((linkedOffers ?? []).map((o) => o.product_id));
+      metrics.missingAffiliateLinks = {
+        status: "ok",
+        value: (activeProducts ?? []).filter((p) => !linked.has(p.id)).length,
+      };
+    } catch {
+      metrics.missingAffiliateLinks = { status: "unavailable" };
+    }
+  }
+
+  // Recent affiliate clicks (7 days).
+  if (has("analytics.read") || has("affiliates.manage") || has("offers.manage")) {
+    const since = new Date(Date.now() - 7 * 86400000).toISOString();
+    metrics.recentClicks7d = await count(
+      head(
+        db.from("affiliate_click_events").select("id", { count: "exact", head: true })
+          .gte("clicked_at", since),
       ),
     );
   }

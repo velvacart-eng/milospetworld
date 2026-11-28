@@ -77,6 +77,18 @@ export default async function AdminDashboardPage() {
         <MetricCard label="Safety blocked" metric={m.products.safetyBlocked} href="/admin/safety" />
       </div>
 
+      {/* Content & commercial health */}
+      <h2 className="mb-3 font-heading text-sm font-semibold uppercase tracking-wide text-charcoal/50">
+        Content &amp; commercial
+      </h2>
+      <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <MetricCard label="Pending content reviews" metric={m.pendingContentReviews} href="/admin/review" />
+        <MetricCard label="Active offers" metric={m.activeOffers} href="/admin/affiliates" />
+        <MetricCard label="Missing affiliate links" metric={m.missingAffiliateLinks} href="/admin/affiliates" />
+        <MetricCard label="Clicks (7 days)" metric={m.recentClicks7d} href="/admin/analytics" />
+        <MetricCard label="Media awaiting approval" metric={m.mediaAwaitingApproval} href="/admin/media" />
+      </div>
+
       {/* Workflow metrics */}
       <h2 className="mb-3 font-heading text-sm font-semibold uppercase tracking-wide text-charcoal/50">
         Work queues
@@ -84,7 +96,6 @@ export default async function AdminDashboardPage() {
       <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         <MetricCard label="Open research tasks" metric={m.researchTasks} href="/admin/research" />
         <MetricCard label="Editorial in review" metric={m.pendingEditorial} href="/admin/editorial" />
-        <MetricCard label="Media awaiting approval" metric={m.mediaAwaitingApproval} href="/admin/media" />
         <MetricCard label="Approved affiliate programs" metric={m.approvedAffiliatePrograms} href="/admin/affiliates" />
         {m.aiBudget && (
           <div className="rounded-xl border border-border bg-white p-4 shadow-card">
@@ -104,6 +115,35 @@ export default async function AdminDashboardPage() {
             </p>
           </div>
         )}
+      </div>
+
+      {/* Management shortcuts */}
+      <h2 className="mb-3 font-heading text-sm font-semibold uppercase tracking-wide text-charcoal/50">
+        Manage
+      </h2>
+      <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        {(
+          [
+            ["Review & publish", "/admin/review", "Approve drafts, v2 updates, comparisons"],
+            ["Products", "/admin/products", "Add/edit products, offers, media"],
+            ["New product", "/admin/products/new", "Create a catalogue entry"],
+            ["Affiliates", "/admin/affiliates", "URLs, prices, CSV import/export"],
+            ["SEO", "/admin/seo", "Meta titles, descriptions, freshness"],
+            ["Media", "/admin/media", "Upload & approve images"],
+          ] as [string, string, string][]
+        ).map(([label, href, desc]) => (
+          <Link
+            key={href}
+            href={href}
+            className="group rounded-xl border border-border bg-white p-4 shadow-card transition-colors hover:border-primary/30"
+          >
+            <p className="flex items-center justify-between font-heading text-sm font-semibold text-charcoal group-hover:text-primary">
+              {label}
+              <ArrowRight className="h-3.5 w-3.5 text-charcoal/30 transition-transform group-hover:translate-x-0.5" />
+            </p>
+            <p className="mt-1 text-xs text-charcoal/50">{desc}</p>
+          </Link>
+        ))}
       </div>
 
       {/* Recent activity */}

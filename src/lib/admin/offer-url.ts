@@ -30,7 +30,8 @@ export function offerUrlHost(raw: string | null | undefined): string | null {
   try {
     const u = new URL(raw);
     if (u.protocol !== "https:") return null;
-    return u.hostname.toLowerCase();
+    // Normalise away a leading www. so amazon.com and www.amazon.com match.
+    return u.hostname.toLowerCase().replace(/^www\./, "");
   } catch {
     return null;
   }

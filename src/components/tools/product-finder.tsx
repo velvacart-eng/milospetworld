@@ -44,6 +44,44 @@ const BUDGETS = [
   { value: "unsure", label: "Not sure yet" },
 ] as const;
 
+/** Need → genuinely relevant published guides (verified slugs). */
+const NEED_GUIDES: Record<string, { title: string; href: string }[]> = {
+  mental_stimulation: [
+    { title: "How to keep your dog mentally stimulated", href: "/guides/how-to-keep-your-dog-mentally-stimulated" },
+    { title: "Best dog enrichment products", href: "/guides/best-dog-enrichment-products" },
+  ],
+  puppy_training: [
+    { title: "House training a puppy", href: "/guides/house-training-a-puppy-a-complete-guide" },
+    { title: "Best online puppy training programs", href: "/guides/best-online-puppy-training-programs" },
+    { title: "Essential puppy supplies", href: "/guides/essential-puppy-supplies-new-dog-owners" },
+  ],
+  chewing: [
+    { title: "Best toys for heavy chewers", href: "/guides/best-toys-for-heavy-chewers" },
+    { title: "How to choose safe dog toys", href: "/guides/how-to-choose-safe-dog-toys" },
+  ],
+  walking: [
+    { title: "How to stop leash pulling", href: "/guides/how-to-stop-leash-pulling-a-reward-based-approach" },
+    { title: "Dog walking essentials", href: "/guides/dog-walking-essentials" },
+    { title: "How to choose a no-pull harness", href: "/guides/how-to-choose-a-no-pull-dog-harness" },
+  ],
+  feeding: [
+    { title: "Best portable dog bowls & bottles", href: "/guides/best-portable-dog-bowls-and-bottles" },
+    { title: "Best slow feeder bowls", href: "/compare/best-slow-feeder-bowls-compared" },
+  ],
+  grooming: [
+    { title: "Essential dog grooming tools", href: "/guides/essential-dog-grooming-tools-for-home-use" },
+    { title: "Grooming tools for long-haired dogs", href: "/guides/grooming-tools-for-long-haired-dogs" },
+  ],
+  comfort: [
+    { title: "How to choose a comfortable dog bed", href: "/guides/how-to-choose-a-comfortable-dog-bed" },
+    { title: "Best dog beds compared", href: "/compare/best-dog-beds-compared" },
+  ],
+  travel: [
+    { title: "Dog travel essentials", href: "/guides/best-travel-gear-for-dogs" },
+    { title: "Car safety for dogs", href: "/journal/car-safety-for-dogs" },
+  ],
+};
+
 const STEPS = [
   { key: "size", title: "What size is your dog?", hint: "Approximate adult weight" },
   { key: "age", title: "How old is your dog?", hint: "Life stage helps match products" },
@@ -180,28 +218,69 @@ export function ProductFinder({ products }: { products: FinderProduct[] }) {
     setResults(null);
   }
 
+  function modify() {
+    // Keep every answer, jump back to the last step so selections can be tweaked.
+    setResults(null);
+    setStep(STEPS.length - 1);
+  }
+
   if (results) {
+    const needGuides = answers.need ? NEED_GUIDES[answers.need] ?? [] : [];
+    const topMatches = results.slice(0, 3);
+    const alternatives = results.slice(3);
     return (
       <div>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-2xl font-black text-charcoal">Your matches</h2>
-          <button
-            type="button"
-            onClick={restart}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
-          >
-            <RotateCcw className="size-4" aria-hidden /> Start over
-          </button>
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={modify}
+              className="text-sm font-semibold text-primary hover:underline"
+            >
+              Change answers
+            </button>
+            <button
+              type="button"
+              onClick={restart}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+            >
+              <RotateCcw className="size-4" aria-hidden /> Start over
+            </button>
+          </div>
         </div>
         <p className="mt-2 text-sm text-muted-foreground">
           Matched from {products.length} reviewed products using your answers. Every pick links
           to a full editorial assessment.
         </p>
-        <div className="mt-6 grid gap-5 lg:grid-cols-2">
-          {results.map((r) => (
+        <h3 className="mt-6 text-sm font-bold uppercase tracking-wider text-charcoal/60">Best matches</h3>
+        <div className="mt-3 grid gap-5 lg:grid-cols-2">
+          {topMatches.map((r) => (
             <ResultCard key={r.product.id} result={r} />
           ))}
         </div>
+        {alternatives.length > 0 && (
+          <>
+            <h3 className="mt-8 text-sm font-bold uppercase tracking-wider text-charcoal/60">Also consider</h3>
+            <div className="mt-3 grid gap-5 lg:grid-cols-2">
+              {alternatives.map((r) => (
+                <ResultCard key={r.product.id} result={r} />
+              ))}
+            </div>
+          </>
+        )}
+        {needGuides.length > 0 && (
+          <div className="mt-8 rounded-[var(--radius-card)] border border-border bg-white p-5">
+            <h3 className="font-bold text-charcoal">Keep reading</h3>
+            <div className="mt-3 flex flex-wrap gap-3 text-sm font-semibold">
+              {needGuides.map((g) => (
+                <Link key={g.href} href={g.href} className="text-primary hover:underline">
+                  {g.title} →
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
         <div className="mt-8 rounded-[var(--radius-card)] border border-border bg-white p-5">
           <h3 className="font-bold text-charcoal">Want to browse differently?</h3>
           <div className="mt-3 flex flex-wrap gap-3 text-sm font-semibold">

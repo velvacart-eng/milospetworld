@@ -2,6 +2,33 @@ import Link from "next/link";
 import { Heading } from "@/components/ui/heading";
 import type { PublicContent } from "@/lib/db/catalogue";
 
+/** URL-safe anchor id for a markdown heading — shared by TOC and renderer. */
+export function slugifyHeading(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .trim()
+    .replace(/[\s_]+/g, "-")
+    .replace(/-+/g, "-")
+    .slice(0, 80);
+}
+
+/** Extracts h2/h3 headings for the table of contents. */
+export function extractToc(markdown: string): { id: string; text: string; level: number }[] {
+  const seen = new Map<string, number>();
+  const out: { id: string; text: string; level: number }[] = [];
+  for (const line of markdown.split("\n")) {
+    const m = line.match(/^(#{2,3})\s+(.+)$/);
+    if (!m) continue;
+    const raw = m[2]!.replace(/\*\*|\*/g, "").trim();
+    const base = slugifyHeading(raw) || "section";
+    const n = seen.get(base) ?? 0;
+    seen.set(base, n + 1);
+    out.push({ id: n === 0 ? base : `${base}-${n + 1}`, text: raw, level: m[1]!.length });
+  }
+  return out;
+}
+
 /**
  * Renders a published content item's body. Markdown is rendered as safe
  * structured text (no raw HTML) until a full renderer is adopted.
@@ -13,12 +40,24 @@ export function renderMarkdownBlocks(markdown: string) {
     if (lines.every((l) => /^#{1,4}\s+/.test(l))) {
       return lines.map((l, j) => {
         const level = Math.min(l.match(/^#+/)![0].length + 1, 4) as 2 | 3 | 4;
+        const text = l.replace(/^#+\s+/, "");
         return (
-          <Heading key={`${i}-${j}`} level={level} className="mt-8">
-            {inline(l.replace(/^#+\s+/, ""))}
+          <Heading key={`${i}-${j}`} level={level} className="mt-8" id={slugifyHeading(text.replace(/\*\*|\*/g, ""))}>
+            {inline(text)}
           </Heading>
         );
       });
+    }
+    if (lines.every((l) => /^>\s?/.test(l))) {
+      return (
+        <aside key={i} className="mt-5 rounded-[var(--radius-card)] border border-primary/25 bg-primary-soft/50 px-5 py-4">
+          {lines.map((l, j) => (
+            <p key={j} className="text-sm leading-relaxed text-charcoal/85">
+              {inline(l.replace(/^>\s?/, ""))}
+            </p>
+          ))}
+        </aside>
+      );
     }
     if (lines.every((l) => /^[-*]\s+/.test(l))) {
       return (
@@ -115,9 +154,31 @@ export function ContentArticle({ content }: { content: PublicContent }) {
             ` · Editorial version ${content.version_number}`}
         </p>
       </header>
-      {content.body_markdown && (
-        <div className="mt-8">{renderMarkdownBlocks(content.body_markdown)}</div>
-      )}
+      {content.body_markdown && (() => {
+        const toc = extractToc(content.body_markdown);
+        return (
+          <>
+            {toc.length >= 3 && (
+              <nav aria-label="Table of contents" className="mt-8 rounded-[var(--radius-card)] border border-border bg-white p-5">
+                <p className="text-xs font-bold uppercase tracking-wider text-primary">In this article</p>
+                <ul className="mt-3 grid gap-1.5 sm:grid-cols-2">
+                  {toc.map((h) => (
+                    <li key={h.id}>
+                      <a
+                        href={`#${h.id}`}
+                        className={`block text-sm text-charcoal/80 hover:text-primary hover:underline ${h.level === 3 ? "pl-4" : "font-semibold"}`}
+                      >
+                        {h.text}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
+            <div className="mt-8">{renderMarkdownBlocks(content.body_markdown)}</div>
+          </>
+        );
+      })()}
     </article>
   );
 }
