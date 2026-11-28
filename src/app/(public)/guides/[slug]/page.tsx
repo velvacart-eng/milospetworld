@@ -8,6 +8,7 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { ContentArticle } from "@/components/content/content-article";
 import { categoryImages } from "@/config/assets";
 import { licensedPhotosEnabled } from "@/lib/media";
+import { guideCover } from "@/lib/guide-art";
 import { createPublicDbClient } from "@/lib/db/client";
 import { isSupabaseConfigured } from "@/lib/env";
 import { getContentBySlug } from "@/lib/db/catalogue";
@@ -50,8 +51,7 @@ export default async function GuidePage({ params }: { params: Params }) {
   const content = await load(slug);
   if (!content) notFound();
   const ctx = GUIDE_CONTEXT[slug];
-  const cover =
-    ctx && licensedPhotosEnabled() ? categoryImages[ctx.categorySlug] : null;
+  const cover = guideCover(slug);
   return (
     <Section className="pt-10">
       <Container>

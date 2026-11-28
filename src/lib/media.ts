@@ -7,6 +7,10 @@ import { getEnv } from "@/lib/env";
  * callers fall back to the branded placeholder.
  */
 export function publicStorageUrl(bucket: string | null | undefined, path: string | null | undefined) {
+  // Local editorial graphics (public/graphics/...) ship in the repo — a path
+  // starting with "/" is already a public URL and needs no storage bucket.
+  // This is how GRAPHICS_MANIFEST.json assets integrate without new infra.
+  if (path?.startsWith("/")) return path;
   if (!bucket || !path) return null;
   try {
     const base = getEnv().NEXT_PUBLIC_SUPABASE_URL;

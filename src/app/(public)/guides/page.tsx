@@ -12,9 +12,7 @@ import { isSupabaseConfigured } from "@/lib/env";
 import { GUIDE_KINDS } from "@/lib/db/home";
 import type { ArticleCardData } from "@/components/content/article-card";
 import { pageMetadata } from "@/lib/seo";
-import { categoryImages } from "@/config/assets";
-import { GUIDE_CONTEXT } from "@/config/guide-context";
-import { licensedPhotosEnabled } from "@/lib/media";
+import { guideCover } from "@/lib/guide-art";
 
 export const revalidate = 300;
 
@@ -29,9 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 function coverFor(slug: string): string | null {
-  if (!licensedPhotosEnabled()) return null;
-  const ctx = GUIDE_CONTEXT[slug];
-  return ctx ? (categoryImages[ctx.categorySlug] ?? null) : null;
+  return guideCover(slug);
 }
 
 async function listGuides(): Promise<ArticleCardData[]> {

@@ -1,0 +1,334 @@
+{
+ "petmate-replendish-gravity-feeder": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://www.petmate.com/product/replendish-gravity-feeder",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27 from official manufacturer page. CLAIMS: gravity feed, BPA-free, large capacity options. LIMITATIONS: free-feeding only — no portion control; not for wet food; some dogs learn to tip it. SAFETY: secure on flat surface; clean regularly; monitor for mold in humid climates. RECALL: none known; verify.\nRECALL CHECK 2026-11-27: No matching CPSC/HC recall found via web search of recall databases. Scope: US/CA; re-verify before publish.\nDIRECT CHECK 2026-11-27: full official CPSC recall dataset (recalls_recall_listing.csv, 10,407 records, cpsc.gov/s3fs-public) grepped for brand+product names — ZERO matches for all priority products. Supersedes aggregator checks."
+  }
+ ],
+ "zak-george-dog-training": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://zakgeorge.com",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27. CLAIMS (official pages, 2026-11-27): free course, 30 video lessons, no card required, hosted by Pupford (app + web). IMPORTANT: this is a FREE course, not a paid product — listed for completeness of the digital catalogue; not monetizable as a standalone offer. SAFETY: reward-based per publisher. RECALL: n/a digital."
+  },
+  {
+   "type": "manufacturer_page",
+   "url": "https://www.zakgeorge.com",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27. CLAIMS: free intro content + paid programs, video-based, broad topic coverage. LIMITATIONS: marketing-heavy funnel; paid tier required for full curriculum; self-directed (no feedback). SAFETY: reward-based methods per publisher. RECALL: n/a digital.\nRECALL CHECK 2026-11-27: n/a — digital product, no physical-goods recall surface. Identity verified: Zak George's Dog Training offers free intro content + paid programs/courses (zakgeorge.com); editorial must distinguish free vs paid tiers."
+  }
+ ],
+ "chuckit-indoor-roller": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://chuckit.com/products/indoor-roller",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27. CLAIMS (official site, 2026-11-27): indoor-safe ball, compact launcher, retrieves under furniture. LIMITATIONS: indoor space still required; ball is small — supervision needed for chewers. SAFETY: supervise; inspect ball. RECALL: no CPSC/HC records found 2026-11-27 sweep. AFFILIATE: pending — check Chewy/Amazon/CZS."
+  }
+ ],
+ "kong-wubba": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://www.kongcompany.com/products/wubba",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27. CLAIMS (official site, 2026-11-27): natural rubber, erratic bounce, internal squeaker, multiple sizes. LIMITATIONS: squeaker is a failure point (dogs extract it); bounce unpredictability isn't for every dog. SAFETY: supervise; squeaker ingestion risk if extracted. RECALL: no CPSC/HC records found 2026-11-27 sweep. AFFILIATE: pending — KONG via Amazon/Chewy."
+  }
+ ],
+ "k-and-h-cooling-pet-bed": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://khpet.com/products/cooling-pet-pads",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27 from official manufacturer page. CLAIMS: pressure-activated cooling, no power needed, water-resistant. LIMITATIONS: effectiveness depends on ambient temperature — not a substitute for AC in extreme heat; dogs may ignore it initially. SAFETY: keep indoors/covered area; clean with damp cloth; don't machine wash gel core. RECALL: none known; verify.\nRECALL CHECK 2026-11-27: No K&H Pet Products recalls found in CPSC database (secondary review). Scope: US; re-verify before publish."
+  },
+  {
+   "type": "manufacturer_page",
+   "url": "https://khpet.com",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27. CLAIMS (official site, 2026-11-27): elevated cot with refillable cooling center, mesh top for airflow, holds up to 200 lbs, indoor/outdoor. PRICE: ~$59.98 (marked down from $93.99). LIMITATIONS: cooling pack needs freezing/recharging; effectiveness depends on ambient conditions; not a substitute for AC in extreme heat. SAFETY: elevated design keeps pets off hot ground; mesh center breathable. RECALL: no CPSC/HC records found 2026-11-27. AFFILIATE: pending — K&H via Chewy/Amazon."
+  }
+ ],
+ "fenzi-dog-sports-academy": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://www.fenzidogsportsacademy.com",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27. CLAIMS (official site + FAQ, 2026-11-27): 30+ classes per term, 6-week and 3-week sessions, Bronze $65 / Silver $130 / Gold $260 access tiers, webinars $19.95, workshops $29.95–$39.95, library pass 1 year. LIMITATIONS: premium pricing; cohort schedule means waiting for enrollment windows; feedback tier gates instructor input. SAFETY: force-free, science-based instruction per academy. RECALL: n/a digital. AFFILIATE: direct program pending verification."
+  }
+ ],
+ "dunbar-academy": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://www.dunbaracademy.com",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27. CLAIMS: vet-authored curriculum, subscription video library. LIMITATIONS: subscription cost; content skews toward puppies/adolescents; no physical materials. SAFETY: training methods are reward-based per publisher. RECALL: n/a digital. NOTE: ongoing subscription — disclose cost in editorial.\nRECALL CHECK 2026-11-27: n/a — digital subscription product, no physical-goods recall surface. Identity verified: Dunbar Academy is a paid subscription video library by Dr. Ian Dunbar (dunbaracademy.com)."
+  }
+ ],
+ "lickimat": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://www.lickimat.com/products/classic",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27. CLAIMS (official site, 2026-11-27): food-grade silicone/TPE versions, textured surface, freezer-safe, promotes licking which is naturally calming. LIMITATIONS: silicone versions less durable than TPE; needs supervision with sticky foods. SAFETY: food-grade materials; clean regularly. RECALL: no CPSC/HC records found 2026-11-27 for LickiMat. AFFILIATE: pending — check Chewy/brand program."
+  }
+ ],
+ "trixie-activity-flip-board": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://www.trixie.de/en/43167-two-in-one-activity-flip-board.html",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27. CLAIMS (official product page, 2026-11-27): two-in-one design (flip for alternate challenges), plastic construction, treat-hiding compartments. LIMITATIONS: plastic durability; intermediate difficulty — not for complete beginners or destruction-prone chewers. SAFETY: supervise; plastic pieces can break. RECALL: no CPSC/HC records found 2026-11-27 sweep. AFFILIATE: pending — check Chewy/Amazon."
+  }
+ ],
+ "ruffwear-front-range-harness": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://ruffwear.com/products/dog-gear/harnesses/front-range",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27 from official manufacturer page. CLAIMS: padded straps, dual clip points, reflective trim, handle. LIMITATIONS: fit varies by body type — measure carefully; not crash-tested for car travel. SAFETY: two-finger fit rule; check for rub points; never leave on unsupervised dog. RECALL: none known; verify.\nRECALL CHECK 2026-11-27: No matching CPSC/HC recall found via web search of recall databases. Scope: US/CA; re-verify before publish.\nDIRECT CHECK 2026-11-27: full official CPSC recall dataset (recalls_recall_listing.csv, 10,407 records, cpsc.gov/s3fs-public) grepped for brand+product names — ZERO matches for all priority products. Supersedes aggregator checks."
+  }
+ ],
+ "petsafe-healthy-pet-simply-feed": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://petsafe.net/products/healthy-pet-simply-feed",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27 from official manufacturer page. CLAIMS: scheduled feeding, portion accuracy, slow-feed option, easy-clean bowl. LIMITATIONS: kibble only (not wet food); portions approximate; power/battery backup varies by model. SAFETY: clean hopper regularly; secure power; place away from chewing. RECALL: none known; verify.\nRECALL CHECK 2026-11-27: No US or Canada recall found as of 2026-11-16 (checkedlab, CPSC SaferProducts + Health Canada open data). Scope: US/CA; re-verify before publish."
+  },
+  {
+   "type": "manufacturer_page",
+   "url": "https://www.petsafe.com",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27. CLAIMS (official site, 2026-11-27): automatic feeder, up to 12 meals/day, portions 1/8–4 cups, 24-cup capacity, Slow Feed mode spreads meals over 15 min, pet-proof dispenser, conveyor anti-jam, dishwasher-safe parts. PRICE: $95.99 (was $149.99). LIMITATIONS: indoor use only; dry/semi-moist kibble up to 3/4in — no raw/wet food; requires D-cell batteries or adapter; occasional jams reported. SAFETY: BPA-free plastic; scheduled feeding helps weight management. RECALL: no CPSC/HC records found 2026-11-27. AFFILIATE: pending — PetSafe via Chewy/Impact/Amazon."
+  }
+ ],
+ "west-paw-toppl": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://westpaw.com/products/toppl",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27. CLAIMS (official site, 2026-11-27): Zogoflex material — durable, floatable, dishwasher-safe, non-toxic, recyclable #7. Sizes for all dogs. LIMITATIONS: super-chewers may destroy any toy; not a substitute for training. SAFETY: non-toxic per manufacturer; supervise play. RECALL: no CPSC/HC records found 2026-11-27 sweep for West Paw Toppl. AFFILIATE: pending — no program confirmed."
+  }
+ ],
+ "fi-series-3-gps-collar": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://www.tryfi.com/products/fi-collar",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27 from official manufacturer page. CLAIMS: GPS tracking, activity metrics, long battery, LTE escape alerts. LIMITATIONS: subscription required (~$19/mo or $99/yr after hardware); coverage depends on AT&T network; not a substitute for ID tag. SAFETY: collar fit per size chart; remove for rough play; monitor battery. RECALL: none known; verify. NOTE: ongoing cost — editorial must disclose.\nRECALL CHECK 2026-11-27: FDA recall Sept 2026 affects Fi SUPPLEMENTS (Salmonella), NOT the Fi Series 3 collar — different product line; no collar recall found. Note: supplement recall is brand-level context for editorial. Scope: US; re-verify before publish."
+  },
+  {
+   "type": "manufacturer_page",
+   "url": "https://shop.tryfi.com",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27. CLAIMS (official + reviews, 2026-11-27): GPS/GLONASS/Galileo + LTE-M (AT&T), Safe Zone geofencing, Lost Dog Mode, activity/walk tracking, ~1-month battery with base, IP68. PRICE: collar from ~$99–$102 + mandatory subscription ($19.99/mo or prepaid $99/6mo, $189/yr, $339/2yr) + $20 activation. LIMITATIONS: US-only (AT&T network); subscription is mandatory for tracking; no training features (no beep/vibrate/light); walk-tracking quirks reported. SAFETY: collar-mounted tracker — ensure proper fit, monitor skin. RECALL: no CPSC/HC records found 2026-11-27. AFFILIATE: pending — Fi program via network TBD."
+  }
+ ],
+ "spiritdog-training": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://spiritdogtraining.com",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27. CLAIMS (official site + independent reviews, 2026-11-27): courses $9–$149 single, bundles $197–$997 one-time, lifetime access, 30-day money-back guarantee, 148k+ students claimed, video submission for instructor feedback. LIMITATIONS: à la carte pricing fragments the curriculum; marketing claims unverifiable. SAFETY: explicitly force-free per publisher and reviews — no shock/prong content. RECALL: n/a digital. AFFILIATE: no public affiliate program found — pending."
+  }
+ ],
+ "petsafe-easy-walk-harness": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://www.petsafe.net/easy-walk-harness",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27. CLAIMS (official site, 2026-11-27): front-clip attachment redirects pulling, chest strap disperses pressure, quick-snap buckles, machine washable. LIMITATIONS: fit is critical — poor fit causes rubbing or escape; some dogs learn to forge ahead anyway; not a training substitute. SAFETY: properly fitted front-clip harness reduces tracheal pressure vs collar. RECALL: no CPSC/HC records found 2026-11-27. AFFILIATE: pending — PetSafe via Chewy/Impact likely."
+  }
+ ],
+ "petsafe-gentle-leader-headcollar": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://petsafe.net/products/gentle-leader-headcollar",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27 from official manufacturer page. CLAIMS: reduces pulling via head control, nose loop + neck strap, trainer-recommended design. LIMITATIONS: needs desensitization (days-weeks); can be misused as correction; not for dogs with neck/spinal issues without vet guidance. SAFETY: fit two fingers under straps; supervise first uses; never attach leash to collar with headcollar. RECALL: none known; verify.\nRECALL CHECK 2026-11-27: No matching CPSC/HC recall found via web search of recall databases. Scope: US/CA; re-verify before publish.\nDIRECT CHECK 2026-11-27: full official CPSC recall dataset (recalls_recall_listing.csv, 10,407 records, cpsc.gov/s3fs-public) grepped for brand+product names — ZERO matches for all priority products. Supersedes aggregator checks."
+  }
+ ],
+ "woofz": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://woofz.com",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27. CLAIMS (App Store listing + official support, 2026-11-27): bite-sized lessons, breed/goal customization, progress tracking; subscriptions weekly (~$7.99–$11.99 w/ trial), quarterly ~$29.99–$49.99, yearly ~$29.99–$59.99 (prices vary by region/promo). LIMITATIONS: app-store subscription pricing is opaque and varies; depth is lighter than dedicated courses; requires consistent phone use. SAFETY: positive-reinforcement curriculum per app description. RECALL: n/a digital. AFFILIATE: program pending verification."
+  }
+ ],
+ "kong-classic-dog-toy": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://www.kongcompany.com/products/dog-toys/classic",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27 from official manufacturer page. CLAIMS: durable natural rubber, stuffable, bounce/fetch use, freezer-safe. LIMITATIONS: not indestructible — aggressive chewers can damage it; size must match dog. SAFETY: supervise play; discard if pieces break off; avoid for dogs that swallow large chunks. RECALL: no known CPSC recall as of review; verify before publish. SIZE: select by weight chart on official page.\nRECALL CHECK 2026-11-27: No CPSC/Health Canada match for KONG Classic Dog Toy (checkedlab recall check, CPSC SaferProducts + HC open data). Scope: US/CA consumer-product recalls only; not exhaustive — re-verify at cpsc.gov before publish.\nDIRECT CHECK 2026-11-27: full official CPSC recall dataset (recalls_recall_listing.csv, 10,407 records, cpsc.gov/s3fs-public) grepped for brand+product names — ZERO matches for all priority products. Supersedes aggregator checks."
+  }
+ ],
+ "petsafe-clik-r-clicker": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://petsafe.net/products/clicker-training",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27 from official manufacturer page. CLAIMS: consistent click sound, durable, beginner-friendly. LIMITATIONS: requires correct timing/technique — pair with treats; some dogs startle at loud clicks. SAFETY: none significant; training aid only. RECALL: none known; verify.\nRECALL CHECK 2026-11-27: No matching CPSC/HC recall found via web search of recall databases. Scope: US/CA; re-verify before publish.\nDIRECT CHECK 2026-11-27: full official CPSC recall dataset (recalls_recall_listing.csv, 10,407 records, cpsc.gov/s3fs-public) grepped for brand+product names — ZERO matches for all priority products. Supersedes aggregator checks."
+  }
+ ],
+ "nina-ottosson-dog-brick": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://www.ninaottosson.com/collections/dog-brick",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27. CLAIMS (official site, 2026-11-27): puzzle design with movable bricks, food-safe plastic, multiple difficulty via brick placement. LIMITATIONS: not for unsupervised use; plastic construction less durable than rubber. SAFETY: supervise play; remove small parts for aggressive chewers. RECALL: no CPSC/HC records found 2026-11-27. AFFILIATE: pending — Outward Hound distributes in US; check program."
+  }
+ ],
+ "k-and-h-orthopedic-bolster-bed": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://khpet.com",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27. CLAIMS (official site, 2026-11-27): elevated cot with removable plush bolster, waterproof heavy-denier fabric, mesh center, holds up to 200 lbs, removable washable cover, from $44.95. LIMITATIONS: it's an elevated cot, not a traditional foam orthopedic bed — dogs needing deep joint support may prefer memory foam; bolster is for security not orthopedic support. SAFETY: elevated keeps off cold/hot ground; non-skid feet. RECALL: no CPSC/HC records found 2026-11-27. AFFILIATE: pending — K&H via Chewy/Amazon."
+  },
+  {
+   "type": "manufacturer_page",
+   "url": "https://khpet.com/products/orthopedic-bolster-beds",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27 from official manufacturer page. CLAIMS: orthopedic cushioning, bolster design, washable cover. LIMITATIONS: cover zippers can fail with chewers; foam may flatten over years; spot-clean bolster if cover non-removable on some models. SAFETY: check foam integrity; wash cover regularly; keep away from aggressive chewers unsupervised. RECALL: none known; verify.\nRECALL CHECK 2026-11-27: No K&H Pet Products recalls found in CPSC database (secondary review). K&H heated beds category note: unrelated 2010/2012 recalls were other brands. Scope: US; re-verify before publish."
+  }
+ ],
+ "pupford-academy": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://pupford.com",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27. CLAIMS (official pages, 2026-11-27): 20+ courses, positive reinforcement, app + web, monthly/yearly/lifetime plans — Academy+ Lifetime listed at $99.99 (was $199.99). Free tier includes 30 Day Perfect Pup with Zak George. LIMITATIONS: subscription/membership framing; 'Pupford Promise' is reach-out support, not a numbered refund window. SAFETY: reward-based per publisher. RECALL: n/a digital. AFFILIATE: creator/affiliate program via Lasso (~15% reported, 14-day cookie — third-party, unverified)."
+  }
+ ],
+ "kong-flyer": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://www.kongcompany.com/products/flyer",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27. CLAIMS (official site, 2026-11-27): natural rubber construction, aerodynamic flight, skips on land, floats for water play, multiple sizes/colors. LIMITATIONS: small sizes are chewable; disc flight requires some throwing skill. SAFETY: supervise; natural rubber non-toxic. RECALL: no CPSC/HC records found 2026-11-27 sweep. AFFILIATE: pending — KONG via Amazon/Chewy."
+  }
+ ],
+ "outward-hound-fun-feeder-slo-bowl": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://outwardhound.com/products/fun-feeder-slo-bowl",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27 from official manufacturer page. CLAIMS: slows eating, maze design, food-safe silicone/plastic, dishwasher safe. LIMITATIONS: some dogs lose interest or flip it; kibble size matters — very small kibble can spill; not for wet food. SAFETY: supervise first uses; clean regularly; choose size by dog. RECALL: none known; verify.\nRECALL CHECK 2026-11-27: No US or Canada recall found as of 2026-11-16 (checkedlab, CPSC SaferProducts + Health Canada open data). Also verified BPA/PVC/lead/phthalate-free claim on maker page. Scope: US/CA; re-verify before publish.\nDIRECT CHECK 2026-11-27: full official CPSC recall dataset (recalls_recall_listing.csv, 10,407 records, cpsc.gov/s3fs-public) grepped for brand+product names — ZERO matches for all priority products. Supersedes aggregator checks."
+  }
+ ],
+ "chuckit-ultra-ball-launcher": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://chuckit.com/products/ultra-ball-launcher",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27. CLAIMS (official site, 2026-11-27): launcher + Ultra Ball included, durable thermoplastic rubber ball, hands-free throwing. LIMITATIONS: outdoor use mainly; ball is small enough to be a choking hazard for power chewers who destroy it; requires open space. SAFETY: supervise play; inspect ball regularly. RECALL: no CPSC/HC records found 2026-11-27 sweep. AFFILIATE: pending — check Chewy/Amazon/CZS programs."
+  }
+ ],
+ "doggy-dan-online-trainer": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://theonlinedogtrainer.com",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27. CLAIMS (official site + reviews, 2026-11-27): 300+ videos, forum access, Dog Calming Code, SPCA promotion reported. PRICE: ~$1 trial then ~$27–37/mo or ~$147–198/yr depending on source/date. LIMITATIONS: 'Amichien Bonding'/pack-leader ('alpha') framing — dominance-adjacent philosophy; upsell-heavy funnel per reviews; trainer certifications not prominently listed. SAFETY: no force tools advertised, but pack-leader ideology is scientifically contested — flag for editorial caution. RECALL: n/a digital. AFFILIATE: no public affiliate program found — pending."
+  }
+ ],
+ "brain-training-for-dogs": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://braintraining4dogs.com",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27. Official affiliates page confirms ClickBank vendor ID brainydogs, hoplink format https://<username>.brainydogs.hop.clickbank.net/, 75% commission, 60-day guarantee. Caveat: ClickBank marketplace XML feeds show the listing as possibly delisted (~2026) — owner MUST verify the offer is still active inside their ClickBank account before generating hoplinks."
+  }
+ ],
+ "kong-wobbler": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://www.kongcompany.com/products/wobbler",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27. CLAIMS (official site, 2026-11-27): natural rubber, unpredictable wobble action, treats dispensed through bottom hole, multiple sizes/colors. LIMITATIONS: rubber can be destroyed by power chewers; treats must be sized to the opening. SAFETY: supervise play; natural rubber non-toxic. RECALL: no CPSC/HC records found 2026-11-27 for Wobbler. AFFILIATE: KONG products likely covered by Amazon/Chewy programs — pending."
+  }
+ ],
+ "kurgo-tru-fit-smart-harness": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://www.kurgo.com",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27. CLAIMS (official site, 2026-11-27): five adjustment points for near-custom fit, front+back leash attachments, padded chest plate disperses kinetic energy, ripstop fabric, 10-inch seat-belt loop; Enhanced Strength version is crash-tested to 75 lbs. PRICE: $17.52–$42.99 by version/size. LIMITATIONS: seat-belt loop is not crash-tested on base model (Enhanced Strength is); fit still requires measuring. SAFETY: padded chest reduces tracheal pressure; crash-tested variant for car travel. RECALL: no CPSC/HC records found 2026-11-27. AFFILIATE: pending — Kurgo via Chewy/Amazon."
+  },
+  {
+   "type": "manufacturer_page",
+   "url": "https://kurgo.com/products/tru-fit-smart-harness",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27 from official manufacturer page. CLAIMS: 5-point adjustment, crash-test certified (with tether), dual leash clips. LIMITATIONS: car-safety rating applies only with approved restraint system; sizing runs snug — measure. SAFETY: use only approved restraints in vehicles; inspect webbing regularly. RECALL: none known; verify.\nRECALL CHECK 2026-11-27: No matching CPSC/HC recall found via web search of recall databases. Scope: US/CA; re-verify before publish."
+  }
+ ],
+ "k9-of-mine-30-things": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://k9ofmine.thinkific.com/pages/30-things-clickbank",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27. Official course pages confirm 30 video lessons/5 modules/8 quizzes, one-time purchase, lifetime access. PRICE DISCREPANCY: Thinkific storefront lists $49.99 while k9ofmine.com sales page states $99 single payment — verify checkout price at purchase. Instructor: Kayla Fratt, Certified Dog Behavior Consultant (CDBC, IAABC). ClickBank vendor ID not publicly confirmed — locate inside ClickBank marketplace."
+  }
+ ],
+ "three-lost-dogs-academy": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://3lostdogsacademy.com/join-the-academy/",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27. CLAIMS (official join page, 2026-11-27): full library of step-by-step courses + workshop replays, Puppy Survival School (10 courses), twice-monthly live group coaching on Zoom, private trainer forums, $147/year recurring, 60-day money-back guarantee. LIMITATIONS: subscription model; content depth varies; forum-based feedback not 1:1. SAFETY: explicitly reward-based ('real-life rewards, not just treats'); positive-reinforcement approach per site. RECALL: n/a digital. AFFILIATE: direct program pending verification."
+  }
+ ],
+ "dogmantics-academy": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://academy.dogmantics.com",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27. CLAIMS (official academy pages, 2026-11-27): self-study courses $15–$99 (puppy training $65, leash walking $85, relationship basics $15), 43-min relationship presentation, progressive reinforcement training manifesto. LIMITATIONS: à-la-carte pricing adds up; no live cohort for most courses; some advanced topics better suited to in-person work. SAFETY: explicitly non-aversive — 'no physical or psychological intimidation' per founder's published manifesto. RECALL: n/a digital. AFFILIATE: direct program pending verification — no public commission terms confirmed."
+  }
+ ],
+ "chuckit-ultra-ball": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://chuckit.com/products/ultra-ball",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27 from official manufacturer page. CLAIMS: durable rubber, launcher-compatible, high bounce. LIMITATIONS: not for aggressive chewers left unsupervised; water-friendly but not a floating toy. SAFETY: inspect for cracks; discard if damaged; size to dog. RECALL: none known; verify. NOTE: launcher sold separately.\nRECALL CHECK 2026-11-27: No matching CPSC/HC recall found via web search of recall databases. Scope: US/CA; re-verify before publish.\nDIRECT CHECK 2026-11-27: full official CPSC recall dataset (recalls_recall_listing.csv, 10,407 records, cpsc.gov/s3fs-public) grepped for brand+product names — ZERO matches for all priority products. Supersedes aggregator checks."
+  }
+ ],
+ "hertzko-self-cleaning-slicker-brush": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://hertzko.com/products/self-cleaning-slicker-brush",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27 from official manufacturer page. CLAIMS: self-cleaning mechanism, fine wire pins, ergonomic grip. LIMITATIONS: bristle firmness may be too strong for thin/sensitive coats; not a de-shedding rake. SAFETY: gentle strokes only; avoid pressing pins into skin; clean regularly. RECALL: none known; verify.\nRECALL CHECK 2026-11-27: No matching CPSC/HC recall found via web search of recall databases. Scope: US/CA; re-verify before publish.\nDIRECT CHECK 2026-11-27: full official CPSC recall dataset (recalls_recall_listing.csv, 10,407 records, cpsc.gov/s3fs-public) grepped for brand+product names — ZERO matches for all priority products. Supersedes aggregator checks."
+  }
+ ],
+ "k9-training-institute": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://k9ti.org",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27. CLAIMS (official pages, 2026-11-27): 10-week masterclass, weekly live Q&A, bonus classes, 90-day money-back guarantee. PRICE: $297 basic / $387 premium / $687 deluxe (one-time or monthly options). LIMITATIONS: high-ticket funnel with long sales page; 'extremely high-converting' affiliate marketing is a red flag for hype; methods detail limited publicly. SAFETY: claims positive methods; verify before recommending to reactive dogs. RECALL: n/a digital. AFFILIATE: in-house program 35–50% referral fee per k9ti.org/affiliate-program."
+  }
+ ],
+ "outward-hound-hide-a-squirrel": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://outwardhound.com/products/hide-a-squirrel",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27 from official manufacturer page. CLAIMS: mental enrichment, adjustable difficulty (levels 1-4), replaceable squeakers. LIMITATIONS: plush — not for destructive chewers; squirrels can be lost (spares sold separately). SAFETY: supervise; remove if fabric tears; squeakers are choking hazards if extracted. RECALL: none known; verify. HANDS-ON: none yet — assessment pending.\nRECALL CHECK 2026-11-27: No matching CPSC/HC recall found via web search of recall databases. Manufacturer publishes chew-toy safety guidance (outwardhound.com/safety). Scope: US/CA; re-verify before publish.\nDIRECT CHECK 2026-11-27: full official CPSC recall dataset (recalls_recall_listing.csv, 10,407 records, cpsc.gov/s3fs-public) grepped for brand+product names — ZERO matches for all priority products. Supersedes aggregator checks."
+  }
+ ],
+ "four-paws-nail-clippers": [
+  {
+   "type": "manufacturer_page",
+   "url": "https://www.fourpawspet.com/products/nail-care",
+   "rel": "primary",
+   "notes": "Retrieved 2026-11-27 from official manufacturer page. CLAIMS: angled blade design, safety stop, scissor action. LIMITATIONS: requires steady technique; dogs with black nails need careful trimming to the quick; not for giant breeds' thick nails without larger trimmer. SAFETY: styptic powder on hand; trim small amounts frequently; if unsure use grinder or groomer. RECALL: none known; verify.\nRECALL CHECK 2026-11-27: No matching CPSC/HC recall found via web search of recall databases. Scope: US/CA; re-verify before publish.\nDIRECT CHECK 2026-11-27: full official CPSC recall dataset (recalls_recall_listing.csv, 10,407 records, cpsc.gov/s3fs-public) grepped for brand+product names — ZERO matches for all priority products. Supersedes aggregator checks."
+  }
+ ]
+}
