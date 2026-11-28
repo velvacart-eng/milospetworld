@@ -1,0 +1,1969 @@
+{
+  "generatedAt": "2026-11-28T12:24:04.394Z",
+  "base": "https://milospetworld.vercel.app",
+  "products": [
+    {
+      "id": "dfe81134-cfc0-4e55-83f8-b55a0983902a",
+      "slug": "three-lost-dogs-academy",
+      "name": "3 Lost Dogs Academy",
+      "product_type": "digital",
+      "short_description": "Membership dog-training academy from trainers Erin and Jake — full course library including Puppy Survival School, recall and loose-leash programs, live Q&A calls, and private forums. $147/year.",
+      "summary": "Membership dog-training academy from trainers Erin and Jake — full course library including Puppy Survival School, recall and loose-leash programs, live Q&A calls, and private forums. $147/year.",
+      "primary_category_slug": "training",
+      "primary_category_name": "Training",
+      "brand_name": "3 Lost Dogs Academy",
+      "brand_slug": "three-lost-dogs",
+      "last_reviewed_at": null,
+      "editorial_score": null,
+      "image_bucket": "brand-assets",
+      "image_path": "editorial/covers/three-lost-dogs-academy.svg",
+      "image_alt": "Editorial cover graphic for 3 Lost Dogs Academy — branded digital-program illustration, not a product photograph"
+    },
+    {
+      "id": "ce7a362d-c8e3-4934-a04f-7db9cb5e1e3e",
+      "slug": "k9-of-mine-30-things",
+      "name": "30 Things to Teach Your Dog in 30 Days (K9 of Mine)",
+      "product_type": "digital",
+      "short_description": "Self-paced video e-course from K9 of Mine covering 30 essential skills for new dogs in the first 30 days — obedience basics, bonding exercises, and home-grooming tips. Sold as a one-time purchase via ClickBank.",
+      "summary": "Self-paced video e-course from K9 of Mine covering 30 essential skills for new dogs in the first 30 days — obedience basics, bonding exercises, and home-grooming tips. Sold as a one-time purchase via ClickBank.",
+      "primary_category_slug": "training",
+      "primary_category_name": "Training",
+      "brand_name": "K9 of Mine",
+      "brand_slug": "k9-of-mine",
+      "last_reviewed_at": null,
+      "editorial_score": null,
+      "image_bucket": "brand-assets",
+      "image_path": "editorial/covers/k9-of-mine-30-things.svg",
+      "image_alt": "Editorial cover graphic for 30 Things to Teach Your Dog in 30 Days (K9 of Mine) — branded digital-program illustration, not a product photograph"
+    },
+    {
+      "id": "c18659b2-3ded-4041-97d6-923bae9727cf",
+      "slug": "brain-training-for-dogs",
+      "name": "Brain Training for Dogs",
+      "product_type": "digital",
+      "short_description": "Self-paced online dog training course by certified trainer Adrienne Farricelli (CPDT-KA): obedience foundations plus brain games for problem behaviors. Sold as a one-time purchase through ClickBank.",
+      "summary": "Self-paced online dog training course by certified trainer Adrienne Farricelli (CPDT-KA): obedience foundations plus brain games for problem behaviors. Sold as a one-time purchase through ClickBank.",
+      "primary_category_slug": "training",
+      "primary_category_name": "Training",
+      "brand_name": "Brain Training for Dogs",
+      "brand_slug": "brain-training-for-dogs",
+      "last_reviewed_at": null,
+      "editorial_score": null,
+      "image_bucket": "brand-assets",
+      "image_path": "editorial/covers/brain-training-for-dogs.svg",
+      "image_alt": "Editorial cover graphic for Brain Training for Dogs — branded digital-program illustration, not a product photograph"
+    },
+    {
+      "id": "244f6da5-2cc9-43ad-b730-8e0763893958",
+      "slug": "chuckit-indoor-roller",
+      "name": "Chuckit! Indoor Roller",
+      "product_type": "physical",
+      "short_description": "A fetch ball designed for indoor play — soft enough for hardwood, retrieves under furniture. Compact launcher included for apartment-friendly fetch.",
+      "summary": "A fetch ball designed for indoor play — soft enough for hardwood, retrieves under furniture. Compact launcher included for apartment-friendly fetch.",
+      "primary_category_slug": "toys-enrichment",
+      "primary_category_name": "Toys & Enrichment",
+      "brand_name": "Chuckit!",
+      "brand_slug": "chuckit",
+      "last_reviewed_at": null,
+      "editorial_score": null,
+      "image_bucket": "brand-assets",
+      "image_path": "editorial/covers/chuckit-indoor-roller.svg",
+      "image_alt": "Branded placeholder card for Chuckit! Indoor Roller — product photography pending"
+    },
+    {
+      "id": "f1c02ee2-df90-4ac7-a3e9-c1f022dfe2b1",
+      "slug": "chuckit-ultra-ball",
+      "name": "Chuckit! Ultra Ball",
+      "product_type": "physical",
+      "short_description": "Durable high-bounce fetch ball, compatible with all Chuckit launchers. Draft record pending editorial research.",
+      "summary": "Durable high-bounce fetch ball, compatible with all Chuckit launchers. Draft record pending editorial research.",
+      "primary_category_slug": "toys-enrichment",
+      "primary_category_name": "Toys & Enrichment",
+      "brand_name": "Chuckit!",
+      "brand_slug": "chuckit",
+      "last_reviewed_at": null,
+      "editorial_score": null,
+      "image_bucket": "brand-assets",
+      "image_path": "editorial/covers/chuckit-ultra-ball.svg",
+      "image_alt": "Branded placeholder card for Chuckit! Ultra Ball — product photography pending"
+    },
+    {
+      "id": "bcdb8e32-2711-47d4-830d-494a98462a08",
+      "slug": "chuckit-ultra-ball-launcher",
+      "name": "Chuckit! Ultra Ball Launcher",
+      "product_type": "physical",
+      "short_description": "The classic Chuckit launcher — a hands-free ball-throwing system with the durable Ultra Ball. Turns fetch into a high-energy, low-effort game for dogs and owners.",
+      "summary": "The classic Chuckit launcher — a hands-free ball-throwing system with the durable Ultra Ball. Turns fetch into a high-energy, low-effort game for dogs and owners.",
+      "primary_category_slug": "toys-enrichment",
+      "primary_category_name": "Toys & Enrichment",
+      "brand_name": "Chuckit!",
+      "brand_slug": "chuckit",
+      "last_reviewed_at": null,
+      "editorial_score": null,
+      "image_bucket": "brand-assets",
+      "image_path": "editorial/covers/chuckit-ultra-ball-launcher.svg",
+      "image_alt": "Branded placeholder card for Chuckit! Ultra Ball Launcher — product photography pending"
+    },
+    {
+      "id": "f170ab4f-1b18-4835-af65-755f2ca345f4",
+      "slug": "dogmantics-academy",
+      "name": "Dogmantics Dog Training Academy",
+      "product_type": "digital",
+      "short_description": "Online courses from Emily Larlham (Kikopup) covering puppy training, leash walking, reactivity, and relationship foundations — 'progressive reinforcement' methods with no physical or psychological intimidation.",
+      "summary": "Online courses from Emily Larlham (Kikopup) covering puppy training, leash walking, reactivity, and relationship foundations — 'progressive reinforcement' methods with no physical or psychological intimidation.",
+      "primary_category_slug": "training",
+      "primary_category_name": "Training",
+      "brand_name": "Dogmantics",
+      "brand_slug": "dogmantics",
+      "last_reviewed_at": null,
+      "editorial_score": null,
+      "image_bucket": "brand-assets",
+      "image_path": "editorial/covers/dogmantics-academy.svg",
+      "image_alt": "Editorial cover graphic for Dogmantics Dog Training Academy — branded digital-program illustration, not a product photograph"
+    },
+    {
+      "id": "317c84e1-6786-492f-84b0-e61d35a9a0e6",
+      "slug": "dunbar-academy",
+      "name": "Dunbar Academy",
+      "product_type": "digital",
+      "short_description": "Online library of dog training videos and courses by veterinary behaviorist Dr. Ian Dunbar; subscription-based.",
+      "summary": "Online library of dog training videos and courses by veterinary behaviorist Dr. Ian Dunbar; subscription-based.",
+      "primary_category_slug": "training",
+      "primary_category_name": "Training",
+      "brand_name": "Dunbar Academy",
+      "brand_slug": "dunbar",
+      "last_reviewed_at": null,
+      "editorial_score": null,
+      "image_bucket": "brand-assets",
+      "image_path": "editorial/covers/dunbar-academy.svg",
+      "image_alt": "Editorial cover graphic for Dunbar Academy — branded digital-program illustration, not a product photograph"
+    },
+    {
+      "id": "2f2f66ca-8bad-4a38-a540-c4b4fb2991b3",
+      "slug": "fenzi-dog-sports-academy",
+      "name": "Fenzi Dog Sports Academy",
+      "product_type": "digital",
+      "short_description": "Structured online classes in dog sports and behavior from Fenzi Dog Sports Academy — 6-week cohort courses ($65–$260 by feedback level), workshops, webinars, and on-demand content. Force-free methods.",
+      "summary": "Structured online classes in dog sports and behavior from Fenzi Dog Sports Academy — 6-week cohort courses ($65–$260 by feedback level), workshops, webinars, and on-demand content. Force-free methods.",
+      "primary_category_slug": "training",
+      "primary_category_name": "Training",
+      "brand_name": "Fenzi Dog Sports Academy",
+      "brand_slug": "fenzi",
+      "last_reviewed_at": null,
+      "editorial_score": null,
+      "image_bucket": "brand-assets",
+      "image_path": "editorial/covers/fenzi-dog-sports-academy.svg",
+      "image_alt": "Editorial cover graphic for Fenzi Dog Sports Academy — branded digital-program illustration, not a product photograph"
+    },
+    {
+      "id": "69f133e5-b872-4424-b846-579af2a645b8",
+      "slug": "fi-series-3-gps-collar",
+      "name": "Fi Series 3 GPS Dog Collar",
+      "product_type": "physical",
+      "short_description": "GPS + activity tracking collar with long battery life; subscription required for full features. Draft record pending editorial research.",
+      "summary": "GPS + activity tracking collar with long battery life; subscription required for full features. Draft record pending editorial research.",
+      "primary_category_slug": "smart-tech",
+      "primary_category_name": "Smart Pet Technology",
+      "brand_name": "Fi",
+      "brand_slug": "fi",
+      "last_reviewed_at": null,
+      "editorial_score": null,
+      "image_bucket": "brand-assets",
+      "image_path": "editorial/covers/fi-series-3-gps-collar.svg",
+      "image_alt": "Branded placeholder card for Fi Series 3 GPS Dog Collar — product photography pending"
+    },
+    {
+      "id": "fe67c7de-5912-464e-9ca7-4521a93eb792",
+      "slug": "four-paws-nail-clippers",
+      "name": "Four Paws Nail Trimmer",
+      "product_type": "physical",
+      "short_description": "Scissor-style nail trimmer sized for dogs; keep styptic powder on hand. Draft record pending editorial research.",
+      "summary": "Scissor-style nail trimmer sized for dogs; keep styptic powder on hand. Draft record pending editorial research.",
+      "primary_category_slug": "grooming",
+      "primary_category_name": "Grooming & Hygiene",
+      "brand_name": "Four Paws",
+      "brand_slug": "four-paws",
+      "last_reviewed_at": null,
+      "editorial_score": null,
+      "image_bucket": "brand-assets",
+      "image_path": "editorial/covers/four-paws-nail-clippers.svg",
+      "image_alt": "Branded placeholder card for Four Paws Nail Trimmer — product photography pending"
+    },
+    {
+      "id": "f2403334-e3f8-4161-8a9c-9432b8873c5b",
+      "slug": "hertzko-self-cleaning-slicker-brush",
+      "name": "Hertzko Self-Cleaning Slicker Brush",
+      "product_type": "physical",
+      "short_description": "Self-cleaning slicker brush for removing loose undercoat and tangles. Draft record pending editorial research.",
+      "summary": "Self-cleaning slicker brush for removing loose undercoat and tangles. Draft record pending editorial research.",
+      "primary_category_slug": "grooming",
+      "primary_category_name": "Grooming & Hygiene",
+      "brand_name": "Hertzko",
+      "brand_slug": "hertzko",
+      "last_reviewed_at": null,
+      "editorial_score": null,
+      "image_bucket": "brand-assets",
+      "image_path": "editorial/covers/hertzko-self-cleaning-slicker-brush.svg",
+      "image_alt": "Branded placeholder card for Hertzko Self-Cleaning Slicker Brush — product photography pending"
+    },
+    {
+      "id": "29f05192-b3a5-47ec-8f92-44307df0e663",
+      "slug": "k-and-h-cooling-pet-bed",
+      "name": "K&H Pet Products Cooling Pet Pad",
+      "product_type": "physical",
+      "short_description": "Pressure-activated cooling pad for warm-weather rest. Draft record pending editorial research.",
+      "summary": "Pressure-activated cooling pad for warm-weather rest. Draft record pending editorial research.",
+      "primary_category_slug": "beds-comfort",
+      "primary_category_name": "Beds & Comfort",
+      "brand_name": "K&H Pet Products",
+      "brand_slug": "k-and-h",
+      "last_reviewed_at": null,
+      "editorial_score": null,
+      "image_bucket": "brand-assets",
+      "image_path": "editorial/covers/k-and-h-cooling-pet-bed.svg",
+      "image_alt": "Branded placeholder card for K&H Pet Products Cooling Pet Pad — product photography pending"
+    },
+    {
+      "id": "a4f5df32-9b41-4b9a-827f-52fd08ff79cf",
+      "slug": "k-and-h-orthopedic-bolster-bed",
+      "name": "K&H Pet Products Orthopedic Bolster Bed",
+      "product_type": "physical",
+      "short_description": "Bolster-style orthopedic bed with removable washable cover. Draft record pending editorial research.",
+      "summary": "Bolster-style orthopedic bed with removable washable cover. Draft record pending editorial research.",
+      "primary_category_slug": "beds-comfort",
+      "primary_category_name": "Beds & Comfort",
+      "brand_name": "K&H Pet Products",
+      "brand_slug": "k-and-h",
+      "last_reviewed_at": null,
+      "editorial_score": null,
+      "image_bucket": "brand-assets",
+      "image_path": "editorial/covers/k-and-h-orthopedic-bolster-bed.svg",
+      "image_alt": "Branded placeholder card for K&H Pet Products Orthopedic Bolster Bed — product photography pending"
+    },
+    {
+      "id": "f5e8dd65-704d-466a-9487-be53c9215d54",
+      "slug": "k9-training-institute",
+      "name": "K9 Training Institute — Total Transformation Masterclass",
+      "product_type": "digital",
+      "short_description": "Online dog training program centered on the Total Transformation Masterclass — a 10-week video course with weekly Q&A calls, plus housebreaking and prevention bonus classes.",
+      "summary": "Online dog training program centered on the Total Transformation Masterclass — a 10-week video course with weekly Q&A calls, plus housebreaking and prevention bonus classes.",
+      "primary_category_slug": "training",
+      "primary_category_name": "Training",
+      "brand_name": "K9 Training Institute",
+      "brand_slug": "k9-training-institute",
+      "last_reviewed_at": null,
+      "editorial_score": null,
+      "image_bucket": "brand-assets",
+      "image_path": "editorial/covers/k9-training-institute.svg",
+      "image_alt": "Editorial cover graphic for K9 Training Institute — Total Transformation Masterclass — branded digital-program illustration, not a product photograph"
+    },
+    {
+      "id": "76c3b32c-8a9b-44a7-b5eb-022c16086c96",
+      "slug": "kong-classic-dog-toy",
+      "name": "KONG Classic Dog Toy",
+      "product_type": "physical",
+      "short_description": "The iconic stuffable rubber treat-dispensing toy; sizes for every dog. Draft record pending editorial research.",
+      "summary": "The iconic stuffable rubber treat-dispensing toy; sizes for every dog. Draft record pending editorial research.",
+      "primary_category_slug": "toys-enrichment",
+      "primary_category_name": "Toys & Enrichment",
+      "brand_name": "KONG",
+      "brand_slug": "kong",
+      "last_reviewed_at": null,
+      "editorial_score": null,
+      "image_bucket": "brand-assets",
+      "image_path": "editorial/covers/kong-classic-dog-toy.svg",
+      "image_alt": "Branded placeholder card for KONG Classic Dog Toy — product photography pending"
+    },
+    {
+      "id": "ab7adef0-4569-4b9a-9647-4ea0b771840f",
+      "slug": "kong-flyer",
+      "name": "KONG Flyer",
+      "product_type": "physical",
+      "short_description": "Aerodynamic rubber fetch disc — skips low across grass and water, floats for water retrieves. Made from KONG's classic natural rubber.",
+      "summary": "Aerodynamic rubber fetch disc — skips low across grass and water, floats for water retrieves. Made from KONG's classic natural rubber.",
+      "primary_category_slug": "toys-enrichment",
+      "primary_category_name": "Toys & Enrichment",
+      "brand_name": "KONG",
+      "brand_slug": "kong",
+      "last_reviewed_at": null,
+      "editorial_score": null,
+      "image_bucket": "brand-assets",
+      "image_path": "editorial/covers/kong-flyer.svg",
+      "image_alt": "Branded placeholder card for KONG Flyer — product photography pending"
+    },
+    {
+      "id": "c1dc7d19-0f3f-495e-9b3f-84cb6e540301",
+      "slug": "kong-wobbler",
+      "name": "KONG Wobbler",
+      "product_type": "physical",
+      "short_description": "Treat-dispensing toy that wobbles unpredictably as the dog paws it — dispensing treats through a bottom opening. Made from KONG's classic natural rubber.",
+      "summary": "Treat-dispensing toy that wobbles unpredictably as the dog paws it — dispensing treats through a bottom opening. Made from KONG's classic natural rubber.",
+      "primary_category_slug": "toys-enrichment",
+      "primary_category_name": "Toys & Enrichment",
+      "brand_name": "KONG",
+      "brand_slug": "kong",
+      "last_reviewed_at": null,
+      "editorial_score": null,
+      "image_bucket": "brand-assets",
+      "image_path": "editorial/covers/kong-wobbler.svg",
+      "image_alt": "Branded placeholder card for KONG Wobbler — product photography pending"
+    },
+    {
+      "id": "24994e75-d31a-4510-8ca0-12e4078d23a1",
+      "slug": "kong-wubba",
+      "name": "KONG Wubba",
+      "product_type": "physical",
+      "short_description": "Erratic-bounce fetch toy with an internal squeaker — unpredictable movement keeps dogs engaged. Made from KONG's natural rubber.",
+      "summary": "Erratic-bounce fetch toy with an internal squeaker — unpredictable movement keeps dogs engaged. Made from KONG's natural rubber.",
+      "primary_category_slug": "toys-enrichment",
+      "primary_category_name": "Toys & Enrichment",
+      "brand_name": "KONG",
+      "brand_slug": "kong",
+      "last_reviewed_at": null,
+      "editorial_score": null,
+      "image_bucket": "brand-assets",
+      "image_path": "editorial/covers/kong-wubba.svg",
+      "image_alt": "Branded placeholder card for KONG Wubba — product photography pending"
+    },
+    {
+      "id": "c509c80f-fac2-4d31-9b52-39dfd1e736f6",
+      "slug": "kurgo-tru-fit-smart-harness",
+      "name": "Kurgo Tru-Fit Smart Harness",
+      "product_type": "physical",
+      "short_description": "Five adjustment points for a custom fit; crash-tested for car travel. Draft record pending editorial research.",
+      "summary": "Five adjustment points for a custom fit; crash-tested for car travel. Draft record pending editorial research.",
+      "primary_category_slug": "walking-travel",
+      "primary_category_name": "Walking & Travel",
+      "brand_name": "Kurgo",
+      "brand_slug": "kurgo",
+      "last_reviewed_at": null,
+      "editorial_score": null,
+      "image_bucket": "brand-assets",
+      "image_path": "editorial/covers/kurgo-tru-fit-smart-harness.svg",
+      "image_alt": "Branded placeholder card for Kurgo Tru-Fit Smart Harness — product photography pending"
+    },
+    {
+      "id": "357b42ac-60f0-488e-a029-2da3b4c5f0eb",
+      "slug": "lickimat",
+      "name": "LickiMat Classic",
+      "product_type": "physical",
+      "short_description": "Spreadable treat mat with textured surface — spread peanut butter, yogurt, or wet food and let the dog lick it clean. Promotes calm, focused licking behavior.",
+      "summary": "Spreadable treat mat with textured surface — spread peanut butter, yogurt, or wet food and let the dog lick it clean. Promotes calm, focused licking behavior.",
+      "primary_category_slug": "feeding",
+      "primary_category_name": "Feeding & Hydration",
+      "brand_name": "LickiMat",
+      "brand_slug": "lickimat",
+      "last_reviewed_at": null,
+      "editorial_score": null,
+      "image_bucket": "brand-assets",
+      "image_path": "editorial/covers/lickimat.svg",
+      "image_alt": "Branded placeholder card for LickiMat Classic — product photography pending"
+    },
+    {
+      "id": "8b33d6aa-effb-4055-8d7b-7434d76dc0f8",
+      "slug": "nina-ottosson-dog-brick",
+      "name": "Nina Ottosson Dog Brick Puzzle Toy",
+      "product_type": "physical",
+      "short_description": "Interactive puzzle toy with removable brick pieces — dog must move bricks to find hidden treats. Designed for mental stimulation and slow feeding.",
+      "summary": "Interactive puzzle toy with removable brick pieces — dog must move bricks to find hidden treats. Designed for mental stimulation and slow feeding.",
+      "primary_category_slug": "toys-enrichment",
+      "primary_category_name": "Toys & Enrichment",
+      "brand_name": "Nina Ottosson",
+      "brand_slug": "nina-ottosson",
+      "last_reviewed_at": null,
+      "editorial_score": null,
+      "image_bucket": "brand-assets",
+      "image_path": "editorial/covers/nina-ottosson-dog-brick.svg",
+      "image_alt": "Branded placeholder card for Nina Ottosson Dog Brick Puzzle Toy — product photography pending"
+    },
+    {
+      "id": "b0e5504d-aa97-4add-9472-37477e23921b",
+      "slug": "outward-hound-fun-feeder-slo-bowl",
+      "name": "Outward Hound Fun Feeder Slo Bowl",
+      "product_type": "physical",
+      "short_description": "Maze-style slow-feeder bowl that extends mealtime and supports digestion. Draft record pending editorial research.",
+      "summary": "Maze-style slow-feeder bowl that extends mealtime and supports digestion. Draft record pending editorial research.",
+      "primary_category_slug": "feeding",
+      "primary_category_name": "Feeding & Hydration",
+      "brand_name": "Outward Hound",
+      "brand_slug": "outward-hound",
+      "last_reviewed_at": null,
+      "editorial_score": null,
+      "image_bucket": "brand-assets",
+      "image_path": "editorial/covers/outward-hound-fun-feeder-slo-bowl.svg",
+      "image_alt": "Branded placeholder card for Outward Hound Fun Feeder Slo Bowl — product photography pending"
+    },
+    {
+      "id": "fd162522-061d-49ae-a535-095721efa4e1",
+      "slug": "outward-hound-hide-a-squirrel",
+      "name": "Outward Hound Hide A Squirrel",
+      "product_type": "physical",
+      "short_description": "Plush puzzle toy with hidden squeaky squirrels; designed for mental engagement. Draft record pending editorial research.",
+      "summary": "Plush puzzle toy with hidden squeaky squirrels; designed for mental engagement. Draft record pending editorial research.",
+      "primary_category_slug": "toys-enrichment",
+      "primary_category_name": "Toys & Enrichment",
+      "brand_name": "Outward Hound",
+      "brand_slug": "outward-hound",
+      "last_reviewed_at": null,
+      "editorial_score": null,
+      "image_bucket": "brand-assets",
+      "image_path": "editorial/covers/outward-hound-hide-a-squirrel.svg",
+      "image_alt": "Branded placeholder card for Outward Hound Hide A Squirrel — product photography pending"
+    },
+    {
+      "id": "0aed7a6c-d6cf-4bbb-bcbf-c3076f48fc07",
+      "slug": "petmate-replendish-gravity-feeder",
+      "name": "Petmate Replendish Gravity Feeder",
+      "product_type": "physical",
+      "short_description": "Gravity-fed feeder with BPA-free reservoir for dry kibble. Draft record pending editorial research.",
+      "summary": "Gravity-fed feeder with BPA-free reservoir for dry kibble. Draft record pending editorial research.",
+      "primary_category_slug": "feeding",
+      "primary_category_name": "Feeding & Hydration",
+      "brand_name": "Petmate",
+      "brand_slug": "petmate",
+      "last_reviewed_at": null,
+      "editorial_score": null,
+      "image_bucket": "brand-assets",
+      "image_path": "editorial/covers/petmate-replendish-gravity-feeder.svg",
+      "image_alt": "Branded placeholder card for Petmate Replendish Gravity Feeder — product photography pending"
+    },
+    {
+      "id": "780b5038-5cdf-41ce-82bd-54f7c47e1ded",
+      "slug": "petsafe-clik-r-clicker",
+      "name": "PetSafe Clik-R Clicker Trainer",
+      "product_type": "physical",
+      "short_description": "Classic box clicker for marker-based positive reinforcement training. Draft record pending editorial research.",
+      "summary": "Classic box clicker for marker-based positive reinforcement training. Draft record pending editorial research.",
+      "primary_category_slug": "training",
+      "primary_category_name": "Training",
+      "brand_name": "PetSafe",
+      "brand_slug": "petsafe",
+      "last_reviewed_at": null,
+      "editorial_score": null,
+      "image_bucket": "brand-assets",
+      "image_path": "editorial/covers/petsafe-clik-r-clicker.svg",
+      "image_alt": "Branded placeholder card for PetSafe Clik-R Clicker Trainer — product photography pending"
+    },
+    {
+      "id": "6e27cccb-ec26-40a5-b6eb-92e759985af2",
+      "slug": "petsafe-easy-walk-harness",
+      "name": "PetSafe Easy Walk Harness",
+      "product_type": "physical",
+      "short_description": "Front-clip no-pull harness that redirects dogs sideways when they pull — distributes pressure across the chest instead of the trachea. Adjustable, machine-washable.",
+      "summary": "Front-clip no-pull harness that redirects dogs sideways when they pull — distributes pressure across the chest instead of the trachea. Adjustable, machine-washable.",
+      "primary_category_slug": "walking-travel",
+      "primary_category_name": "Walking & Travel",
+      "brand_name": "PetSafe",
+      "brand_slug": "petsafe",
+      "last_reviewed_at": null,
+      "editorial_score": null,
+      "image_bucket": "brand-assets",
+      "image_path": "editorial/covers/petsafe-easy-walk-harness.svg",
+      "image_alt": "Branded placeholder card for PetSafe Easy Walk Harness — product photography pending"
+    },
+    {
+      "id": "700dd796-3e7c-4684-8a22-04c46eae103d",
+      "slug": "petsafe-gentle-leader-headcollar",
+      "name": "PetSafe Gentle Leader Headcollar",
+      "product_type": "physical",
+      "short_description": "Headcollar designed to reduce pulling by gently redirecting the head; requires acclimation. Draft record pending editorial research.",
+      "summary": "Headcollar designed to reduce pulling by gently redirecting the head; requires acclimation. Draft record pending editorial research.",
+      "primary_category_slug": "training",
+      "primary_category_name": "Training",
+      "brand_name": "PetSafe",
+      "brand_slug": "petsafe",
+      "last_reviewed_at": null,
+      "editorial_score": null,
+      "image_bucket": "brand-assets",
+      "image_path": "editorial/covers/petsafe-gentle-leader-headcollar.svg",
+      "image_alt": "Branded placeholder card for PetSafe Gentle Leader Headcollar — product photography pending"
+    },
+    {
+      "id": "5c835903-c598-4ada-bfe9-1ab43c46330d",
+      "slug": "petsafe-healthy-pet-simply-feed",
+      "name": "PetSafe Healthy Pet Simply Feed",
+      "product_type": "physical",
+      "short_description": "Programmable automatic feeder with portion control and scheduling. Draft record pending editorial research.",
+      "summary": "Programmable automatic feeder with portion control and scheduling. Draft record pending editorial research.",
+      "primary_category_slug": "smart-tech",
+      "primary_category_name": "Smart Pet Technology",
+      "brand_name": "PetSafe",
+      "brand_slug": "petsafe",
+      "last_reviewed_at": null,
+      "editorial_score": null,
+      "image_bucket": "brand-assets",
+      "image_path": "editorial/covers/petsafe-healthy-pet-simply-feed.svg",
+      "image_alt": "Branded placeholder card for PetSafe Healthy Pet Simply Feed — product photography pending"
+    },
+    {
+      "id": "a5cfaef9-09d1-410c-b7ce-c67476265c75",
+      "slug": "pupford-academy",
+      "name": "Pupford Academy+",
+      "product_type": "digital",
+      "short_description": "Pupford's paid Academy+ membership unlocks 20+ expert-led dog training courses, including Zak George's 30 Day Perfect Pup; free tier covers basics.",
+      "summary": "Pupford's paid Academy+ membership unlocks 20+ expert-led dog training courses, including Zak George's 30 Day Perfect Pup; free tier covers basics.",
+      "primary_category_slug": "training",
+      "primary_category_name": "Training",
+      "brand_name": "Pupford",
+      "brand_slug": "pupford",
+      "last_reviewed_at": null,
+      "editorial_score": null,
+      "image_bucket": "brand-assets",
+      "image_path": "editorial/covers/pupford-academy.svg",
+      "image_alt": "Editorial cover graphic for Pupford Academy+ — branded digital-program illustration, not a product photograph"
+    },
+    {
+      "id": "4531a7ca-7e7b-48d9-977d-40dd9f76100b",
+      "slug": "ruffwear-front-range-harness",
+      "name": "Ruffwear Front Range Harness",
+      "product_type": "physical",
+      "short_description": "Padded everyday harness with front-clip option; popular all-round walking harness. Draft record pending editorial research.",
+      "summary": "Padded everyday harness with front-clip option; popular all-round walking harness. Draft record pending editorial research.",
+      "primary_category_slug": "walking-travel",
+      "primary_category_name": "Walking & Travel",
+      "brand_name": "Ruffwear",
+      "brand_slug": "ruffwear",
+      "last_reviewed_at": null,
+      "editorial_score": null,
+      "image_bucket": "brand-assets",
+      "image_path": "editorial/covers/ruffwear-front-range-harness.svg",
+      "image_alt": "Branded placeholder card for Ruffwear Front Range Harness — product photography pending"
+    },
+    {
+      "id": "6dbd182c-2c3f-4cb8-9dc9-67a5011591a6",
+      "slug": "spiritdog-training",
+      "name": "SpiritDog Training",
+      "product_type": "digital",
+      "short_description": "Online dog school offering focused video courses for specific problems — reactivity, loose-leash walking, puppy raising — plus bundles, all reward-based.",
+      "summary": "Online dog school offering focused video courses for specific problems — reactivity, loose-leash walking, puppy raising — plus bundles, all reward-based.",
+      "primary_category_slug": "training",
+      "primary_category_name": "Training",
+      "brand_name": "SpiritDog Training",
+      "brand_slug": "spiritdog-training",
+      "last_reviewed_at": null,
+      "editorial_score": null,
+      "image_bucket": "brand-assets",
+      "image_path": "editorial/covers/spiritdog-training.svg",
+      "image_alt": "Editorial cover graphic for SpiritDog Training — branded digital-program illustration, not a product photograph"
+    },
+    {
+      "id": "433478ac-a4b0-4ce4-94e1-77699e806154",
+      "slug": "trixie-activity-flip-board",
+      "name": "Trixie Two-in-One Activity Flip Board",
+      "product_type": "physical",
+      "short_description": "Two-sided interactive puzzle board — flip it for different challenge configurations. Treat compartments, sliding elements, and cones engage a dog's problem-solving instincts.",
+      "summary": "Two-sided interactive puzzle board — flip it for different challenge configurations. Treat compartments, sliding elements, and cones engage a dog's problem-solving instincts.",
+      "primary_category_slug": "toys-enrichment",
+      "primary_category_name": "Toys & Enrichment",
+      "brand_name": "Trixie",
+      "brand_slug": "trixie",
+      "last_reviewed_at": null,
+      "editorial_score": null,
+      "image_bucket": "brand-assets",
+      "image_path": "editorial/covers/trixie-activity-flip-board.svg",
+      "image_alt": "Branded placeholder card for Trixie Two-in-One Activity Flip Board — product photography pending"
+    },
+    {
+      "id": "667dfee3-0f32-4b4c-b366-b685774ecb2a",
+      "slug": "west-paw-toppl",
+      "name": "West Paw Zogoflex Toppl",
+      "product_type": "physical",
+      "short_description": "Treat-dispensing puzzle toy made from Zogoflex — a durable, floatable, BPA-free thermoplastic elastomer. Available in multiple sizes; doubles as a slow-feeder and enrichment toy.",
+      "summary": "Treat-dispensing puzzle toy made from Zogoflex — a durable, floatable, BPA-free thermoplastic elastomer. Available in multiple sizes; doubles as a slow-feeder and enrichment toy.",
+      "primary_category_slug": "toys-enrichment",
+      "primary_category_name": "Toys & Enrichment",
+      "brand_name": "West Paw",
+      "brand_slug": "west-paw",
+      "last_reviewed_at": null,
+      "editorial_score": null,
+      "image_bucket": "brand-assets",
+      "image_path": "editorial/covers/west-paw-toppl.svg",
+      "image_alt": "Branded placeholder card for West Paw Zogoflex Toppl — product photography pending"
+    },
+    {
+      "id": "70c63429-eb57-4550-95e8-58a8205037f2",
+      "slug": "woofz",
+      "name": "Woofz Dog Training App",
+      "product_type": "digital",
+      "short_description": "Gamified dog-training app with 10–15 minute lessons covering puppy basics through behavior issues — customizable by breed and goals, with progress tracking. Free tier with premium subscription.",
+      "summary": "Gamified dog-training app with 10–15 minute lessons covering puppy basics through behavior issues — customizable by breed and goals, with progress tracking. Free tier with premium subscription.",
+      "primary_category_slug": "training",
+      "primary_category_name": "Training",
+      "brand_name": "Woofz",
+      "brand_slug": "woofz",
+      "last_reviewed_at": null,
+      "editorial_score": null,
+      "image_bucket": "brand-assets",
+      "image_path": "editorial/covers/woofz.svg",
+      "image_alt": "Editorial cover graphic for Woofz Dog Training App — branded digital-program illustration, not a product photograph"
+    }
+  ],
+  "productWorkflow": [
+    {
+      "slug": "three-lost-dogs-academy",
+      "lifecycle": null,
+      "safety": null,
+      "hasImage": true,
+      "image": "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/three-lost-dogs-academy.svg"
+    },
+    {
+      "slug": "k9-of-mine-30-things",
+      "lifecycle": null,
+      "safety": null,
+      "hasImage": true,
+      "image": "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/k9-of-mine-30-things.svg"
+    },
+    {
+      "slug": "brain-training-for-dogs",
+      "lifecycle": null,
+      "safety": null,
+      "hasImage": true,
+      "image": "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/brain-training-for-dogs.svg"
+    },
+    {
+      "slug": "chuckit-indoor-roller",
+      "lifecycle": null,
+      "safety": null,
+      "hasImage": true,
+      "image": "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/chuckit-indoor-roller.svg"
+    },
+    {
+      "slug": "chuckit-ultra-ball",
+      "lifecycle": null,
+      "safety": null,
+      "hasImage": true,
+      "image": "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/chuckit-ultra-ball.svg"
+    },
+    {
+      "slug": "chuckit-ultra-ball-launcher",
+      "lifecycle": null,
+      "safety": null,
+      "hasImage": true,
+      "image": "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/chuckit-ultra-ball-launcher.svg"
+    },
+    {
+      "slug": "dogmantics-academy",
+      "lifecycle": null,
+      "safety": null,
+      "hasImage": true,
+      "image": "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/dogmantics-academy.svg"
+    },
+    {
+      "slug": "dunbar-academy",
+      "lifecycle": null,
+      "safety": null,
+      "hasImage": true,
+      "image": "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/dunbar-academy.svg"
+    },
+    {
+      "slug": "fenzi-dog-sports-academy",
+      "lifecycle": null,
+      "safety": null,
+      "hasImage": true,
+      "image": "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/fenzi-dog-sports-academy.svg"
+    },
+    {
+      "slug": "fi-series-3-gps-collar",
+      "lifecycle": null,
+      "safety": null,
+      "hasImage": true,
+      "image": "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/fi-series-3-gps-collar.svg"
+    },
+    {
+      "slug": "four-paws-nail-clippers",
+      "lifecycle": null,
+      "safety": null,
+      "hasImage": true,
+      "image": "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/four-paws-nail-clippers.svg"
+    },
+    {
+      "slug": "hertzko-self-cleaning-slicker-brush",
+      "lifecycle": null,
+      "safety": null,
+      "hasImage": true,
+      "image": "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/hertzko-self-cleaning-slicker-brush.svg"
+    },
+    {
+      "slug": "k-and-h-cooling-pet-bed",
+      "lifecycle": null,
+      "safety": null,
+      "hasImage": true,
+      "image": "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/k-and-h-cooling-pet-bed.svg"
+    },
+    {
+      "slug": "k-and-h-orthopedic-bolster-bed",
+      "lifecycle": null,
+      "safety": null,
+      "hasImage": true,
+      "image": "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/k-and-h-orthopedic-bolster-bed.svg"
+    },
+    {
+      "slug": "k9-training-institute",
+      "lifecycle": null,
+      "safety": null,
+      "hasImage": true,
+      "image": "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/k9-training-institute.svg"
+    },
+    {
+      "slug": "kong-classic-dog-toy",
+      "lifecycle": null,
+      "safety": null,
+      "hasImage": true,
+      "image": "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/kong-classic-dog-toy.svg"
+    },
+    {
+      "slug": "kong-flyer",
+      "lifecycle": null,
+      "safety": null,
+      "hasImage": true,
+      "image": "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/kong-flyer.svg"
+    },
+    {
+      "slug": "kong-wobbler",
+      "lifecycle": null,
+      "safety": null,
+      "hasImage": true,
+      "image": "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/kong-wobbler.svg"
+    },
+    {
+      "slug": "kong-wubba",
+      "lifecycle": null,
+      "safety": null,
+      "hasImage": true,
+      "image": "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/kong-wubba.svg"
+    },
+    {
+      "slug": "kurgo-tru-fit-smart-harness",
+      "lifecycle": null,
+      "safety": null,
+      "hasImage": true,
+      "image": "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/kurgo-tru-fit-smart-harness.svg"
+    },
+    {
+      "slug": "lickimat",
+      "lifecycle": null,
+      "safety": null,
+      "hasImage": true,
+      "image": "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/lickimat.svg"
+    },
+    {
+      "slug": "nina-ottosson-dog-brick",
+      "lifecycle": null,
+      "safety": null,
+      "hasImage": true,
+      "image": "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/nina-ottosson-dog-brick.svg"
+    },
+    {
+      "slug": "outward-hound-fun-feeder-slo-bowl",
+      "lifecycle": null,
+      "safety": null,
+      "hasImage": true,
+      "image": "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/outward-hound-fun-feeder-slo-bowl.svg"
+    },
+    {
+      "slug": "outward-hound-hide-a-squirrel",
+      "lifecycle": null,
+      "safety": null,
+      "hasImage": true,
+      "image": "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/outward-hound-hide-a-squirrel.svg"
+    },
+    {
+      "slug": "petmate-replendish-gravity-feeder",
+      "lifecycle": null,
+      "safety": null,
+      "hasImage": true,
+      "image": "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/petmate-replendish-gravity-feeder.svg"
+    },
+    {
+      "slug": "petsafe-clik-r-clicker",
+      "lifecycle": null,
+      "safety": null,
+      "hasImage": true,
+      "image": "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/petsafe-clik-r-clicker.svg"
+    },
+    {
+      "slug": "petsafe-easy-walk-harness",
+      "lifecycle": null,
+      "safety": null,
+      "hasImage": true,
+      "image": "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/petsafe-easy-walk-harness.svg"
+    },
+    {
+      "slug": "petsafe-gentle-leader-headcollar",
+      "lifecycle": null,
+      "safety": null,
+      "hasImage": true,
+      "image": "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/petsafe-gentle-leader-headcollar.svg"
+    },
+    {
+      "slug": "petsafe-healthy-pet-simply-feed",
+      "lifecycle": null,
+      "safety": null,
+      "hasImage": true,
+      "image": "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/petsafe-healthy-pet-simply-feed.svg"
+    },
+    {
+      "slug": "pupford-academy",
+      "lifecycle": null,
+      "safety": null,
+      "hasImage": true,
+      "image": "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/pupford-academy.svg"
+    },
+    {
+      "slug": "ruffwear-front-range-harness",
+      "lifecycle": null,
+      "safety": null,
+      "hasImage": true,
+      "image": "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/ruffwear-front-range-harness.svg"
+    },
+    {
+      "slug": "spiritdog-training",
+      "lifecycle": null,
+      "safety": null,
+      "hasImage": true,
+      "image": "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/spiritdog-training.svg"
+    },
+    {
+      "slug": "trixie-activity-flip-board",
+      "lifecycle": null,
+      "safety": null,
+      "hasImage": true,
+      "image": "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/trixie-activity-flip-board.svg"
+    },
+    {
+      "slug": "west-paw-toppl",
+      "lifecycle": null,
+      "safety": null,
+      "hasImage": true,
+      "image": "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/west-paw-toppl.svg"
+    },
+    {
+      "slug": "woofz",
+      "lifecycle": null,
+      "safety": null,
+      "hasImage": true,
+      "image": "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/woofz.svg"
+    }
+  ],
+  "content": [
+    {
+      "id": "fa924f9c-e332-4c11-8a8c-99cb65a7c06b",
+      "kind": "product_assessment",
+      "slug": "assessment-brain-training-for-dogs",
+      "title": "Brain Training for Dogs — Milo's Assessment",
+      "excerpt": "A well-organized, reward-based online course that teaches owners to engage a dog's mind, not just its body. Best for everyday obedience and boredom-related problems; not for aggression or reactivity.",
+      "first_published_at": "2026-11-28T11:54:53.02086+00:00",
+      "last_substantive_update_at": "2026-11-28T11:54:53.02086+00:00"
+    },
+    {
+      "id": "d77332f3-e1f2-421d-98c8-cb4061e0565b",
+      "kind": "product_assessment",
+      "slug": "assessment-chuckit-indoor-roller",
+      "title": "Chuckit! Indoor Roller — Milo's Assessment",
+      "excerpt": "The apartment-dweller's fetch solution — a soft indoor ball and compact launcher that makes hallway fetch actually work.",
+      "first_published_at": "2026-11-28T11:54:56.740338+00:00",
+      "last_substantive_update_at": "2026-11-28T11:54:56.740338+00:00"
+    },
+    {
+      "id": "07b218f0-195f-4e6c-b468-efe8377710c9",
+      "kind": "product_assessment",
+      "slug": "assessment-chuckit-ultra-ball",
+      "title": "Chuckit! Ultra Ball — Milo's Assessment",
+      "excerpt": "The Ultra Ball is the classic high-bounce fetch toy — durable rubber, bright colors, and compatibility with every Chuckit! launcher. Recommended for fetch-loving dogs; keep it away from unsupervised aggressive chewers.",
+      "first_published_at": "2026-11-28T11:55:00.485275+00:00",
+      "last_substantive_update_at": "2026-11-28T11:55:00.485275+00:00"
+    },
+    {
+      "id": "b25b80ef-1f2f-492f-b2b2-886854f01930",
+      "kind": "product_assessment",
+      "slug": "assessment-chuckit-ultra-ball-launcher",
+      "title": "Chuckit! Ultra Ball Launcher — Milo's Assessment",
+      "excerpt": "The category-defining fetch launcher — durable, simple, and genuinely changes how much exercise fetch provides. The ball remains the weak point for power chewers.",
+      "first_published_at": "2026-11-28T11:55:04.229011+00:00",
+      "last_substantive_update_at": "2026-11-28T11:55:04.229011+00:00"
+    },
+    {
+      "id": "76e637cc-608b-4f78-ba2c-abcb9f0ef8e4",
+      "kind": "product_assessment",
+      "slug": "assessment-dogmantics-academy",
+      "title": "Dogmantics Dog Training Academy — Milo's Assessment",
+      "excerpt": "Courses from one of the most respected force-free trainers online — progressive reinforcement methods, honest scope, reasonable prices. A strong pick for owners who want quality instruction without a subscription.",
+      "first_published_at": "2026-11-28T11:55:11.8345+00:00",
+      "last_substantive_update_at": "2026-11-28T11:55:11.8345+00:00"
+    },
+    {
+      "id": "f463e882-8056-4e19-ab6e-3d1d6e92a268",
+      "kind": "product_assessment",
+      "slug": "assessment-dunbar-academy",
+      "title": "Dunbar Academy — Top Dog Academy — Milo's Assessment",
+      "excerpt": "The most academically credible option reviewed — authored by a veterinary behaviorist with decades of published research. Subscription model is the main trade-off.",
+      "first_published_at": "2026-11-28T11:55:15.538504+00:00",
+      "last_substantive_update_at": "2026-11-28T11:55:15.538504+00:00"
+    },
+    {
+      "id": "9377d7b4-6396-4885-815b-8209b48a425c",
+      "kind": "product_assessment",
+      "slug": "assessment-fenzi-dog-sports-academy",
+      "title": "Fenzi Dog Sports Academy — Milo's Assessment",
+      "excerpt": "A premium, structured academy with real instructor feedback — the closest thing to a classroom experience online. Excellent for sports and serious behavior work; the price and cohort schedule are the trade-offs.",
+      "first_published_at": "2026-11-28T11:55:19.269352+00:00",
+      "last_substantive_update_at": "2026-11-28T11:55:19.269352+00:00"
+    },
+    {
+      "id": "94953f22-10e2-45ee-80f8-8c7274c6e5c1",
+      "kind": "product_assessment",
+      "slug": "assessment-fi-series-3-gps-collar",
+      "title": "Fi Series 3 GPS Dog Collar — Milo's Assessment",
+      "excerpt": "The best-reviewed GPS tracker for US dog owners — reliable tracking, month-long battery, genuinely useful geofence alerts. The mandatory subscription and US-only coverage are the real caveats.",
+      "first_published_at": "2026-11-28T11:55:22.987833+00:00",
+      "last_substantive_update_at": "2026-11-28T11:55:22.987833+00:00"
+    },
+    {
+      "id": "6e49e12f-9d1f-4ace-88c4-afc3ff7a7c19",
+      "kind": "product_assessment",
+      "slug": "assessment-four-paws-nail-clippers",
+      "title": "Four Paws Nail Trimmer — Milo's Assessment",
+      "excerpt": "These scissor-style trimmers have an angled blade and safety stop that genuinely reduce over-cutting — a solid at-home option for dogs with light or visible nails. Recommended with technique caveats, especially for black nails.",
+      "first_published_at": "2026-11-28T11:55:26.646278+00:00",
+      "last_substantive_update_at": "2026-11-28T11:55:26.646278+00:00"
+    },
+    {
+      "id": "c7d93355-b615-48a6-80f5-5c07cbc611fc",
+      "kind": "product_assessment",
+      "slug": "assessment-hertzko-self-cleaning-slicker-brush",
+      "title": "Hertzko Self-Cleaning Slicker Brush — Milo's Assessment",
+      "excerpt": "The self-cleaning slicker brush solves the messiest part of brushing — one button press retracts the pins and pushes collected hair out. Recommended for routine de-shedding on most coats, with a firmness caveat for thin or sensitive skin.",
+      "first_published_at": "2026-11-28T11:55:30.297414+00:00",
+      "last_substantive_update_at": "2026-11-28T11:55:30.297414+00:00"
+    },
+    {
+      "id": "0d06ca44-8a82-4a69-927b-79942fc4782e",
+      "kind": "product_assessment",
+      "slug": "assessment-k-and-h-cooling-pet-bed",
+      "title": "K&H Coolin' Pet Cot — Milo's Assessment",
+      "excerpt": "An elevated cot with a freeze-able cooling panel — genuinely cooler than a standard bed in warm weather. Cooling effectiveness fades as the pack warms; extreme heat still needs real AC.",
+      "first_published_at": "2026-11-28T11:55:33.998049+00:00",
+      "last_substantive_update_at": "2026-11-28T11:55:33.998049+00:00"
+    },
+    {
+      "id": "0665d163-439b-4d01-b186-42c7a192a445",
+      "kind": "product_assessment",
+      "slug": "assessment-k-and-h-orthopedic-bolster-bed",
+      "title": "K&H Original Bolster Pet Cot — Milo's Assessment",
+      "excerpt": "A sturdy elevated cot with a security bolster — great for keeping dogs cool and off the ground. It's not a true orthopedic foam bed; dogs with joint issues may need memory foam instead.",
+      "first_published_at": "2026-11-28T11:55:37.691906+00:00",
+      "last_substantive_update_at": "2026-11-28T11:55:37.691906+00:00"
+    },
+    {
+      "id": "f38b3ccc-306c-4e78-9c30-5af961d842cd",
+      "kind": "product_assessment",
+      "slug": "assessment-k9-of-mine-30-things",
+      "title": "30 Things to Teach Your Dog in 30 Days (K9 of Mine) — Milo's Assessment",
+      "excerpt": "A focused, well-scoped starter course for new dogs — 30 concrete skills in 30 days with quizzes and lifetime access. Narrower than full academies but excellent value for the puppy/first-month window.",
+      "first_published_at": "2026-11-28T11:55:41.436595+00:00",
+      "last_substantive_update_at": "2026-11-28T11:55:41.436595+00:00"
+    },
+    {
+      "id": "584b0e7a-8f96-4979-9784-d24380e2c83c",
+      "kind": "product_assessment",
+      "slug": "assessment-k9-training-institute",
+      "title": "K9 Training Institute — Total Transformation Masterclass — Milo's Assessment",
+      "excerpt": "A high-touch online program with live weekly Q&A — closer to a course with coaching than a video library. Worth it for owners who want accountability; expensive compared with alternatives.",
+      "first_published_at": "2026-11-28T11:55:45.137908+00:00",
+      "last_substantive_update_at": "2026-11-28T11:55:45.137908+00:00"
+    },
+    {
+      "id": "bfa7dadf-5b21-4ccc-85c9-5838350a12a4",
+      "kind": "product_assessment",
+      "slug": "assessment-kong-classic-dog-toy",
+      "title": "KONG Classic Dog Toy — Milo's Assessment",
+      "excerpt": "The KONG Classic is the benchmark stuffable rubber toy: durable, unpredictable bounce, freezer-safe, and sized for almost every dog. It earns our recommendation as a first enrichment toy, with the caveat that no rubber toy is indestructible for heavy chewers.",
+      "first_published_at": "2026-11-28T11:55:48.852568+00:00",
+      "last_substantive_update_at": "2026-11-28T11:55:48.852568+00:00"
+    },
+    {
+      "id": "8b97e6a3-bb07-40cb-9203-0314adc1411b",
+      "kind": "product_assessment",
+      "slug": "assessment-kong-flyer",
+      "title": "KONG Flyer — Milo's Assessment",
+      "excerpt": "A durable, versatile fetch disc from the rubber-toy benchmark brand — skips, floats, and survives real play. Size up for power chewers.",
+      "first_published_at": "2026-11-28T11:55:52.55726+00:00",
+      "last_substantive_update_at": "2026-11-28T11:55:52.55726+00:00"
+    },
+    {
+      "id": "61b9075d-4639-4b63-be86-0fc2d6a91ada",
+      "kind": "product_assessment",
+      "slug": "assessment-kong-wobbler",
+      "title": "KONG Wobbler — Milo's Assessment",
+      "excerpt": "A simple, durable treat toy from the category's most trusted rubber brand — the wobble makes it more engaging than static dispensers.",
+      "first_published_at": "2026-11-28T11:55:56.275446+00:00",
+      "last_substantive_update_at": "2026-11-28T11:55:56.275446+00:00"
+    },
+    {
+      "id": "fb8599e4-f0e5-4a26-bbe3-cb93d835ac9e",
+      "kind": "product_assessment",
+      "slug": "assessment-kong-wubba",
+      "title": "KONG Wubba — Milo's Assessment",
+      "excerpt": "A fun, unpredictable fetch toy from a trusted rubber brand — the squeaker is both the appeal and the weak point.",
+      "first_published_at": "2026-11-28T11:55:59.982244+00:00",
+      "last_substantive_update_at": "2026-11-28T11:55:59.982244+00:00"
+    },
+    {
+      "id": "a6a62f28-2cb5-4486-9908-cf51262cbe39",
+      "kind": "product_assessment",
+      "slug": "assessment-kurgo-tru-fit-smart-harness",
+      "title": "Kurgo Tru-Fit Smart Harness — Milo's Assessment",
+      "excerpt": "A well-regarded adjustable harness with genuine crash-tested variants — strong pick for walking and car travel. The base model's seat-belt loop isn't crash-rated; buy the Enhanced Strength version for vehicles.",
+      "first_published_at": "2026-11-28T11:56:03.689418+00:00",
+      "last_substantive_update_at": "2026-11-28T11:56:03.689418+00:00"
+    },
+    {
+      "id": "54e9b1df-46bb-4caf-b32a-6f26c6502ad6",
+      "kind": "product_assessment",
+      "slug": "assessment-lickimat",
+      "title": "LickiMat Classic — Milo's Assessment",
+      "excerpt": "A genuinely calming enrichment tool — the licking action naturally soothes dogs. Material durability varies by version.",
+      "first_published_at": "2026-11-28T11:56:07.402242+00:00",
+      "last_substantive_update_at": "2026-11-28T11:56:07.402242+00:00"
+    },
+    {
+      "id": "037dcfbb-54f3-4d01-bf5d-39ab89e598ad",
+      "kind": "product_assessment",
+      "slug": "assessment-nina-ottosson-dog-brick",
+      "title": "Nina Ottosson Dog Brick Puzzle Toy — Milo's Assessment",
+      "excerpt": "A clever puzzle feeder that genuinely engages a dog's brain — plastic construction is the main durability caveat.",
+      "first_published_at": "2026-11-28T11:56:11.143046+00:00",
+      "last_substantive_update_at": "2026-11-28T11:56:11.143046+00:00"
+    },
+    {
+      "id": "0dc7a2c9-896e-4851-a163-3e1af378293b",
+      "kind": "product_assessment",
+      "slug": "assessment-outward-hound-fun-feeder-slo-bowl",
+      "title": "Outward Hound Fun Feeder Slo Bowl — Milo's Assessment",
+      "excerpt": "The Fun Feeder Slo Bowl turns mealtime into a foraging puzzle that genuinely slows eating. Recommended for fast eaters — with honest notes that some dogs lose interest or flip it, and very small kibble can spill.",
+      "first_published_at": "2026-11-28T11:56:14.865026+00:00",
+      "last_substantive_update_at": "2026-11-28T11:56:14.865026+00:00"
+    },
+    {
+      "id": "d8cbd7b5-d4d6-4df9-b7fd-698fc09cdcca",
+      "kind": "product_assessment",
+      "slug": "assessment-outward-hound-hide-a-squirrel",
+      "title": "Outward Hound Hide A Squirrel — Milo's Assessment",
+      "excerpt": "Hide A Squirrel is a genuinely clever plush puzzle — dogs extract squeaky 'squirrels' from a tree trunk, with four difficulty levels. Recommended for gentle dogs, with clear supervision caveats for chewers and a note that spares cost extra.",
+      "first_published_at": "2026-11-28T11:56:18.548426+00:00",
+      "last_substantive_update_at": "2026-11-28T11:56:18.548426+00:00"
+    },
+    {
+      "id": "360732d7-5c35-4b98-a18d-35e2f1e81d76",
+      "kind": "product_assessment",
+      "slug": "assessment-petmate-replendish-gravity-feeder",
+      "title": "Petmate Replendish Gravity Feeder — Milo's Assessment",
+      "excerpt": "The Replendish is a dependable gravity feeder with a large BPA-free reservoir — genuinely useful for free-feeding setups. Recommended with caveats: it offers no portion control, so it suits free-fed dogs rather than measured-meal plans.",
+      "first_published_at": "2026-11-28T11:56:22.227315+00:00",
+      "last_substantive_update_at": "2026-11-28T11:56:22.227315+00:00"
+    },
+    {
+      "id": "72493716-ed1e-41be-b751-d3051ee8d59f",
+      "kind": "product_assessment",
+      "slug": "assessment-petsafe-clik-r-clicker",
+      "title": "PetSafe Clik-R Clicker Trainer — Milo's Assessment",
+      "excerpt": "The Clik-R is a straightforward box clicker for marker-based training — consistent sound, durable build, wrist strap. Recommended as an affordable entry point; technique matters more than the brand.",
+      "first_published_at": "2026-11-28T11:56:25.895332+00:00",
+      "last_substantive_update_at": "2026-11-28T11:56:25.895332+00:00"
+    },
+    {
+      "id": "d0b14830-3491-442e-b486-757ee8e59ebf",
+      "kind": "product_assessment",
+      "slug": "assessment-petsafe-easy-walk-harness",
+      "title": "PetSafe Easy Walk Harness — Milo's Assessment",
+      "excerpt": "The best-known front-clip no-pull harness — genuinely helps many pullers when fitted correctly. Fit and consistency determine whether it works.",
+      "first_published_at": "2026-11-28T11:56:29.609294+00:00",
+      "last_substantive_update_at": "2026-11-28T11:56:29.609294+00:00"
+    },
+    {
+      "id": "84c6e4c7-d7d6-4daa-8163-71447108d3b9",
+      "kind": "product_assessment",
+      "slug": "assessment-petsafe-gentle-leader-headcollar",
+      "title": "PetSafe Gentle Leader Headcollar — Milo's Assessment",
+      "excerpt": "The Gentle Leader is the best-known headcollar for pulling and leash reactivity — effective when used as designed. Recommended with strong caveats: it requires real acclimation, can be misused as a correction tool, and isn't appropriate for every dog.",
+      "first_published_at": "2026-11-28T11:56:33.318419+00:00",
+      "last_substantive_update_at": "2026-11-28T11:56:33.318419+00:00"
+    },
+    {
+      "id": "2fd00eca-ada5-45ea-ab58-836ff110532e",
+      "kind": "product_assessment",
+      "slug": "assessment-petsafe-healthy-pet-simply-feed",
+      "title": "PetSafe Healthy Pet Simply Feed — Milo's Assessment",
+      "excerpt": "A reliable programmable feeder with a genuinely useful Slow Feed mode — solves scheduled feeding and fast-eating in one device. Dry kibble only, and the price is on the higher end.",
+      "first_published_at": "2026-11-28T11:56:37.032121+00:00",
+      "last_substantive_update_at": "2026-11-28T11:56:37.032121+00:00"
+    },
+    {
+      "id": "f2c6e708-759c-4a1e-a2f3-e31ae6d1e27e",
+      "kind": "product_assessment",
+      "slug": "assessment-pupford-academy",
+      "title": "Pupford Academy+ — Milo's Assessment",
+      "excerpt": "A polished app-based academy with genuinely useful free courses — the paid tier makes sense only if you'll use multiple courses; the free tier alone covers the basics.",
+      "first_published_at": "2026-11-28T11:56:40.749187+00:00",
+      "last_substantive_update_at": "2026-11-28T11:56:40.749187+00:00"
+    },
+    {
+      "id": "064c524f-3ac1-42be-95da-d5cb2fc0da6e",
+      "kind": "product_assessment",
+      "slug": "assessment-ruffwear-front-range-harness",
+      "title": "Ruffwear Front Range Harness — Milo's Assessment",
+      "excerpt": "The Front Range is Ruffwear's everyday harness: padded straps, dual clip points, four adjustment points and a grab handle. Recommended for general walking and hiking — with the caveat that fit varies by body type and it is not crash-tested for car travel.",
+      "first_published_at": "2026-11-28T11:56:44.441235+00:00",
+      "last_substantive_update_at": "2026-11-28T11:56:44.441235+00:00"
+    },
+    {
+      "id": "374aae2d-1904-4387-9f5f-82ccf82bfb31",
+      "kind": "product_assessment",
+      "slug": "assessment-spiritdog-training",
+      "title": "SpiritDog Training — Milo's Assessment",
+      "excerpt": "A force-free online school with focused courses per problem and real instructor video feedback — the most editorially comfortable of the digital programs reviewed.",
+      "first_published_at": "2026-11-28T11:56:48.155594+00:00",
+      "last_substantive_update_at": "2026-11-28T11:56:48.155594+00:00"
+    },
+    {
+      "id": "4fe591f4-f816-471f-b794-f875a205658c",
+      "kind": "product_assessment",
+      "slug": "assessment-three-lost-dogs-academy",
+      "title": "3 Lost Dogs Academy — Milo's Assessment",
+      "excerpt": "A membership academy built around real-world reliability — recall, loose-leash, puppy survival — with live group coaching. Strong value at $147/year for owners who'll actually use the library.",
+      "first_published_at": "2026-11-28T11:56:51.909908+00:00",
+      "last_substantive_update_at": "2026-11-28T11:56:51.909908+00:00"
+    },
+    {
+      "id": "0f8ea785-70c9-4df5-a61b-53e5a80c53e7",
+      "kind": "product_assessment",
+      "slug": "assessment-trixie-activity-flip-board",
+      "title": "Trixie Two-in-One Activity Flip Board — Milo's Assessment",
+      "excerpt": "A clever two-sided puzzle feeder with real variety — more engaging than single-config puzzles. Plastic construction limits durability for power chewers.",
+      "first_published_at": "2026-11-28T11:56:55.610701+00:00",
+      "last_substantive_update_at": "2026-11-28T11:56:55.610701+00:00"
+    },
+    {
+      "id": "3fed73df-7bf3-4088-abe1-44be33364984",
+      "kind": "product_assessment",
+      "slug": "assessment-west-paw-toppl",
+      "title": "West Paw Zogoflex Toppl — Milo's Assessment",
+      "excerpt": "A durable, versatile treat-dispensing toy from a reputable eco-conscious brand — strong pick for mental stimulation and slow feeding.",
+      "first_published_at": "2026-11-28T11:56:59.327969+00:00",
+      "last_substantive_update_at": "2026-11-28T11:56:59.327969+00:00"
+    },
+    {
+      "id": "746108ae-2888-4af6-aee1-b760975c8297",
+      "kind": "product_assessment",
+      "slug": "assessment-woofz",
+      "title": "Woofz Dog Training App — Milo's Assessment",
+      "excerpt": "The most approachable entry point in dog training — bite-sized gamified lessons that build habits. Subscription pricing is confusing and the depth is lighter than dedicated courses.",
+      "first_published_at": "2026-11-28T11:57:03.036136+00:00",
+      "last_substantive_update_at": "2026-11-28T11:57:03.036136+00:00"
+    },
+    {
+      "id": "29cd0a70-4794-45b3-bb21-77d97dad5186",
+      "kind": "buying_guide",
+      "slug": "best-automatic-pet-feeders",
+      "title": "Best Automatic Pet Feeders for Dogs",
+      "excerpt": "Scheduled feeding solves weight management, fast eating, and busy mornings — here's what to look for in an automatic feeder.",
+      "first_published_at": "2026-11-28T11:54:38.586422+00:00",
+      "last_substantive_update_at": "2026-11-28T11:54:38.586422+00:00"
+    },
+    {
+      "id": "ea27a8f0-c310-4c2d-b9f5-5820598a5ed4",
+      "kind": "buying_guide",
+      "slug": "best-dog-puzzle-toys-for-mental-stimulation",
+      "title": "Best Dog Puzzle Toys for Mental Stimulation",
+      "excerpt": "Puzzle toys tire a dog's brain as much as a walk tires their body — here's how to choose the right difficulty, material, and design.",
+      "first_published_at": "2026-11-28T11:54:34.818724+00:00",
+      "last_substantive_update_at": "2026-11-28T11:54:34.818724+00:00"
+    },
+    {
+      "id": "99d23185-07a1-456e-9c4e-ccb304cd530c",
+      "kind": "buying_guide",
+      "slug": "best-fetch-toys-for-dogs",
+      "title": "Best Fetch Toys for Dogs: Balls, Discs & Launchers",
+      "excerpt": "Fetch is the highest-value exercise for most dogs — but the right toy depends on your space, your dog's size, and whether you play indoors or out.",
+      "first_published_at": "2026-11-28T11:54:36.526597+00:00",
+      "last_substantive_update_at": "2026-11-28T11:54:36.526597+00:00"
+    },
+    {
+      "id": "01eec255-50da-4fd0-95d1-076820a642ed",
+      "kind": "buying_guide",
+      "slug": "essential-dog-grooming-tools-for-home-use",
+      "title": "Essential Dog Grooming Tools for Home Use",
+      "excerpt": "The brush, clippers, nail trimmers and ear-care basics every dog owner needs between professional grooms.",
+      "first_published_at": "2026-11-27T16:07:27.716891+00:00",
+      "last_substantive_update_at": "2026-11-27T16:07:27.716891+00:00"
+    },
+    {
+      "id": "bf05520c-9498-4ab9-a29f-da6147bb72d9",
+      "kind": "buying_guide",
+      "slug": "essential-puppy-supplies-new-dog-owners",
+      "title": "Essential Puppy Supplies for New Dog Owners",
+      "excerpt": "The starter kit every new puppy owner needs — from crates and chew toys to vet basics — without overspending.",
+      "first_published_at": "2026-11-27T16:07:29.729885+00:00",
+      "last_substantive_update_at": "2026-11-27T16:07:29.729885+00:00"
+    },
+    {
+      "id": "3ba106c4-6c79-4601-a2a0-ce8323bcea19",
+      "kind": "buying_guide",
+      "slug": "how-to-choose-a-comfortable-dog-bed",
+      "title": "How to Choose a Comfortable Dog Bed",
+      "excerpt": "Size, support, washability and your dog's sleep habits — how to pick a bed they'll actually use.",
+      "first_published_at": "2026-11-27T16:07:28.70646+00:00",
+      "last_substantive_update_at": "2026-11-27T16:07:28.70646+00:00"
+    },
+    {
+      "id": "51ddaacc-5453-4105-982f-8c18105125a1",
+      "kind": "buying_guide",
+      "slug": "how-to-choose-a-no-pull-dog-harness",
+      "title": "How to Choose a No-Pull Dog Harness",
+      "excerpt": "Front-clip vs back-clip, padding vs breathability — what actually makes a harness effective for pullers.",
+      "first_published_at": "2026-11-28T11:54:37.563958+00:00",
+      "last_substantive_update_at": "2026-11-28T11:54:37.563958+00:00"
+    },
+    {
+      "id": "f53ae2bc-d118-474a-a3c9-a526c9d604b3",
+      "kind": "buying_guide",
+      "slug": "how-to-choose-an-online-dog-training-program",
+      "title": "How to Choose an Online Dog Training Program",
+      "excerpt": "With dozens of online dog training programs promising results, here's how to evaluate method, format, price, and scope before you buy.",
+      "first_published_at": "2026-11-28T11:54:32.946295+00:00",
+      "last_substantive_update_at": "2026-11-28T11:54:32.946295+00:00"
+    },
+    {
+      "id": "460785e1-168d-4138-a4af-6d306e9b40a9",
+      "kind": "buying_guide",
+      "slug": "how-to-choose-the-right-dog-harness",
+      "title": "How to Choose the Right Dog Harness",
+      "excerpt": "Fit, function and your dog's body type — a practical guide to picking a harness that is comfortable and safe for walks.",
+      "first_published_at": "2026-11-27T16:07:25.637064+00:00",
+      "last_substantive_update_at": "2026-11-27T16:07:25.637064+00:00"
+    },
+    {
+      "id": "af26516b-e5ca-42d2-96fa-2d233ce7a93b",
+      "kind": "educational_guide",
+      "slug": "crate-training-your-dog",
+      "title": "Crate Training Your Dog: A Step-by-Step Guide",
+      "excerpt": "Done right, crate training gives your dog a safe den and gives you peace of mind. Here's how to do it without trauma.",
+      "first_published_at": "2026-11-28T11:54:42.692079+00:00",
+      "last_substantive_update_at": "2026-11-28T11:54:42.692079+00:00"
+    },
+    {
+      "id": "be69b0b9-5a6c-4404-bc25-88b6f142cedf",
+      "kind": "educational_guide",
+      "slug": "house-training-a-puppy-guide",
+      "title": "House Training a Puppy: A Complete Guide",
+      "excerpt": "House training is about management, timing, and consistency — not punishment. Here's the method that works.",
+      "first_published_at": "2026-11-28T11:54:40.643609+00:00",
+      "last_substantive_update_at": "2026-11-28T11:54:40.643609+00:00"
+    },
+    {
+      "id": "518d652b-69af-421e-9424-afee9efeba96",
+      "kind": "educational_guide",
+      "slug": "how-much-exercise-does-my-dog-need",
+      "title": "How Much Exercise Does My Dog Need?",
+      "excerpt": "Exercise needs vary wildly by breed, age, and health — here's how to figure out what your dog actually needs.",
+      "first_published_at": "2026-11-28T11:54:43.696322+00:00",
+      "last_substantive_update_at": "2026-11-28T11:54:43.696322+00:00"
+    },
+    {
+      "id": "b88a1436-b8af-4406-8041-c5ba75b77838",
+      "kind": "educational_guide",
+      "slug": "how-to-keep-your-dog-mentally-stimulated",
+      "title": "How to Keep Your Dog Mentally Stimulated",
+      "excerpt": "Mental exercise tires dogs as much as physical exercise — puzzle toys, training games and scent work explained.",
+      "first_published_at": "2026-11-27T16:07:26.714007+00:00",
+      "last_substantive_update_at": "2026-11-27T16:07:26.714007+00:00"
+    },
+    {
+      "id": "fba51494-ae09-47b7-be09-78586f4a835d",
+      "kind": "educational_guide",
+      "slug": "how-to-stop-leash-pulling",
+      "title": "How to Stop Leash Pulling: A Reward-Based Approach",
+      "excerpt": "Leash pulling is the most common walking problem — here's a force-free method that actually works.",
+      "first_published_at": "2026-11-28T11:54:39.632303+00:00",
+      "last_substantive_update_at": "2026-11-28T11:54:39.632303+00:00"
+    },
+    {
+      "id": "5028c9f9-f074-4f9a-84b8-3c81f2bbe0b7",
+      "kind": "educational_guide",
+      "slug": "positive-reinforcement-vs-dominance-training",
+      "title": "Positive Reinforcement vs Dominance Training: What's the Science?",
+      "excerpt": "The 'alpha dog' myth persists — here's what the research actually says about how dogs learn.",
+      "first_published_at": "2026-11-28T11:54:45.750481+00:00",
+      "last_substantive_update_at": "2026-11-28T11:54:45.750481+00:00"
+    },
+    {
+      "id": "5f8bdabf-552d-4922-ba11-43ffced61d68",
+      "kind": "educational_guide",
+      "slug": "reading-dog-body-language",
+      "title": "Reading Dog Body Language: A Practical Guide",
+      "excerpt": "Dogs communicate constantly — learn to read the signals that matter for safety and training.",
+      "first_published_at": "2026-11-28T11:54:41.658766+00:00",
+      "last_substantive_update_at": "2026-11-28T11:54:41.658766+00:00"
+    },
+    {
+      "id": "a0675f5c-9a1d-444d-9354-ae8349f9f147",
+      "kind": "educational_guide",
+      "slug": "separation-anxiety-in-dogs",
+      "title": "Separation Anxiety in Dogs: Signs, Causes & Management",
+      "excerpt": "Does your dog destroy things or scream when you leave? It might be separation anxiety — here's how to recognize and manage it.",
+      "first_published_at": "2026-11-28T11:54:44.733808+00:00",
+      "last_substantive_update_at": "2026-11-28T11:54:44.733808+00:00"
+    }
+  ],
+  "contentWorkflow": [
+    {
+      "slug": "assessment-brain-training-for-dogs",
+      "kind": "product_assessment",
+      "workflow": "published"
+    },
+    {
+      "slug": "assessment-chuckit-indoor-roller",
+      "kind": "product_assessment",
+      "workflow": "published"
+    },
+    {
+      "slug": "assessment-chuckit-ultra-ball",
+      "kind": "product_assessment",
+      "workflow": "published"
+    },
+    {
+      "slug": "assessment-chuckit-ultra-ball-launcher",
+      "kind": "product_assessment",
+      "workflow": "published"
+    },
+    {
+      "slug": "assessment-dogmantics-academy",
+      "kind": "product_assessment",
+      "workflow": "published"
+    },
+    {
+      "slug": "assessment-dunbar-academy",
+      "kind": "product_assessment",
+      "workflow": "published"
+    },
+    {
+      "slug": "assessment-fenzi-dog-sports-academy",
+      "kind": "product_assessment",
+      "workflow": "published"
+    },
+    {
+      "slug": "assessment-fi-series-3-gps-collar",
+      "kind": "product_assessment",
+      "workflow": "published"
+    },
+    {
+      "slug": "assessment-four-paws-nail-clippers",
+      "kind": "product_assessment",
+      "workflow": "published"
+    },
+    {
+      "slug": "assessment-hertzko-self-cleaning-slicker-brush",
+      "kind": "product_assessment",
+      "workflow": "published"
+    },
+    {
+      "slug": "assessment-k-and-h-cooling-pet-bed",
+      "kind": "product_assessment",
+      "workflow": "published"
+    },
+    {
+      "slug": "assessment-k-and-h-orthopedic-bolster-bed",
+      "kind": "product_assessment",
+      "workflow": "published"
+    },
+    {
+      "slug": "assessment-k9-of-mine-30-things",
+      "kind": "product_assessment",
+      "workflow": "published"
+    },
+    {
+      "slug": "assessment-k9-training-institute",
+      "kind": "product_assessment",
+      "workflow": "published"
+    },
+    {
+      "slug": "assessment-kong-classic-dog-toy",
+      "kind": "product_assessment",
+      "workflow": "published"
+    },
+    {
+      "slug": "assessment-kong-flyer",
+      "kind": "product_assessment",
+      "workflow": "published"
+    },
+    {
+      "slug": "assessment-kong-wobbler",
+      "kind": "product_assessment",
+      "workflow": "published"
+    },
+    {
+      "slug": "assessment-kong-wubba",
+      "kind": "product_assessment",
+      "workflow": "published"
+    },
+    {
+      "slug": "assessment-kurgo-tru-fit-smart-harness",
+      "kind": "product_assessment",
+      "workflow": "published"
+    },
+    {
+      "slug": "assessment-lickimat",
+      "kind": "product_assessment",
+      "workflow": "published"
+    },
+    {
+      "slug": "assessment-nina-ottosson-dog-brick",
+      "kind": "product_assessment",
+      "workflow": "published"
+    },
+    {
+      "slug": "assessment-outward-hound-fun-feeder-slo-bowl",
+      "kind": "product_assessment",
+      "workflow": "published"
+    },
+    {
+      "slug": "assessment-outward-hound-hide-a-squirrel",
+      "kind": "product_assessment",
+      "workflow": "published"
+    },
+    {
+      "slug": "assessment-petmate-replendish-gravity-feeder",
+      "kind": "product_assessment",
+      "workflow": "published"
+    },
+    {
+      "slug": "assessment-petsafe-clik-r-clicker",
+      "kind": "product_assessment",
+      "workflow": "published"
+    },
+    {
+      "slug": "assessment-petsafe-easy-walk-harness",
+      "kind": "product_assessment",
+      "workflow": "published"
+    },
+    {
+      "slug": "assessment-petsafe-gentle-leader-headcollar",
+      "kind": "product_assessment",
+      "workflow": "published"
+    },
+    {
+      "slug": "assessment-petsafe-healthy-pet-simply-feed",
+      "kind": "product_assessment",
+      "workflow": "published"
+    },
+    {
+      "slug": "assessment-pupford-academy",
+      "kind": "product_assessment",
+      "workflow": "published"
+    },
+    {
+      "slug": "assessment-ruffwear-front-range-harness",
+      "kind": "product_assessment",
+      "workflow": "published"
+    },
+    {
+      "slug": "assessment-spiritdog-training",
+      "kind": "product_assessment",
+      "workflow": "published"
+    },
+    {
+      "slug": "assessment-three-lost-dogs-academy",
+      "kind": "product_assessment",
+      "workflow": "published"
+    },
+    {
+      "slug": "assessment-trixie-activity-flip-board",
+      "kind": "product_assessment",
+      "workflow": "published"
+    },
+    {
+      "slug": "assessment-west-paw-toppl",
+      "kind": "product_assessment",
+      "workflow": "published"
+    },
+    {
+      "slug": "assessment-woofz",
+      "kind": "product_assessment",
+      "workflow": "published"
+    },
+    {
+      "slug": "best-automatic-pet-feeders",
+      "kind": "buying_guide",
+      "workflow": "published"
+    },
+    {
+      "slug": "best-dog-puzzle-toys-for-mental-stimulation",
+      "kind": "buying_guide",
+      "workflow": "published"
+    },
+    {
+      "slug": "best-fetch-toys-for-dogs",
+      "kind": "buying_guide",
+      "workflow": "published"
+    },
+    {
+      "slug": "essential-dog-grooming-tools-for-home-use",
+      "kind": "buying_guide",
+      "workflow": "published"
+    },
+    {
+      "slug": "essential-puppy-supplies-new-dog-owners",
+      "kind": "buying_guide",
+      "workflow": "published"
+    },
+    {
+      "slug": "how-to-choose-a-comfortable-dog-bed",
+      "kind": "buying_guide",
+      "workflow": "published"
+    },
+    {
+      "slug": "how-to-choose-a-no-pull-dog-harness",
+      "kind": "buying_guide",
+      "workflow": "published"
+    },
+    {
+      "slug": "how-to-choose-an-online-dog-training-program",
+      "kind": "buying_guide",
+      "workflow": "published"
+    },
+    {
+      "slug": "how-to-choose-the-right-dog-harness",
+      "kind": "buying_guide",
+      "workflow": "published"
+    },
+    {
+      "slug": "crate-training-your-dog",
+      "kind": "educational_guide",
+      "workflow": "published"
+    },
+    {
+      "slug": "house-training-a-puppy-guide",
+      "kind": "educational_guide",
+      "workflow": "published"
+    },
+    {
+      "slug": "how-much-exercise-does-my-dog-need",
+      "kind": "educational_guide",
+      "workflow": "published"
+    },
+    {
+      "slug": "how-to-keep-your-dog-mentally-stimulated",
+      "kind": "educational_guide",
+      "workflow": "published"
+    },
+    {
+      "slug": "how-to-stop-leash-pulling",
+      "kind": "educational_guide",
+      "workflow": "published"
+    },
+    {
+      "slug": "positive-reinforcement-vs-dominance-training",
+      "kind": "educational_guide",
+      "workflow": "published"
+    },
+    {
+      "slug": "reading-dog-body-language",
+      "kind": "educational_guide",
+      "workflow": "published"
+    },
+    {
+      "slug": "separation-anxiety-in-dogs",
+      "kind": "educational_guide",
+      "workflow": "published"
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "2b2c0239-fb10-49da-b8cf-ca46293c4987",
+      "slug": "best-dog-harnesses-compared",
+      "title": "Best Dog Harnesses Compared: Ruffwear, Kurgo, PetSafe & Gentle Leader",
+      "summary": "Four harnesses across walking, car-safety and training use cases — front-clip vs back-clip vs headcollar trade-offs explained.",
+      "primary_category_slug": "walking-travel"
+    },
+    {
+      "id": "0bfa7fe6-6c5f-4043-b231-ece48bf6a98b",
+      "slug": "best-puzzle-toys-for-dogs-compared",
+      "title": "Best Puzzle Toys for Dogs Compared: Nina Ottosson, KONG Wobbler & More",
+      "summary": "Four enrichment toys compared on difficulty, durability and which dogs each suits — from beginners to power chewers.",
+      "primary_category_slug": "toys-enrichment"
+    },
+    {
+      "id": "0943d80d-4d6f-43a5-a6ff-f7613312c85b",
+      "slug": "durable-fetch-and-enrichment-toys",
+      "title": "Durable Fetch & Enrichment Toys Compared: KONG, Chuckit! & West Paw",
+      "summary": "Five durable enrichment toys compared on engagement, durability, and value — fetch discs, launchers, puzzle feeders, and treat dispensers.",
+      "primary_category_slug": "toys-enrichment"
+    },
+    {
+      "id": "44966104-aeb9-4ef9-ac3b-2b341c8a46ae",
+      "slug": "kong-classic-vs-west-paw-toppl",
+      "title": "KONG Classic vs West Paw Toppl: Which Treat Toy Wins?",
+      "summary": "The two most popular treat-dispensing toys compared head-to-head — engagement, durability, versatility and value for different kinds of dogs.",
+      "primary_category_slug": "toys-enrichment"
+    },
+    {
+      "id": "6db56fe0-1760-4813-a014-e50b92dedf55",
+      "slug": "online-dog-training-programs-compared",
+      "title": "Online Dog Training Programs Compared: Brain Training, K9 of Mine, SpiritDog & K9TI",
+      "summary": "Four verified online dog-training programs compared on method, format, price, and who each suits best — all reward-based, all pending affiliate approval.",
+      "primary_category_slug": "training"
+    },
+    {
+      "id": "743a60be-31e1-488a-b643-34177147c815",
+      "slug": "positive-reinforcement-dog-academies",
+      "title": "Membership Dog Training Academies Compared: Dogmantics, 3 Lost Dogs, Fenzi & Pupford",
+      "summary": "Four membership/academy-style dog training programs compared — ongoing access vs one-time courses, live coaching vs self-paced, price tiers.",
+      "primary_category_slug": "training"
+    }
+  ],
+  "needs": [
+    {
+      "slug": "affordable-essentials",
+      "name": "Find Affordable Essentials",
+      "is_active": true
+    },
+    {
+      "slug": "comfortable-space",
+      "name": "Create a Comfortable Space",
+      "is_active": true
+    },
+    {
+      "slug": "gifts-for-dog-lovers",
+      "name": "Find Gifts for Dog Lovers",
+      "is_active": true
+    },
+    {
+      "slug": "improve-feeding-routines",
+      "name": "Improve Feeding Routines",
+      "is_active": true
+    },
+    {
+      "slug": "improve-leash-manners",
+      "name": "Improve Leash Manners",
+      "is_active": true
+    },
+    {
+      "slug": "keep-my-dog-entertained",
+      "name": "Keep My Dog Entertained",
+      "is_active": true
+    },
+    {
+      "slug": "keep-paws-clean",
+      "name": "Keep Paws Clean",
+      "is_active": true
+    },
+    {
+      "slug": "manage-shedding",
+      "name": "Manage Shedding",
+      "is_active": true
+    },
+    {
+      "slug": "monitor-my-dog",
+      "name": "Monitor My Dog",
+      "is_active": true
+    },
+    {
+      "slug": "prepare-for-a-new-puppy",
+      "name": "Prepare for a New Puppy",
+      "is_active": true
+    },
+    {
+      "slug": "train-my-new-puppy",
+      "name": "Train My New Puppy",
+      "is_active": true
+    },
+    {
+      "slug": "travel-with-my-dog",
+      "name": "Travel With My Dog",
+      "is_active": true
+    }
+  ],
+  "brands": [
+    {
+      "slug": "brain-training-for-dogs",
+      "name": "Brain Training for Dogs"
+    },
+    {
+      "slug": "chuckit",
+      "name": "Chuckit!"
+    },
+    {
+      "slug": "dogmantics",
+      "name": "Dogmantics"
+    },
+    {
+      "slug": "dunbar",
+      "name": "Dunbar Academy"
+    },
+    {
+      "slug": "fenzi",
+      "name": "Fenzi Dog Sports Academy"
+    },
+    {
+      "slug": "fi",
+      "name": "Fi"
+    },
+    {
+      "slug": "four-paws",
+      "name": "Four Paws"
+    },
+    {
+      "slug": "hertzko",
+      "name": "Hertzko"
+    },
+    {
+      "slug": "k-and-h",
+      "name": "K&H Pet Products"
+    },
+    {
+      "slug": "k9-of-mine",
+      "name": "K9 of Mine"
+    },
+    {
+      "slug": "k9-training-institute",
+      "name": "K9 Training Institute"
+    },
+    {
+      "slug": "kong",
+      "name": "KONG"
+    },
+    {
+      "slug": "kurgo",
+      "name": "Kurgo"
+    },
+    {
+      "slug": "lickimat",
+      "name": "LickiMat"
+    },
+    {
+      "slug": "nina-ottosson",
+      "name": "Nina Ottosson"
+    },
+    {
+      "slug": "outward-hound",
+      "name": "Outward Hound"
+    },
+    {
+      "slug": "petmate",
+      "name": "Petmate"
+    },
+    {
+      "slug": "petsafe",
+      "name": "PetSafe"
+    },
+    {
+      "slug": "pupford",
+      "name": "Pupford"
+    },
+    {
+      "slug": "ruffwear",
+      "name": "Ruffwear"
+    },
+    {
+      "slug": "spiritdog-training",
+      "name": "SpiritDog Training"
+    },
+    {
+      "slug": "three-lost-dogs",
+      "name": "3 Lost Dogs Academy"
+    },
+    {
+      "slug": "trixie",
+      "name": "Trixie"
+    },
+    {
+      "slug": "west-paw",
+      "name": "West Paw"
+    },
+    {
+      "slug": "woofz",
+      "name": "Woofz"
+    }
+  ],
+  "categories": [
+    {
+      "slug": "beds-comfort",
+      "name": "Beds & Comfort"
+    },
+    {
+      "slug": "feeding",
+      "name": "Feeding & Hydration"
+    },
+    {
+      "slug": "grooming",
+      "name": "Grooming & Hygiene"
+    },
+    {
+      "slug": "smart-tech",
+      "name": "Smart Pet Technology"
+    },
+    {
+      "slug": "toys-enrichment",
+      "name": "Toys & Enrichment"
+    },
+    {
+      "slug": "training",
+      "name": "Training"
+    },
+    {
+      "slug": "walking-travel",
+      "name": "Walking & Travel"
+    }
+  ],
+  "media": [
+    {
+      "id": "228b71ed-792f-45d7-9c1f-82d4f2f98ad8",
+      "category": "category",
+      "status": "published",
+      "source": "manual_upload",
+      "public_bucket": "product-media",
+      "public_path": "category/228b71ed-792f-45d7-9c1f-82d4f2f98ad8/published.jpg",
+      "staging_bucket": "product-media-staging",
+      "staging_path": "category/228b71ed-792f-45d7-9c1f-82d4f2f98ad8/3c34b822-30d1-4ffb-83d7-2401a70f1e95.jpg",
+      "intended_placement": "Category card + /dogs/toys-enrichment hero",
+      "alt_text": "toys enrichment — dog photography",
+      "width_px": 1000,
+      "height_px": 1500
+    },
+    {
+      "id": "0a290048-767c-41ae-9987-9f87eb32b29e",
+      "category": "category",
+      "status": "published",
+      "source": "manual_upload",
+      "public_bucket": "product-media",
+      "public_path": "category/0a290048-767c-41ae-9987-9f87eb32b29e/published.jpg",
+      "staging_bucket": "product-media-staging",
+      "staging_path": "category/0a290048-767c-41ae-9987-9f87eb32b29e/19c51121-e7e9-4e36-9ddf-701ea32c8a12.jpg",
+      "intended_placement": "Category card + /dogs/grooming hero",
+      "alt_text": "grooming — dog photography",
+      "width_px": 1200,
+      "height_px": 800
+    },
+    {
+      "id": "bf5bfc0c-b42b-44b8-8167-69bf77b956bb",
+      "category": "category",
+      "status": "published",
+      "source": "manual_upload",
+      "public_bucket": "product-media",
+      "public_path": "category/bf5bfc0c-b42b-44b8-8167-69bf77b956bb/published.jpg",
+      "staging_bucket": "product-media-staging",
+      "staging_path": "category/bf5bfc0c-b42b-44b8-8167-69bf77b956bb/8223015d-0843-4c9c-81ea-c05e17540325.jpg",
+      "intended_placement": "Category card + /dogs/training hero",
+      "alt_text": "training — dog photography",
+      "width_px": 1200,
+      "height_px": 675
+    },
+    {
+      "id": "63c8260d-f7e0-44b5-ab7e-dd700e93c198",
+      "category": "category",
+      "status": "published",
+      "source": "manual_upload",
+      "public_bucket": "product-media",
+      "public_path": "category/63c8260d-f7e0-44b5-ab7e-dd700e93c198/published.jpg",
+      "staging_bucket": "product-media-staging",
+      "staging_path": "category/63c8260d-f7e0-44b5-ab7e-dd700e93c198/24dad140-12fa-40aa-b493-54b295739df1.jpg",
+      "intended_placement": "Category card + /dogs/feeding hero",
+      "alt_text": "feeding — dog photography",
+      "width_px": 1200,
+      "height_px": 1200
+    },
+    {
+      "id": "279f45fb-b8a3-46b4-9734-009354940104",
+      "category": "category",
+      "status": "published",
+      "source": "manual_upload",
+      "public_bucket": "product-media",
+      "public_path": "category/279f45fb-b8a3-46b4-9734-009354940104/published.jpg",
+      "staging_bucket": "product-media-staging",
+      "staging_path": "category/279f45fb-b8a3-46b4-9734-009354940104/9c599e9d-a437-46e5-b518-a86995f15bc6.jpg",
+      "intended_placement": "Category card + /dogs/beds-comfort hero",
+      "alt_text": "beds comfort — dog photography",
+      "width_px": 960,
+      "height_px": 640
+    },
+    {
+      "id": "db855c12-7cd7-4cf5-801d-b09d710ff551",
+      "category": "category",
+      "status": "published",
+      "source": "manual_upload",
+      "public_bucket": "product-media",
+      "public_path": "category/db855c12-7cd7-4cf5-801d-b09d710ff551/published.jpg",
+      "staging_bucket": "product-media-staging",
+      "staging_path": "category/db855c12-7cd7-4cf5-801d-b09d710ff551/967ca9b9-0eb7-4f8e-9967-de2caef1648d.jpg",
+      "intended_placement": "Category card + /dogs/smart-tech hero",
+      "alt_text": "smart tech — dog photography",
+      "width_px": 1200,
+      "height_px": 1600
+    },
+    {
+      "id": "4ea832ff-6e94-4124-9f50-7170aaadda5b",
+      "category": "category",
+      "status": "published",
+      "source": "manual_upload",
+      "public_bucket": "product-media",
+      "public_path": "category/4ea832ff-6e94-4124-9f50-7170aaadda5b/published.jpg",
+      "staging_bucket": "product-media-staging",
+      "staging_path": "category/4ea832ff-6e94-4124-9f50-7170aaadda5b/781b865c-9786-447c-9bcf-04c791a1c0dc.jpg",
+      "intended_placement": "Category card + /dogs/walking-travel hero",
+      "alt_text": "walking travel — dog photography",
+      "width_px": 1200,
+      "height_px": 900
+    },
+    {
+      "id": "70dafc37-70f0-467a-ae76-6cb34d67a4f2",
+      "category": "lifestyle",
+      "status": "published",
+      "source": "manual_upload",
+      "public_bucket": "editorial-media",
+      "public_path": "lifestyle/70dafc37-70f0-467a-ae76-6cb34d67a4f2/published.jpg",
+      "staging_bucket": "editorial-media-staging",
+      "staging_path": "lifestyle/70dafc37-70f0-467a-ae76-6cb34d67a4f2/5a11d205-0b32-45bf-a2c2-936babf59d03.jpg",
+      "intended_placement": "Homepage hero (right column)",
+      "alt_text": "A happy golden retriever with a tennis ball",
+      "width_px": 1920,
+      "height_px": 1280
+    }
+  ],
+  "imageChecks": {
+    "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/three-lost-dogs-academy.svg": 200,
+    "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/k9-of-mine-30-things.svg": 200,
+    "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/brain-training-for-dogs.svg": 200,
+    "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/chuckit-indoor-roller.svg": 200,
+    "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/chuckit-ultra-ball.svg": 200,
+    "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/chuckit-ultra-ball-launcher.svg": 200,
+    "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/dogmantics-academy.svg": 200,
+    "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/dunbar-academy.svg": 200,
+    "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/fenzi-dog-sports-academy.svg": 200,
+    "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/fi-series-3-gps-collar.svg": 200,
+    "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/four-paws-nail-clippers.svg": 200,
+    "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/hertzko-self-cleaning-slicker-brush.svg": 200,
+    "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/k-and-h-cooling-pet-bed.svg": 200,
+    "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/k-and-h-orthopedic-bolster-bed.svg": 200,
+    "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/k9-training-institute.svg": 200,
+    "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/kong-classic-dog-toy.svg": 200,
+    "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/kong-flyer.svg": 200,
+    "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/kong-wobbler.svg": 200,
+    "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/kong-wubba.svg": 200,
+    "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/kurgo-tru-fit-smart-harness.svg": 200,
+    "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/lickimat.svg": 200,
+    "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/nina-ottosson-dog-brick.svg": 200,
+    "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/outward-hound-fun-feeder-slo-bowl.svg": 200,
+    "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/outward-hound-hide-a-squirrel.svg": 200,
+    "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/petmate-replendish-gravity-feeder.svg": 200,
+    "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/petsafe-clik-r-clicker.svg": 200,
+    "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/petsafe-easy-walk-harness.svg": 200,
+    "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/petsafe-gentle-leader-headcollar.svg": 200,
+    "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/petsafe-healthy-pet-simply-feed.svg": 200,
+    "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/pupford-academy.svg": 200,
+    "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/ruffwear-front-range-harness.svg": 200,
+    "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/spiritdog-training.svg": 200,
+    "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/trixie-activity-flip-board.svg": 200,
+    "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/west-paw-toppl.svg": 200,
+    "https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/editorial/covers/woofz.svg": 200
+  }
+}
