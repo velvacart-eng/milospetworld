@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Roboto, Roboto_Condensed } from "next/font/google";
 import { Header, Footer } from "@/components/layout/footer";
+import { AuthHashHandler } from "@/components/auth-hash-handler";
 import { siteConfig } from "@/config/site";
 import { isIndexable, organizationJsonLd, websiteJsonLd } from "@/lib/seo";
 import "./globals.css";
@@ -61,6 +62,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
         <Header />
+        <AuthHashHandler />
         <main className="flex-1">{children}</main>
         <Footer />
       </body>
