@@ -1,0 +1,25 @@
+name: Deploy to Vercel
+
+# Fallback deploy pipeline: the Vercel GitHub App installation on the
+# gotraveled account was removed (deploys stopped 2026-11-27 ~22:30 UTC),
+# so git-triggered builds no longer fire. This workflow deploys main to
+# production via the Vercel CLI using repo secrets. If the GitHub App is
+# reinstalled and git auto-deploys resume, this can be removed or kept —
+# worst case it produces a duplicate identical deployment.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy to Vercel production
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: npx --yes vercel@latest deploy --prod --yes --token="$VERCEL_TOKEN"
