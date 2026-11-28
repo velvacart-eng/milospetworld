@@ -14,33 +14,46 @@ const RECOVERY_TYPES = new Set(["recovery", "signup", "magiclink", "email"]);
 export function AuthHashHandler() {
   useEffect(() => {
     const hash = window.location.hash;
-    if (!hash.includes("access_token")) return;
-    const params = new URLSearchParams(hash.slice(1));
-    const type = params.get("type");
-    if (!type || !RECOVERY_TYPES.has(type)) return;
+    if (!hash.includes("access_token") && !hash.includes("error=")) return;
 
     const supabase = createClient();
     if (!supabase) return;
 
+    const params = new URLSearchParams(hash.slice(1));
+
+    if (params.get("error")) {
+      window.location.replace("/admin/forgot-password?error=link");
+      return;
+    }
+
+    const type = params.get("type");
+    const accessToken = params.get("access_token");
+    const refreshToken = params.get("refresh_token");
+    if (!type || !RECOVERY_TYPES.has(type) || !accessToken || !refreshToken) return;
+
     let finished = false;
-    const finish = () => {
+    const finish = (path: string) => {
       if (finished) return;
       finished = true;
-      window.location.replace("/admin/reset-password");
+      window.location.replace(path);
     };
 
-    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
-      if (["SIGNED_IN", "PASSWORD_RECOVERY", "TOKEN_REFRESHED"].includes(event)) finish();
-    });
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) finish();
-    });
-    const fallback = setTimeout(finish, 4000);
+    // Explicit exchange — waits for the session to persist to cookies before
+    // navigating, so the server action on the next page can read it.
+    supabase.auth
+      .setSession({ access_token: accessToken, refresh_token: refreshToken })
+      .then(({ error }) => {
+        if (error) {
+          finish("/admin/forgot-password?error=session");
+          return;
+        }
+        finish(type === "recovery" ? "/admin/reset-password" : "/admin/login");
+      });
 
+    const fallback = setTimeout(() => finish("/admin/reset-password"), 5000);
     return () => {
       finished = true;
       clearTimeout(fallback);
-      sub.subscription.unsubscribe();
     };
   }, []);
 
