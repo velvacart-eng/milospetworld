@@ -84,8 +84,10 @@ async function main() {
   const paths = locs
     .map((u) => {
       try {
-        const url = new URL(u);
-        return url.origin === baseUrl ? url.pathname + url.search : null;
+        // Sitemap locs use the canonical domain (milospetworld.com) which may
+        // differ from the base URL we crawl (e.g. the vercel.app alias) — the
+        // path is what matters, so keep it regardless of origin.
+        return new URL(u).pathname;
       } catch {
         return null;
       }
