@@ -10,7 +10,7 @@ import { ErrorState } from "@/components/ui/error-state";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ArrowRight } from "lucide-react";
-import { createDbClient } from "@/lib/db/client";
+import { createPublicDbClient } from "@/lib/db/client";
 import { listPublicComparisons, type PublicComparison } from "@/lib/db/comparisons";
 import { pageMetadata } from "@/lib/seo";
 import { isSupabaseConfigured } from "@/lib/env";
@@ -49,7 +49,7 @@ function ComparisonCard({ c }: { c: PublicComparison }) {
 export default async function ComparePage() {
   let comparisons: PublicComparison[] | null = null;
   let failed = false;
-  const db = isSupabaseConfigured() ? await createDbClient() : null;
+  const db = isSupabaseConfigured() ? await createPublicDbClient() : null;
   if (db) {
     try {
       comparisons = await listPublicComparisons(db);

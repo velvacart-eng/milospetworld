@@ -9,7 +9,7 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Badge } from "@/components/ui/badge";
 import { ProductGrid } from "@/components/products/product-grid";
 import { AffiliateDisclosure } from "@/components/layout/affiliate-disclosure";
-import { createDbClient } from "@/lib/db/client";
+import { createPublicDbClient } from "@/lib/db/client";
 import { isSupabaseConfigured } from "@/lib/env";
 import { listPublicOffersForProduct } from "@/lib/db/products";
 import { getPublicAssessmentForProduct } from "@/lib/db/assessments";
@@ -31,10 +31,15 @@ import { absoluteUrl, pageMetadata } from "@/lib/seo";
 import { Package, Ruler } from "lucide-react";
 
 type Params = Promise<{ slug: string }>;
+export const revalidate = 300;
+
+export async function generateStaticParams() {
+  return [];
+}
 
 async function loadProduct(slug: string) {
   if (!isSupabaseConfigured()) return null;
-  const db = await createDbClient();
+  const db = await createPublicDbClient();
   if (!db) return null;
   return getCatalogueProduct(db, slug);
 }
@@ -88,7 +93,7 @@ function variantLabel(v: {
 export default async function ProductDetailPage({ params }: { params: Params }) {
   const { slug } = await params;
   if (!isSupabaseConfigured()) notFound();
-  const db = await createDbClient();
+  const db = await createPublicDbClient();
   if (!db) notFound();
 
   const product = await getCatalogueProduct(db, slug);

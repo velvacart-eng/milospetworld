@@ -7,7 +7,7 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { ProductGrid } from "@/components/products/product-grid";
-import { createDbClient } from "@/lib/db/client";
+import { createPublicDbClient } from "@/lib/db/client";
 import { listCatalogueProducts, parseCatalogueQuery } from "@/lib/db/catalogue";
 import { pageMetadata } from "@/lib/seo";
 import { isSupabaseConfigured } from "@/lib/env";
@@ -27,7 +27,7 @@ export default async function TrainingPage() {
   const parsed = parseCatalogueQuery({ category: "training", type: "digital", per_page: "48" });
   let result: Awaited<ReturnType<typeof listCatalogueProducts>> | null = null;
   let failed = false;
-  const db = isSupabaseConfigured() ? await createDbClient() : null;
+  const db = isSupabaseConfigured() ? await createPublicDbClient() : null;
   if (db) {
     try {
       result = await listCatalogueProducts(db, parsed);

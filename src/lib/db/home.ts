@@ -1,4 +1,4 @@
-import { createDbClient, type DbClient } from "@/lib/db/client";
+import { createPublicDbClient, type DbClient } from "@/lib/db/client";
 import { isSupabaseConfigured } from "@/lib/env";
 import { toCardData } from "@/components/products/product-card";
 import { publicStorageUrl } from "@/lib/media";
@@ -16,7 +16,7 @@ import type { CatalogProduct } from "@/lib/db/catalogue";
 async function dbOrNull(): Promise<DbClient | null> {
   if (!isSupabaseConfigured()) return null;
   try {
-    return await createDbClient();
+    return await createPublicDbClient();
   } catch {
     return null;
   }

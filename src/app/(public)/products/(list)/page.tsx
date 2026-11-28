@@ -10,7 +10,7 @@ import { ProductGrid } from "@/components/products/product-grid";
 import { FilteredPagination } from "@/components/products/filtered-pagination";
 import { CatalogueFilters, SortSelect } from "@/components/products/catalogue-filters";
 import { ProductCardSkeleton } from "@/components/ui/skeleton";
-import { createDbClient } from "@/lib/db/client";
+import { createPublicDbClient } from "@/lib/db/client";
 import {
   parseCatalogueQuery,
   listCatalogueProducts,
@@ -19,6 +19,8 @@ import {
 import { pageMetadata } from "@/lib/seo";
 import { isSupabaseConfigured } from "@/lib/env";
 import { PackageSearch } from "lucide-react";
+
+export const revalidate = 300;
 
 const BASE_METADATA: Metadata = pageMetadata({
   title: "Product Catalogue",
@@ -64,7 +66,7 @@ export default async function ProductsPage({
 
   let result: Awaited<ReturnType<typeof listCatalogueProducts>> | null = null;
   let failed = false;
-  const db = isSupabaseConfigured() ? await createDbClient() : null;
+  const db = isSupabaseConfigured() ? await createPublicDbClient() : null;
   if (db) {
     try {
       result = await listCatalogueProducts(db, parsed);

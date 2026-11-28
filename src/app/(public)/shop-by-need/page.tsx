@@ -9,12 +9,12 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { pageMetadata } from "@/lib/seo";
 import { shopByNeeds } from "@/config/site";
 import { categoryTileImages } from "@/config/assets";
-import { createDbClient } from "@/lib/db/client";
+import { createPublicDbClient } from "@/lib/db/client";
 import { isSupabaseConfigured } from "@/lib/env";
 import { listNeedsWithCounts, type NeedWithCount } from "@/lib/db/catalogue";
 import { Target } from "lucide-react";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 /** need slug → category slug, derived from the static shopByNeeds hrefs. */
 const needCategoryMap: Record<string, string> = {};
@@ -33,7 +33,7 @@ export const metadata: Metadata = pageMetadata({
 export default async function ShopByNeedPage() {
   let needs: NeedWithCount[] = [];
   if (isSupabaseConfigured()) {
-    const db = await createDbClient();
+    const db = await createPublicDbClient();
     if (db) {
       try {
         needs = await listNeedsWithCounts(db);

@@ -6,7 +6,7 @@ import { Heading } from "@/components/ui/heading";
 import { ArticleCard } from "@/components/content/article-card";
 import { ComingSoonPage, comingSoonMetadata } from "@/components/layout/coming-soon";
 import { Newspaper } from "lucide-react";
-import { createDbClient } from "@/lib/db/client";
+import { createPublicDbClient } from "@/lib/db/client";
 import { isSupabaseConfigured } from "@/lib/env";
 import type { ArticleCardData } from "@/components/content/article-card";
 import { pageMetadata } from "@/lib/seo";
@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function listArticles(): Promise<ArticleCardData[]> {
   if (!isSupabaseConfigured()) return [];
-  const db = await createDbClient();
+  const db = await createPublicDbClient();
   if (!db) return [];
   const { data, error } = await db
     .from("public_content")

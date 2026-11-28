@@ -9,7 +9,7 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Badge } from "@/components/ui/badge";
 import { ProductCard } from "@/components/products/product-card";
 import { publicStorageUrl } from "@/lib/media";
-import { createDbClient } from "@/lib/db/client";
+import { createPublicDbClient } from "@/lib/db/client";
 import { getPublicComparison } from "@/lib/db/comparisons";
 import { pageMetadata } from "@/lib/seo";
 import { isSupabaseConfigured } from "@/lib/env";
@@ -17,11 +17,15 @@ import { absoluteUrl } from "@/lib/seo";
 
 export const revalidate = 300;
 
+export async function generateStaticParams() {
+  return [];
+}
+
 type Params = Promise<{ slug: string }>;
 
 async function load(slug: string) {
   if (!isSupabaseConfigured()) return null;
-  const db = await createDbClient();
+  const db = await createPublicDbClient();
   if (!db) return null;
   try {
     return await getPublicComparison(db, slug);

@@ -8,12 +8,16 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { ContentArticle } from "@/components/content/content-article";
 import { categoryImages } from "@/config/assets";
 import { licensedPhotosEnabled } from "@/lib/media";
-import { createDbClient } from "@/lib/db/client";
+import { createPublicDbClient } from "@/lib/db/client";
 import { isSupabaseConfigured } from "@/lib/env";
 import { getContentBySlug } from "@/lib/db/catalogue";
 import { absoluteUrl, pageMetadata } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
+
+export async function generateStaticParams() {
+  return [];
+}
 
 const GUIDE_KINDS = ["buying_guide", "educational_guide", "customer_need_guide"];
 
@@ -23,7 +27,7 @@ type Params = Promise<{ slug: string }>;
 
 async function load(slug: string) {
   if (!isSupabaseConfigured()) return null;
-  const db = await createDbClient();
+  const db = await createPublicDbClient();
   if (!db) return null;
   return getContentBySlug(db, slug, GUIDE_KINDS);
 }

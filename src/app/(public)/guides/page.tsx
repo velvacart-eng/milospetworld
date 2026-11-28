@@ -7,7 +7,7 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { ArticleCard } from "@/components/content/article-card";
 import { ComingSoonPage, comingSoonMetadata } from "@/components/layout/coming-soon";
 import { BookOpen, ArrowRight } from "lucide-react";
-import { createDbClient } from "@/lib/db/client";
+import { createPublicDbClient } from "@/lib/db/client";
 import { isSupabaseConfigured } from "@/lib/env";
 import { GUIDE_KINDS } from "@/lib/db/home";
 import type { ArticleCardData } from "@/components/content/article-card";
@@ -36,7 +36,7 @@ function coverFor(slug: string): string | null {
 
 async function listGuides(): Promise<ArticleCardData[]> {
   if (!isSupabaseConfigured()) return [];
-  const db = await createDbClient();
+  const db = await createPublicDbClient();
   if (!db) return [];
   const { data, error } = await db
     .from("public_content")

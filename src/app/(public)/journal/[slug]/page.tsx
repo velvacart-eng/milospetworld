@@ -4,18 +4,22 @@ import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { ContentArticle } from "@/components/content/content-article";
-import { createDbClient } from "@/lib/db/client";
+import { createPublicDbClient } from "@/lib/db/client";
 import { isSupabaseConfigured } from "@/lib/env";
 import { getContentBySlug } from "@/lib/db/catalogue";
 import { absoluteUrl, pageMetadata } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
+
+export async function generateStaticParams() {
+  return [];
+}
 
 type Params = Promise<{ slug: string }>;
 
 async function load(slug: string) {
   if (!isSupabaseConfigured()) return null;
-  const db = await createDbClient();
+  const db = await createPublicDbClient();
   if (!db) return null;
   return getContentBySlug(db, slug, "journal_article");
 }

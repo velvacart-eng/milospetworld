@@ -7,7 +7,7 @@ import { Heading } from "@/components/ui/heading";
 import { dogCategories, shopByNeeds, siteConfig } from "@/config/site";
 import { categoryTileImages, brandAssets } from "@/config/assets";
 import { pageMetadata } from "@/lib/seo";
-import { createDbClient } from "@/lib/db/client";
+import { createPublicDbClient } from "@/lib/db/client";
 import { isSupabaseConfigured } from "@/lib/env";
 import { listNeedsWithCounts, listRecentlyReviewed } from "@/lib/db/catalogue";
 import { ProductGrid } from "@/components/products/product-grid";
@@ -25,7 +25,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export const metadata: Metadata = pageMetadata({
   title: "Dog Product Categories",
@@ -54,7 +54,7 @@ export default async function DogsPage() {
   let needs: Awaited<ReturnType<typeof listNeedsWithCounts>> = [];
   let recent: Awaited<ReturnType<typeof listRecentlyReviewed>> | null = null;
   if (isSupabaseConfigured()) {
-    const db = await createDbClient();
+    const db = await createPublicDbClient();
     if (db) {
       try {
         [needs, recent] = await Promise.all([

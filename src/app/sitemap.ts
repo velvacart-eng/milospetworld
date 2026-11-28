@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { dogCategories, siteConfig } from "@/config/site";
-import { createDbClient } from "@/lib/db/client";
+import { createPublicDbClient } from "@/lib/db/client";
 import { isSupabaseConfigured } from "@/lib/env";
 import { contentHref } from "@/lib/db/catalogue";
 
@@ -33,7 +33,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   if (isSupabaseConfigured()) {
     try {
-      const db = await createDbClient();
+      const db = await createPublicDbClient();
       if (db) {
         const [products, needs, brands, content, comparisons] = await Promise.all([
           db.from("public_product_catalog").select("slug").not("slug", "is", null),

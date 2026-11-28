@@ -6,12 +6,12 @@ import { Heading } from "@/components/ui/heading";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { EmptyState } from "@/components/ui/empty-state";
 import { pageMetadata } from "@/lib/seo";
-import { createDbClient } from "@/lib/db/client";
+import { createPublicDbClient } from "@/lib/db/client";
 import { isSupabaseConfigured } from "@/lib/env";
 import { listBrands } from "@/lib/db/catalogue";
 import { ArrowRight } from "lucide-react";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export const metadata: Metadata = pageMetadata({
   title: "Brands",
@@ -23,7 +23,7 @@ export const metadata: Metadata = pageMetadata({
 export default async function BrandsPage() {
   let brands: Awaited<ReturnType<typeof listBrands>> | null = null;
   if (isSupabaseConfigured()) {
-    const db = await createDbClient();
+    const db = await createPublicDbClient();
     if (db) {
       try {
         brands = await listBrands(db, { perPage: 60 });

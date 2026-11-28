@@ -13,7 +13,7 @@ import { categoryImages } from "@/config/assets";
 import { licensedPhotosEnabled } from "@/lib/media";
 import { categoryPageContent } from "@/config/category-pages";
 import { absoluteUrl, breadcrumbJsonLd } from "@/lib/seo";
-import { createDbClient } from "@/lib/db/client";
+import { createPublicDbClient } from "@/lib/db/client";
 import { isSupabaseConfigured } from "@/lib/env";
 import {
   listCategoryProducts,
@@ -24,7 +24,11 @@ import { ProductGrid } from "@/components/products/product-grid";
 import { CategoryTile } from "@/components/products/category-card";
 import { AlertTriangle, ClipboardCheck, Lightbulb, ShieldCheck } from "lucide-react";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
+
+export function generateStaticParams() {
+  return dogCategories.map((c) => ({ category: c.slug }));
+}
 
 export async function generateMetadata({
   params,
@@ -64,7 +68,7 @@ export default async function DogCategoryPage({
   let brands: Awaited<ReturnType<typeof listCategoryBrands>> = [];
   let guides: Awaited<ReturnType<typeof listContentForCategory>> = [];
   if (isSupabaseConfigured()) {
-    const db = await createDbClient();
+    const db = await createPublicDbClient();
     if (db) {
       try {
         [products, brands, guides] = await Promise.all([

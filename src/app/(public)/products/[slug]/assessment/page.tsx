@@ -11,7 +11,7 @@ import {
   AssessmentCitations,
   ScoreBreakdown,
 } from "@/components/products/assessment";
-import { createDbClient } from "@/lib/db/client";
+import { createPublicDbClient } from "@/lib/db/client";
 import { isSupabaseConfigured } from "@/lib/env";
 import { getCatalogueProduct } from "@/lib/db/catalogue";
 import {
@@ -21,13 +21,17 @@ import {
 } from "@/lib/db/assessments";
 import { absoluteUrl, pageMetadata } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
+
+export async function generateStaticParams() {
+  return [];
+}
 
 type Params = Promise<{ slug: string }>;
 
 async function load(slug: string) {
   if (!isSupabaseConfigured()) return null;
-  const db = await createDbClient();
+  const db = await createPublicDbClient();
   if (!db) return null;
   const product = await getCatalogueProduct(db, slug);
   if (!product?.id) return null;
