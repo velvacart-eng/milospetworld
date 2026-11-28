@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { EditorialBanner } from "@/components/content/editorial-banner";
+import { pageArtwork } from "@/config/editorial-art";
 import { Suspense } from "react";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
@@ -96,6 +98,7 @@ export default async function ProductsPage({
             Prices are shown only when a merchant offer is verified — and we never invent ratings
             or discounts.
           </p>
+          <EditorialBanner src={pageArtwork.products} />
         </header>
 
         <div className="mt-10 flex gap-8">

@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { EditorialBanner } from "@/components/content/editorial-banner";
+import { pageArtwork } from "@/config/editorial-art";
+import { productIllustration } from "@/config/illustration-index";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
@@ -118,7 +121,8 @@ export default async function BrandDetailPage({
                 Visit official website <ExternalLink className="size-3.5" aria-hidden />
               </a>
             )}
-          </header>
+          <EditorialBanner src={productIllustration(products.items[0]?.slug) ?? pageArtwork.brands} />
+        </header>
 
           {products.items.length === 0 ? (
             <p className="mt-12 max-w-2xl rounded-[var(--radius-card)] border border-dashed border-border bg-white p-8 text-center text-sm text-muted-foreground">

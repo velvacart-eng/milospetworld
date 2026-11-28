@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageArtwork } from "@/config/editorial-art";
 import { TrustPage, trustMetadata } from "@/components/content/trust-page";
 import { PhotoCreditList } from "@/components/home/photo-credits";
 
@@ -10,6 +11,7 @@ export const metadata: Metadata = trustMetadata(
 export default function PhotoCreditsPage() {
   return (
     <TrustPage
+      artwork={pageArtwork.photoCredits}
       title="Photo Credits"
       intro="All photography on this site is used under free licenses or is original artwork owned by Milo's Pet World. Below is the complete attribution record."
       eyebrow="Transparency"

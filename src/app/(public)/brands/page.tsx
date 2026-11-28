@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { EditorialBanner } from "@/components/content/editorial-banner";
+import { pageArtwork } from "@/config/editorial-art";
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
@@ -50,6 +52,7 @@ export default async function BrandsPage() {
             owner feedback and honest value. Being listed here means our research covers the
             brand&apos;s products; it does not imply partnership or endorsement.
           </p>
+          <EditorialBanner src={pageArtwork.brands} />
         </header>
 
         {!brands || brands.items.length === 0 ? (

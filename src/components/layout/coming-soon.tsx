@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { EditorialBanner } from "@/components/content/editorial-banner";
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -20,10 +21,12 @@ const QUICK_LINKS = [
 export function ComingSoonPage({
   title,
   description,
+  artwork,
   icon: Icon = Construction,
 }: {
   title: string;
   description: string;
+  artwork?: string;
   icon?: LucideIcon;
 }) {
   return (
@@ -32,6 +35,7 @@ export function ComingSoonPage({
         <p className="text-sm font-bold uppercase tracking-[0.18em] text-primary">Coming soon</p>
         <h1 className="mt-2 font-heading text-4xl font-extrabold text-charcoal">{title}</h1>
         <p className="mt-4 text-muted-foreground">{description}</p>
+        {artwork && <EditorialBanner src={artwork} />}
       </div>
       <EmptyState
         icon={Icon}

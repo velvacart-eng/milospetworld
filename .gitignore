@@ -24,3 +24,7 @@ Thumbs.db
 
 # Owner-supplied graphics handoff archive (extracted assets live in public/graphics)
 milo-graphics.zip
+milo-artwork-implementation.zip
+
+# Generated graphics handoff package
+milo-graphics-package.zip

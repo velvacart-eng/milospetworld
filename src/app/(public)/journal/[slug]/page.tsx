@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { EditorialBanner } from "@/components/content/editorial-banner";
+import { guideCover } from "@/lib/guide-art";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
@@ -52,7 +54,10 @@ export default async function JournalArticlePage({ params }: { params: Params })
           ]}
           className="mb-8"
         />
-        <ContentArticle content={content} />
+        <EditorialBanner src={guideCover(slug, "journal")} />
+        <div className="mt-8">
+          <ContentArticle content={content} />
+        </div>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

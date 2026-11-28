@@ -4,8 +4,9 @@ import Image from "next/image";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
 import { Heading } from "@/components/ui/heading";
-import { dogCategories, shopByNeeds, siteConfig } from "@/config/site";
-import { categoryTileImages, brandAssets } from "@/config/assets";
+import { dogCategories, siteConfig } from "@/config/site";
+import { brandAssets } from "@/config/assets";
+import { needArtwork } from "@/config/editorial-art";
 import { pageMetadata } from "@/lib/seo";
 import { createPublicDbClient } from "@/lib/db/client";
 import { isSupabaseConfigured } from "@/lib/env";
@@ -42,13 +43,6 @@ const categoryIcons: Record<string, LucideIcon> = {
   "smart-tech": Cpu,
   "beds-comfort": BedDouble,
 };
-
-/** need slug → category slug, derived from the static shopByNeeds hrefs. */
-const needCategoryMap: Record<string, string> = {};
-for (const n of shopByNeeds) {
-  const m = /^\/dogs\/([a-z-]+)$/.exec(n.href);
-  if (m) needCategoryMap[n.slug as string] = m[1]!;
-}
 
 export default async function DogsPage() {
   let needs: Awaited<ReturnType<typeof listNeedsWithCounts>> = [];
@@ -137,7 +131,7 @@ export default async function DogsPage() {
             </div>
             <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {visibleNeeds.slice(0, 6).map((n) => {
-                const tile = categoryTileImages[needCategoryMap[n.slug] ?? ""];
+                const tile = needArtwork(n.slug);
                 return (
                 <Link
                   key={n.slug}

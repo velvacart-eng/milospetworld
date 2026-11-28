@@ -1,8 +1,8 @@
 import Link from "next/link";
-import Image from "next/image";
+import { ProductArtwork } from "./product-artwork";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowRight, Package } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { CatalogProduct, PriceInfo } from "@/lib/db/catalogue";
 
 /**
@@ -15,6 +15,7 @@ export type ProductCardData = {
   name: string;
   brand?: string;
   category?: string;
+  categorySlug?: string | null;
   productType?: "physical" | "digital";
   summary?: string;
   imageUrl?: string | null;
@@ -30,24 +31,10 @@ export function ProductCard({ product }: { product: ProductCardData }) {
   return (
     <Card className="flex h-full flex-col overflow-hidden">
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-soft-green">
-        {product.imageUrl ? (
-          <Image
-            src={product.imageUrl}
-            alt={product.imageAlt ?? product.name}
-            fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-cover"
-          />
-        ) : (
-          <div
-            className="flex size-full flex-col items-center justify-center gap-2 text-muted-foreground"
-            role="img"
-            aria-label={`${product.name} — no approved image yet`}
-          >
-            <Package className="size-8 opacity-50" aria-hidden />
-            <span className="text-xs font-medium">Image coming soon</span>
-          </div>
-        )}
+        <ProductArtwork
+          product={product}
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+        />
         {product.editorialScore !== undefined && product.editorialScore !== null && (
           <Badge variant="primary" className="absolute right-3 top-3">
             {Number(product.editorialScore).toFixed(1)}/10 editorial score
@@ -115,6 +102,7 @@ export function toCardData(
     name: p.name ?? "",
     brand: p.brand_name ?? undefined,
     category: p.primary_category_name ?? undefined,
+    categorySlug: p.primary_category_slug,
     productType: (p.product_type as "physical" | "digital" | null) ?? undefined,
     summary: p.short_description ?? p.summary ?? undefined,
     imageUrl: imageUrl ?? null,

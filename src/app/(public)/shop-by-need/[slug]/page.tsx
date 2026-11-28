@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { EditorialBanner } from "@/components/content/editorial-banner";
+import { needArtwork } from "@/config/editorial-art";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/ui/container";
@@ -96,7 +98,8 @@ export default async function NeedDetailPage({ params }: { params: Params }) {
             <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
               {editorial?.intro ?? need.description}
             </p>
-          </header>
+          <EditorialBanner src={needArtwork(slug)} />
+        </header>
 
           {/* Relevant considerations */}
           {editorial && editorial.considerations.length > 0 && (

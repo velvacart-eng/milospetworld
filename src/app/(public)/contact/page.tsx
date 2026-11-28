@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageArtwork } from "@/config/editorial-art";
 import Link from "next/link";
 import { TrustPage, trustMetadata } from "@/components/content/trust-page";
 import { siteConfig } from "@/config/site";
@@ -11,6 +12,7 @@ export const metadata: Metadata = trustMetadata(
 export default function ContactPage() {
   return (
     <TrustPage
+      artwork={pageArtwork.contact}
       title="Contact Us"
       intro={`Whether it's a correction, a product suggestion or a question about our research — we'd like to hear from you.`}
       eyebrow="Contact"

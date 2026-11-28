@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { EditorialBanner } from "@/components/content/editorial-banner";
+import { pageArtwork } from "@/config/editorial-art";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
 import { Heading } from "@/components/ui/heading";
@@ -31,6 +33,7 @@ export default function ToolsPage() {
           <p className="mt-4 text-lg text-muted-foreground">
             Practical, no-signup utilities built on the same research that powers our reviews.
           </p>
+          <EditorialBanner src={pageArtwork.tools} />
         </header>
         <div className="mt-10 grid gap-5 sm:grid-cols-2">
           <Link

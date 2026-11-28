@@ -1,5 +1,7 @@
 "use client";
 
+import { ProductArtwork } from "@/components/products/product-artwork";
+
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, RotateCcw, Sparkles } from "lucide-react";
@@ -134,6 +136,9 @@ function ResultCard({ result }: { result: FinderResult }) {
   const price = priceLabel(p);
   return (
     <div className="flex flex-col rounded-[var(--radius-card)] border border-border bg-white p-5 shadow-[var(--shadow-card)]">
+      <div className="relative mb-4 aspect-[4/3] w-full overflow-hidden rounded-lg bg-soft-green">
+        <ProductArtwork product={p} sizes="(max-width: 640px) 100vw, 33vw" />
+      </div>
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs font-bold uppercase tracking-wider text-primary">

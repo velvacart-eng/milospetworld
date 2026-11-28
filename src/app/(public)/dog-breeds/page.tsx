@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { EditorialBanner } from "@/components/content/editorial-banner";
+import { pageArtwork } from "@/config/editorial-art";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
 import { Heading } from "@/components/ui/heading";
@@ -49,6 +51,7 @@ export default function DogBreedsPage() {
             gear and routines. These profiles cover size, energy, grooming and training
             so you can match products to the dog in front of you — not a stereotype.
           </p>
+          <EditorialBanner src={pageArtwork.breeds} />
         </header>
 
         <div className="mt-10">

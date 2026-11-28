@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
 import { Heading } from "@/components/ui/heading";
@@ -7,6 +8,8 @@ import { ProductCard, type ProductCardData } from "@/components/products/product
 import { ArticleCard, type ArticleCardData } from "@/components/content/article-card";
 import { ArrowRight } from "lucide-react";
 import { journalCategories } from "@/config/site";
+import { comparisonIllustration } from "@/config/illustration-index";
+import { pageArtwork } from "@/config/editorial-art";
 
 /**
  * Data-driven homepage sections. Each returns null when it has no genuine
@@ -37,7 +40,7 @@ export function MilosPicks({ picks }: { picks: ProductCardData[] }) {
 export function FeaturedComparisons({
   comparisons,
 }: {
-  comparisons: { slug: string; title: string; summary?: string }[];
+  comparisons: { slug: string; title: string; summary?: string | null }[];
 }) {
   if (comparisons.length === 0) return null;
   return (
@@ -55,15 +58,26 @@ export function FeaturedComparisons({
             <a
               key={c.slug}
               href={`/compare/${c.slug}`}
-              className="group rounded-[var(--radius-card)] border border-border bg-cream p-6 transition-shadow hover:shadow-[var(--shadow-popover)]"
+              className="group overflow-hidden rounded-[var(--radius-card)] border border-border bg-cream transition-shadow hover:shadow-[var(--shadow-popover)]"
             >
-              <h3 className="font-bold text-charcoal group-hover:text-primary">{c.title}</h3>
-              {c.summary && (
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{c.summary}</p>
-              )}
-              <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
-                Read comparison <ArrowRight className="size-4" />
-              </span>
+              <div className="relative aspect-[16/9] bg-soft-green">
+                <Image
+                  src={comparisonIllustration(c.slug) ?? pageArtwork.compare}
+                  alt=""
+                  fill
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  className="object-cover"
+                />
+              </div>
+              <div className="p-6">
+                <h3 className="font-bold text-charcoal group-hover:text-primary">{c.title}</h3>
+                {c.summary && (
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{c.summary}</p>
+                )}
+                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+                  Read comparison <ArrowRight className="size-4" />
+                </span>
+              </div>
             </a>
           ))}
         </div>

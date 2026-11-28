@@ -1,22 +1,54 @@
-import { existsSync } from "node:fs";
-import { join } from "node:path";
 import { GUIDE_CONTEXT } from "@/config/guide-context";
-import { categoryImages } from "@/config/assets";
-import { licensedPhotosEnabled } from "@/lib/media";
+import { categoryArtwork, editorialArt } from "@/config/editorial-art";
 
-/**
- * Cover art for a guide/journal slug (SPEC 07D §G).
- * Priority:
- *  1. Unique editorial artwork at /graphics/guides/<slug>.webp (GRAPHICS_MANIFEST)
- *  2. Category photo via GUIDE_CONTEXT (licensed stock gate applies)
- * Returns null when nothing is approved — callers render no cover.
- */
-export function guideCover(slug: string): string | null {
-  if (!licensedPhotosEnabled()) return null;
-  for (const ext of ["webp", "svg"] as const) {
-    const unique = `/graphics/guides/${slug}.${ext}`;
-    if (existsSync(join(process.cwd(), "public", unique))) return unique;
-  }
-  const ctx = GUIDE_CONTEXT[slug];
-  return ctx ? (categoryImages[ctx.categorySlug] ?? null) : null;
+const illustratedGuides = new Set([
+  "at-home-dental-care-for-dogs",
+  "best-automatic-pet-feeders",
+  "best-cooling-products-for-dogs",
+  "best-dog-enrichment-products",
+  "best-dog-first-aid-kit-essentials",
+  "best-dog-puzzle-toys-for-mental-stimulation",
+  "best-fetch-toys-for-dogs",
+  "best-harnesses-for-large-dogs",
+  "best-harnesses-for-puppies",
+  "best-online-puppy-training-programs",
+  "best-portable-dog-bowls-and-bottles",
+  "best-toys-for-heavy-chewers",
+  "best-travel-gear-for-dogs",
+  "car-safety-for-dogs",
+  "crate-training-your-dog",
+  "dog-nail-care-essentials",
+  "dog-walking-essentials",
+  "essential-dog-grooming-tools-for-home-use",
+  "essential-puppy-supplies-new-dog-owners",
+  "grooming-tools-for-long-haired-dogs",
+  "helping-dogs-cope-with-fireworks",
+  "holiday-food-hazards-for-dogs",
+  "house-training-a-puppy-guide",
+  "how-much-exercise-does-my-dog-need",
+  "how-to-choose-a-comfortable-dog-bed",
+  "how-to-choose-a-no-pull-dog-harness",
+  "how-to-choose-an-online-dog-training-program",
+  "how-to-choose-safe-dog-toys",
+  "how-to-choose-the-right-dog-harness",
+  "how-to-keep-your-dog-mentally-stimulated",
+  "how-to-stop-leash-pulling",
+  "introducing-two-dogs-safely",
+  "keeping-dogs-cool-in-summer-heat",
+  "online-vs-in-person-dog-training",
+  "positive-reinforcement-vs-dominance-training",
+  "reactive-dog-training-online",
+  "reading-dog-body-language",
+  "senior-dog-care-basics",
+  "separation-anxiety-in-dogs",
+  "signs-your-dog-is-in-pain",
+  "winter-walk-safety-for-dogs",
+  "your-dogs-first-vet-visit-what-to-expect",
+]);
+
+/** Published articles can use original covers independently of the licensed stock photo gate. */
+export function guideCover(slug: string, section: "guides" | "journal" = "guides"): string {
+  if (illustratedGuides.has(slug)) return `/graphics/guides/${slug}.webp`;
+  const category = GUIDE_CONTEXT[slug]?.categorySlug;
+  return category ? categoryArtwork(category) : editorialArt[section === "journal" ? "journal" : "training"];
 }

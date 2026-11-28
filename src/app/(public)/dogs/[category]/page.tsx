@@ -9,8 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { ButtonLink } from "@/components/ui/button";
 import { dogCategories, shopByNeeds } from "@/config/site";
-import { categoryImages } from "@/config/assets";
-import { licensedPhotosEnabled } from "@/lib/media";
+import { categoryArtwork } from "@/config/editorial-art";
 import { categoryPageContent } from "@/config/category-pages";
 import { absoluteUrl, breadcrumbJsonLd } from "@/lib/seo";
 import { createPublicDbClient } from "@/lib/db/client";
@@ -120,18 +119,16 @@ export default async function DogCategoryPage({
                 </ButtonLink>
               </div>
             </div>
-            {licensedPhotosEnabled() && categoryImages[cat.slug] && (
               <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-card)]">
                 <Image
-                  src={categoryImages[cat.slug]!}
-                  alt={`${cat.name} — dog products and guides`}
+                  src={categoryArtwork(cat.slug)}
+                  alt=""
                   fill
                   sizes="(max-width: 1024px) 100vw, 45vw"
                   className="object-cover"
-                  priority
+                  preload
                 />
               </div>
-            )}
           </div>
         </Container>
       </section>

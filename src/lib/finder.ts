@@ -26,6 +26,8 @@ export interface FinderProduct {
   categorySlug: string | null;
   brandName: string | null;
   shortDescription: string | null;
+  imageUrl?: string | null;
+  imageAlt?: string | null;
   /** Verified offer price in minor units, or null when no live offer exists. */
   priceMinor: number | null;
   priceCurrency: string | null;

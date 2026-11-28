@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { EditorialBanner } from "@/components/content/editorial-banner";
+import { pageArtwork } from "@/config/editorial-art";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
@@ -40,7 +42,7 @@ async function listArticles(): Promise<ArticleCardData[]> {
     excerpt: c.excerpt ?? undefined,
     publishedAt: c.first_published_at ?? undefined,
     lastReviewedAt: c.last_substantive_update_at ?? undefined,
-    imageUrl: guideCover(c.slug ?? "") ?? undefined,
+    imageUrl: guideCover(c.slug ?? "", "journal"),
     basePath: "/journal" as const,
   }));
 }
@@ -76,6 +78,7 @@ export default async function JournalPage() {
           <p className="mt-3 text-muted-foreground">
             Stories, research notes and practical dog care writing.
           </p>
+          <EditorialBanner src={pageArtwork.journal} />
         </header>
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {articles.map((a) => (

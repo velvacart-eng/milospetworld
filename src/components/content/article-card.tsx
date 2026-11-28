@@ -37,7 +37,7 @@ export function ArticleCard({ article }: { article: ArticleCardData }) {
         <div className="relative aspect-[16/9] w-full overflow-hidden bg-soft-green">
           <Image
             src={article.imageUrl}
-            alt={article.title}
+            alt=""
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             className="object-cover"

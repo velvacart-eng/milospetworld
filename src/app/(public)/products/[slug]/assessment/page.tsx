@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { ProductArtwork } from "@/components/products/product-artwork";
+import { publicStorageUrl } from "@/lib/media";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/ui/container";
@@ -178,6 +180,19 @@ export default async function ProductAssessmentPage({ params }: { params: Params
                 {" · Independent editorial assessment — not a paid placement or customer rating."}
               </p>
             </header>
+            <div className="relative mt-6 aspect-[4/3] w-full max-w-xl overflow-hidden rounded-[var(--radius-card)] bg-soft-green">
+              <ProductArtwork
+                product={{
+                  slug,
+                  name: product.name,
+                  categorySlug: product.primary_category_slug,
+                  productType: product.product_type,
+                  imageUrl: publicStorageUrl(product.image_bucket, product.image_path),
+                  imageAlt: product.image_alt,
+                }}
+                sizes="(max-width: 576px) 100vw, 576px"
+              />
+            </div>
 
             <div className="mt-8">
               <AssessmentBody assessment={assessment} />

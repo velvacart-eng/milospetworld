@@ -28,7 +28,8 @@ import {
 } from "@/lib/db/catalogue";
 import { publicStorageUrl } from "@/lib/media";
 import { absoluteUrl, pageMetadata } from "@/lib/seo";
-import { Package, Ruler } from "lucide-react";
+import { Ruler } from "lucide-react";
+import { ProductArtwork } from "@/components/products/product-artwork";
 
 type Params = Promise<{ slug: string }>;
 export const revalidate = 300;
@@ -128,9 +129,12 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
         merchant: priceOffer.merchant_name ?? null,
       }
     : null;
-  const gallery = media.filter((m) => m.kind === "image");
+  const gallery = media.flatMap((item) => {
+    if (item.kind !== "image") return [];
+    const url = publicStorageUrl(item.storage_bucket, item.storage_path);
+    return url && !url.includes("/editorial/covers/") ? [{ ...item, url }] : [];
+  });
   const heroImage = gallery[0];
-  const heroUrl = publicStorageUrl(heroImage?.storage_bucket, heroImage?.storage_path);
 
   const crumbs = [
     { name: "Home", url: absoluteUrl("/") },
@@ -182,46 +186,35 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
             {/* Gallery */}
             <div>
               <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-card)] border border-border bg-soft-green">
-                {heroUrl ? (
-                  <Image
-                    src={heroUrl}
-                    alt={heroImage?.alt_text ?? product.name ?? "Product image"}
-                    fill
-                    priority
-                    sizes="(max-width: 1024px) 100vw, 40vw"
-                    className="object-cover"
-                  />
-                ) : (
-                  <div
-                    className="flex size-full flex-col items-center justify-center gap-2 text-muted-foreground"
-                    role="img"
-                    aria-label={`${product.name} — no approved image yet`}
-                  >
-                    <Package className="size-10 opacity-50" aria-hidden />
-                    <span className="text-sm font-medium">Image coming soon</span>
-                  </div>
-                )}
+                <ProductArtwork
+                  product={{
+                    slug,
+                    name: product.name,
+                    categorySlug: product.primary_category_slug,
+                    productType: product.product_type,
+                    imageUrl: heroImage?.url ?? publicStorageUrl(product.image_bucket, product.image_path),
+                    imageAlt: heroImage ? heroImage.alt_text : product.image_alt,
+                  }}
+                  preload
+                  sizes="(max-width: 1024px) 100vw, 40vw"
+                />
               </div>
               {gallery.length > 1 && (
                 <div className="mt-3 grid grid-cols-4 gap-3">
-                  {gallery.slice(1, 5).map((m) => {
-                    const url = publicStorageUrl(m.storage_bucket, m.storage_path);
-                    if (!url) return null;
-                    return (
+                  {gallery.slice(1, 5).map((m) => (
                       <div
                         key={m.id}
                         className="relative aspect-square overflow-hidden rounded-lg border border-border bg-soft-green"
                       >
                         <Image
-                          src={url}
+                          src={m.url}
                           alt={m.alt_text ?? product.name ?? "Product image"}
                           fill
                           sizes="15vw"
                           className="object-cover"
                         />
                       </div>
-                    );
-                  })}
+                  ))}
                 </div>
               )}
             </div>

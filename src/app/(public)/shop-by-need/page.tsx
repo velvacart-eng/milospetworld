@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { EditorialBanner } from "@/components/content/editorial-banner";
+import { needArtwork, pageArtwork } from "@/config/editorial-art";
 import Link from "next/link";
 import Image from "next/image";
 import { Container } from "@/components/ui/container";
@@ -7,21 +9,12 @@ import { Heading } from "@/components/ui/heading";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { EmptyState } from "@/components/ui/empty-state";
 import { pageMetadata } from "@/lib/seo";
-import { shopByNeeds } from "@/config/site";
-import { categoryTileImages } from "@/config/assets";
 import { createPublicDbClient } from "@/lib/db/client";
 import { isSupabaseConfigured } from "@/lib/env";
 import { listNeedsWithCounts, type NeedWithCount } from "@/lib/db/catalogue";
 import { Target } from "lucide-react";
 
 export const revalidate = 300;
-
-/** need slug → category slug, derived from the static shopByNeeds hrefs. */
-const needCategoryMap: Record<string, string> = {};
-for (const n of shopByNeeds) {
-  const m = /^\/dogs\/([a-z-]+)$/.exec(n.href);
-  if (m) needCategoryMap[n.slug] = m[1]!;
-}
 
 export const metadata: Metadata = pageMetadata({
   title: "Shop by Need",
@@ -64,6 +57,7 @@ export default async function ShopByNeedPage() {
             Tell us what you&apos;re solving and we&apos;ll show the products our research actually
             supports — with honest context on what matters and what doesn&apos;t.
           </p>
+          <EditorialBanner src={pageArtwork.needs} />
         </header>
 
         {needs.length === 0 ? (
@@ -78,7 +72,7 @@ export default async function ShopByNeedPage() {
         ) : (
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {needs.map((n) => {
-              const tile = categoryTileImages[needCategoryMap[n.slug] ?? ""];
+              const tile = needArtwork(n.slug);
               return (
               <Link
                 key={n.slug}

@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
+import { EditorialBanner } from "@/components/content/editorial-banner";
+import { editorialArt, pageArtwork } from "@/config/editorial-art";
 import Link from "next/link";
+import Image from "next/image";
+import { comparisonIllustration } from "@/config/illustration-index";
 import { Scale } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
@@ -28,7 +32,16 @@ export const revalidate = 300;
 function ComparisonCard({ c }: { c: PublicComparison }) {
   return (
     <Link href={`/compare/${c.slug}`} className="group block h-full">
-      <Card className="flex h-full flex-col transition-shadow group-hover:shadow-md">
+      <Card className="flex h-full flex-col overflow-hidden transition-shadow group-hover:shadow-md">
+        <div className="relative aspect-[2/1] overflow-hidden bg-soft-green">
+          <Image
+            src={comparisonIllustration(c.slug) ?? editorialArt.research}
+            alt=""
+            fill
+            sizes="(max-width: 640px) 100vw, 33vw"
+            className="object-cover"
+          />
+        </div>
         <CardHeader>
           <div className="flex items-start justify-between gap-3">
             <CardTitle className="text-lg leading-snug">{c.title}</CardTitle>
@@ -85,6 +98,7 @@ export default async function ComparePage() {
             per-product verdicts, and the reasoning behind each call. We compare
             only products we&apos;ve assessed ourselves.
           </p>
+          <EditorialBanner src={pageArtwork.compare} />
         </header>
 
         <div className="mt-12">

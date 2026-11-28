@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { EditorialBanner } from "@/components/content/editorial-banner";
+import { pageArtwork } from "@/config/editorial-art";
+import { publicStorageUrl } from "@/lib/media";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
 import { Heading } from "@/components/ui/heading";
@@ -29,7 +32,7 @@ export default async function DogProductFinderPage() {
         db
           .from("public_product_catalog")
           .select(
-            "id,slug,name,product_type,short_description,primary_category_slug,brand_name",
+            "id,slug,name,product_type,short_description,primary_category_slug,brand_name,image_bucket,image_path,image_alt",
           )
           .order("name"),
         db
@@ -63,6 +66,8 @@ export default async function DogProductFinderPage() {
             categorySlug: r.primary_category_slug,
             brandName: r.brand_name,
             shortDescription: r.short_description,
+            imageUrl: publicStorageUrl(r.image_bucket, r.image_path),
+            imageAlt: r.image_alt,
             priceMinor: win?.price_amount_minor ?? null,
             priceCurrency: win?.market_currency ?? win?.price_currency ?? null,
           };
@@ -92,6 +97,7 @@ export default async function DogProductFinderPage() {
             Personalized suggestions based on your dog&apos;s size, age, activity and what
             you&apos;re looking for — matched against products we&apos;ve actually reviewed.
           </p>
+          <EditorialBanner src={pageArtwork.finder} />
         </header>
         <div className="mt-10">
           <ProductFinder products={products} />

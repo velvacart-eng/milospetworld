@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import { EditorialBanner } from "@/components/content/editorial-banner";
+import { editorialArt } from "@/config/editorial-art";
 import Link from "next/link";
+import { comparisonIllustration } from "@/config/illustration-index";
 import { notFound } from "next/navigation";
 import { Scale } from "lucide-react";
 import { Container } from "@/components/ui/container";
@@ -102,6 +105,7 @@ export default async function ComparisonDetailPage({ params }: { params: Params 
               {comparison.summary}
             </p>
           )}
+          <EditorialBanner src={comparisonIllustration(slug) ?? editorialArt.research} />
         </header>
 
         {/* Product cards */}
@@ -117,6 +121,7 @@ export default async function ComparisonDetailPage({ params }: { params: Params 
                   name: p.name ?? "",
                   brand: p.brand_name ?? undefined,
                   category: p.primary_category_name ?? undefined,
+                  categorySlug: comparison.primary_category_slug,
                   productType: (p.product_type as "physical" | "digital" | null) ?? undefined,
                   summary: p.short_description ?? p.summary ?? undefined,
                   imageUrl: publicStorageUrl(p.image_bucket, p.image_path),

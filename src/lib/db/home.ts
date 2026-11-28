@@ -2,6 +2,8 @@ import { createPublicDbClient, type DbClient } from "@/lib/db/client";
 import { isSupabaseConfigured } from "@/lib/env";
 import { toCardData } from "@/components/products/product-card";
 import { publicStorageUrl } from "@/lib/media";
+import { guideCover } from "@/lib/guide-art";
+import { listPublicComparisons } from "@/lib/db/comparisons";
 import type { ProductCardData } from "@/components/products/product-card";
 import type { ArticleCardData } from "@/components/content/article-card";
 import type { CatalogProduct } from "@/lib/db/catalogue";
@@ -28,7 +30,7 @@ export async function getHomePicks(limit = 3): Promise<ProductCardData[]> {
   const { data, error } = await db
     .from("public_product_catalog")
     .select(
-      "id,slug,name,product_type,short_description,summary,primary_category_name,brand_name,last_reviewed_at,editorial_score,image_bucket,image_path,image_alt",
+      "id,slug,name,product_type,short_description,summary,primary_category_slug,primary_category_name,brand_name,last_reviewed_at,editorial_score,image_bucket,image_path,image_alt",
     )
     .order("last_reviewed_at", { ascending: false, nullsFirst: false })
     .order("name")
@@ -37,6 +39,12 @@ export async function getHomePicks(limit = 3): Promise<ProductCardData[]> {
   return ((data ?? []) as CatalogProduct[]).map((p) =>
     toCardData(p, null, publicStorageUrl(p.image_bucket, p.image_path)),
   );
+}
+
+export async function getHomeComparisons() {
+  const db = await dbOrNull();
+  if (!db) return [];
+  return listPublicComparisons(db).then((comparisons) => comparisons.slice(0, 3)).catch(() => []);
 }
 
 const GUIDE_KINDS = ["buying_guide", "educational_guide", "customer_need_guide"];
@@ -57,6 +65,7 @@ export async function getHomeGuides(limit = 3): Promise<ArticleCardData[]> {
     excerpt: c.excerpt ?? undefined,
     publishedAt: c.first_published_at ?? undefined,
     lastReviewedAt: c.last_substantive_update_at ?? undefined,
+    imageUrl: guideCover(c.slug ?? ""),
     basePath: "/guides" as const,
   }));
 }
@@ -77,6 +86,7 @@ export async function getHomeArticles(limit = 3): Promise<ArticleCardData[]> {
     excerpt: c.excerpt ?? undefined,
     publishedAt: c.first_published_at ?? undefined,
     lastReviewedAt: c.last_substantive_update_at ?? undefined,
+    imageUrl: guideCover(c.slug ?? "", "journal"),
     basePath: "/journal" as const,
   }));
 }

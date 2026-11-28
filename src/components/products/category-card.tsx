@@ -2,8 +2,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowRight } from "lucide-react";
-import { categoryImages } from "@/config/assets";
-import { licensedPhotosEnabled } from "@/lib/media";
+import { registeredCategoryArtwork } from "@/config/editorial-art";
+
 
 export function CategoryCard({
   slug,
@@ -19,7 +19,7 @@ export function CategoryCard({
   /** Original icon fallback — used until authorized category photography exists. */
   icon?: React.ReactNode;
 }) {
-  const imageUrl = licensedPhotosEnabled() ? (categoryImages[slug] ?? null) : null;
+  const imageUrl = registeredCategoryArtwork(slug);
   return (
     <Link href={href} className="group block h-full">
       <Card className="h-full overflow-hidden transition-shadow group-hover:shadow-[var(--shadow-popover)]">
@@ -27,7 +27,7 @@ export function CategoryCard({
           {imageUrl ? (
             <Image
               src={imageUrl}
-              alt={`${name} — dog products and guides`}
+              alt=""
               fill
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
               className="object-cover"
@@ -74,13 +74,13 @@ export function CategoryTile({
   href: string;
   icon?: React.ReactNode;
 }) {
-  const imageUrl = licensedPhotosEnabled() ? (categoryImages[slug] ?? null) : null;
+  const imageUrl = registeredCategoryArtwork(slug);
   return (
     <Link href={href} className="group relative block aspect-[4/3] overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-card)]">
       {imageUrl ? (
         <Image
           src={imageUrl}
-          alt={`${name} — dog products and guides`}
+          alt=""
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
           className="object-cover transition-transform duration-300 group-hover:scale-105"

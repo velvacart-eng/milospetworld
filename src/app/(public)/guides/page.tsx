@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageArtwork } from "@/config/editorial-art";
 import Link from "next/link";
 import Image from "next/image";
 import { Container } from "@/components/ui/container";
@@ -57,6 +58,7 @@ export default async function GuidesPage() {
     return (
       <ComingSoonPage
         icon={BookOpen}
+        artwork={pageArtwork.guides}
         title="Buying Guides"
         description="Evidence-based guides to choosing dog products — from harness sizing to crate training. Our first guides are in editorial review."
       />
@@ -95,7 +97,7 @@ export default async function GuidesPage() {
             <div className="relative aspect-[16/10] w-full overflow-hidden bg-soft-green lg:aspect-auto">
               <Image
                 src={featured.imageUrl}
-                alt={featured.title}
+                alt=""
                 fill
                 sizes="(max-width: 1024px) 100vw, 55vw"
                 className="object-cover transition-transform duration-300 group-hover:scale-105"

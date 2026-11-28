@@ -1,4 +1,6 @@
 import Link from "next/link";
+import Image from "next/image";
+import { breedIllustration } from "@/config/illustration-index";
 import type { BreedProfile } from "@/config/breeds";
 
 /** Deterministic hue per breed for the editorial card art. */
@@ -13,6 +15,20 @@ function hueFor(slug: string) {
  * Clearly decorative; real breed photography requires licensed imagery.
  */
 export function BreedArt({ slug, name, className = "" }: { slug: string; name: string; className?: string }) {
+  const src = breedIllustration(slug);
+  if (src) {
+    return (
+      <div className={`relative overflow-hidden ${className}`}>
+        <Image
+          src={src}
+          alt={`${name} illustration`}
+          fill
+          sizes="(max-width: 640px) 100vw, 40vw"
+          className="object-cover"
+        />
+      </div>
+    );
+  }
   const h = hueFor(slug);
   const initial = name.replace(/^The /, "").charAt(0).toUpperCase();
   return (

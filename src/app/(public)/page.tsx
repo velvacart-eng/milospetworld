@@ -20,7 +20,7 @@ import {
   NewsletterSection,
 } from "@/components/home/data-sections";
 import { PhotoCredits } from "@/components/home/photo-credits";
-import { getHomeArticles, getHomeGuides, getHomePicks } from "@/lib/db/home";
+import { getHomeArticles, getHomeComparisons, getHomeGuides, getHomePicks } from "@/lib/db/home";
 
 export const revalidate = 300;
 
@@ -36,10 +36,11 @@ export const metadata: Metadata = pageMetadata({
  * no empty grids, fake cards or placeholder products.
  */
 export default async function HomePage() {
-  const [picks, guides, articles] = await Promise.all([
+  const [picks, guides, articles, comparisons] = await Promise.all([
     getHomePicks(),
     getHomeGuides(),
     getHomeArticles(),
+    getHomeComparisons(),
   ]);
   return (
     <>
@@ -51,7 +52,7 @@ export default async function HomePage() {
           render nothing until editorial approval publishes real items. */}
       <MilosPicks picks={picks} />
       <TrainingResources />
-      <FeaturedComparisons comparisons={[]} />
+      <FeaturedComparisons comparisons={comparisons} />
       <FeaturedGuides guides={guides} />
       <FreeTools
         tools={[

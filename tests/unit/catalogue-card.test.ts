@@ -40,12 +40,16 @@ describe("populated catalogue card rendering (isolated fixtures)", () => {
     expect(html).toContain("TestMerchant");
   });
 
-  it("shows honest image placeholder when no approved image exists", () => {
+  it("shows a labeled, product-specific illustration instead of a legacy cover", () => {
+    const product = { ...baseProduct, slug: "kong-classic-dog-toy" };
     const html = renderToStaticMarkup(
-      createElement(ProductCard, { product: toCardData(baseProduct, null, null) }),
+      createElement(ProductCard, {
+        product: toCardData(product, null, "/graphics/editorial/covers/legacy.svg"),
+      }),
     );
-    expect(html).toContain("Image coming soon");
-    expect(html).not.toContain("<img");
+    expect(html).toContain("kong-classic-dog-toy.webp");
+    expect(html).toContain("Editorial illustration");
+    expect(html).not.toContain("legacy.svg");
   });
 
   it("never fabricates price or score when data is absent", () => {
@@ -61,9 +65,10 @@ describe("populated catalogue card rendering (isolated fixtures)", () => {
   it("renders approved image URL when provided", () => {
     const html = renderToStaticMarkup(
       createElement(ProductCard, {
-        product: toCardData(baseProduct, null, "https://example.com/toy.jpg"),
+        product: toCardData({ ...baseProduct, slug: "kong-classic-dog-toy" }, null, "https://example.com/toy.jpg"),
       }),
     );
     expect(html).toContain("toy.jpg");
+    expect(html).not.toContain("Editorial illustration");
   });
 });

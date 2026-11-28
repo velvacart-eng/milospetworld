@@ -6,8 +6,7 @@ import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { ContentArticle } from "@/components/content/content-article";
-import { categoryImages } from "@/config/assets";
-import { licensedPhotosEnabled } from "@/lib/media";
+import { EditorialBanner } from "@/components/content/editorial-banner";
 import { guideCover } from "@/lib/guide-art";
 import { createPublicDbClient } from "@/lib/db/client";
 import { isSupabaseConfigured } from "@/lib/env";
@@ -51,7 +50,6 @@ export default async function GuidePage({ params }: { params: Params }) {
   const content = await load(slug);
   if (!content) notFound();
   const ctx = GUIDE_CONTEXT[slug];
-  const cover = guideCover(slug);
   return (
     <Section className="pt-10">
       <Container>
@@ -63,18 +61,7 @@ export default async function GuidePage({ params }: { params: Params }) {
           ]}
           className="mb-8"
         />
-        {cover && (
-          <div className="relative mb-8 aspect-[16/7] w-full overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-card)]">
-            <Image
-              src={cover}
-              alt={`${ctx!.categoryName} — related photography`}
-              fill
-              priority={false}
-              sizes="(max-width: 1024px) 100vw, 768px"
-              className="object-cover"
-            />
-          </div>
-        )}
+        <div className="mb-8"><EditorialBanner src={guideCover(slug)} /></div>
         <ContentArticle content={content} />
         {ctx && (
           <nav
@@ -94,28 +81,21 @@ export default async function GuidePage({ params }: { params: Params }) {
                 </Link>
               </li>
               {ctx.related.map((r) => {
-                const relCtx = GUIDE_CONTEXT[r.slug];
-                const relCover =
-                  relCtx && licensedPhotosEnabled()
-                    ? categoryImages[relCtx.categorySlug]
-                    : null;
                 return (
                   <li key={r.slug}>
                     <Link
                       href={`/guides/${r.slug}`}
                       className="group flex items-center gap-3 rounded-lg p-2 -mx-2 transition-colors hover:bg-white"
                     >
-                      {relCover && (
                         <span className="relative size-14 shrink-0 overflow-hidden rounded-md bg-soft-green">
                           <Image
-                            src={relCover}
+                            src={guideCover(r.slug)}
                             alt=""
                             fill
                             sizes="56px"
                             className="object-cover"
                           />
                         </span>
-                      )}
                       <span className="text-sm text-muted-foreground group-hover:text-primary group-hover:underline">
                         {r.title}
                       </span>

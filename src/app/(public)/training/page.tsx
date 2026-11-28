@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { EditorialBanner } from "@/components/content/editorial-banner";
+import { pageArtwork } from "@/config/editorial-art";
 import { GraduationCap } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
@@ -65,6 +67,7 @@ export default async function TrainingPage() {
             uses reward-based, force-free methods; programs built on dominance or aversive
             techniques don&apos;t make our shortlist.
           </p>
+          <EditorialBanner src={pageArtwork.training} />
         </header>
 
         <div className="mt-12">

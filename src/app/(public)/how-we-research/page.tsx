@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageArtwork } from "@/config/editorial-art";
 import Link from "next/link";
 import { TrustPage, trustMetadata } from "@/components/content/trust-page";
 
@@ -10,6 +11,7 @@ export const metadata: Metadata = trustMetadata(
 export default function HowWeResearchPage() {
   return (
     <TrustPage
+      artwork={pageArtwork.research}
       title="How We Research"
       intro="Product research at Milo's Pet World follows a documented methodology. This page explains each stage — from candidate selection to publication."
       eyebrow="Our methodology"

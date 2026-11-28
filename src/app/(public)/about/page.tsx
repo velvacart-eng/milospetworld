@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageArtwork } from "@/config/editorial-art";
 import Link from "next/link";
 import { TrustPage, trustMetadata } from "@/components/content/trust-page";
 import { dogCategories, siteConfig } from "@/config/site";
@@ -11,6 +12,7 @@ export const metadata: Metadata = trustMetadata(
 export default function AboutPage() {
   return (
     <TrustPage
+      artwork={pageArtwork.about}
       title="About Milo's Pet World"
       intro={`${siteConfig.name} exists because choosing products for your dog shouldn't require a degree in affiliate marketing. We research, compare and explain — and we tell you exactly how we make money.`}
     >
