@@ -94,8 +94,13 @@ export async function resetPasswordAction(
   const supabase = await supabaseOrError();
   if (!supabase) return { error: "Authentication is not configured yet." };
 
+  const { data: userData, error: userError } = await supabase.auth.getUser();
+  if (userError || !userData?.user) {
+    return { error: "Your reset session was not found. Request a new reset link." };
+  }
+
   const { error } = await supabase.auth.updateUser({ password });
-  if (error) return { error: "Could not update the password. The reset link may have expired." };
+  if (error) return { error: `Could not update the password: ${error.message}` };
 
   redirect("/admin");
 }
