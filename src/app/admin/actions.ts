@@ -72,9 +72,26 @@ export async function forgotPasswordAction(
   const supabase = await supabaseOrError();
   if (!supabase) return { error: "Authentication is not configured yet." };
 
-  await supabase.auth.resetPasswordForEmail(email.data, {
+  const { error } = await supabase.auth.resetPasswordForEmail(email.data, {
     redirectTo: `${siteConfig.url}/admin/reset-password`,
   });
+  if (error) {
+    // resetPasswordForEmail is enumeration-safe (it does not reveal whether
+    // the account exists), so surfacing the send error is safe and prevents
+    // the owner retrying into a silent rate-limit.
+    const rateLimited =
+      error.code === "over_email_send_rate_limit" ||
+      error.status === 429 ||
+      /rate limit/i.test(error.message);
+    if (rateLimited) {
+      return {
+        error:
+          "Too many reset emails were sent recently. Wait a few minutes and try again — " +
+          "or ask the site administrator to check the Supabase email/SMTP configuration.",
+      };
+    }
+    return { error: `The reset email could not be sent: ${error.message}` };
+  }
   return { message: "If that email has an account, a reset link is on its way." };
 }
 

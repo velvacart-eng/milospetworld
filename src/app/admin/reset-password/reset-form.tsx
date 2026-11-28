@@ -1,12 +1,34 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { resetPasswordAction, type AuthFormState } from "../actions";
+import { createClient } from "@/lib/supabase/client";
 
 const initial: AuthFormState = {};
 
 export function ResetPasswordForm() {
   const [state, formAction, pending] = useActionState(resetPasswordAction, initial);
+  const [sessionMissing, setSessionMissing] = useState(false);
+
+  // If the recovery session is absent (expired/used link), tell the user
+  // immediately instead of letting them fill the form first.
+  useEffect(() => {
+    const supabase = createClient();
+    if (!supabase) return;
+    supabase.auth.getUser().then(({ data }) => {
+      if (!data.user) setSessionMissing(true);
+    });
+  }, []);
+
+  if (sessionMissing) {
+    return (
+      <p className="mt-6 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800" role="alert">
+        This reset link is invalid, expired or already used. Request a new one from the{" "}
+        <a href="/admin/forgot-password" className="font-semibold underline">forgot password</a> page.
+      </p>
+    );
+  }
+
   return (
     <form action={formAction} className="mt-6 space-y-4">
       {state.error && (

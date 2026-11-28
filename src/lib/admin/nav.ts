@@ -2,7 +2,7 @@
 export type AdminNavIcon =
   | "dashboard" | "products" | "categories" | "brands" | "needs"
   | "markets" | "research" | "safety" | "editorial" | "affiliates"
-  | "media" | "analytics" | "users" | "settings" | "audit" | "system";
+  | "media" | "analytics" | "seo" | "users" | "settings" | "audit" | "system";
 
 export interface AdminNavItem {
   href: string;
@@ -125,6 +125,15 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         label: "Analytics",
         icon: "analytics",
         permissions: ["analytics.read"],
+      },
+      {
+        href: "/admin/seo",
+        label: "SEO",
+        icon: "seo",
+        permissions: [
+          "editorial.write", "editorial.review", "content.publish",
+          "products.write", "products.read_internal", "admin.settings.manage",
+        ],
       },
     ],
   },

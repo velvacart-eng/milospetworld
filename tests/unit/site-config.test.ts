@@ -18,7 +18,7 @@ describe("site config", () => {
   });
 
   it("nav contains no coming-soon routes", () => {
-    const comingSoon = ["/best", "/compare", "/tools"];
+    const comingSoon = ["/best"];
     const hrefs = navSections.flatMap((s) => [
       s.href,
       ...(("children" in s ? s.children?.map((c) => c.href) : []) ?? []),

@@ -55,3 +55,26 @@ See `docs/SUPABASE_SETUP.md`. Required env: `NEXT_PUBLIC_SUPABASE_URL`,
 Email templates: set the recovery redirect to
 `https://<project>/admin/reset-password` (Supabase → Authentication →
 Email Templates → Reset Password → Redirect URL allowlist).
+
+## Owner password recovery runbook
+
+If the owner cannot sign in at `/admin/login`:
+
+1. Go to `/admin/forgot-password` and request a reset for the account email.
+2. If the form reports a **rate-limit error**, wait ~1 hour (Supabase's
+   default email cap is low on the built-in SMTP) and retry once. Repeated
+   attempts extend the lockout.
+3. If mail never arrives, the durable fix is custom SMTP — the built-in
+   Supabase mailer is rate-limited and not for production:
+   Supabase Dashboard → Project → **Authentication → Emails → SMTP
+   Settings** → enable Custom SMTP with any transactional provider
+   (Resend, Postmark, SES, etc.). Sender domain should match
+   `milospetworld.com`. No code change is required; `resetPasswordForEmail`
+   uses the project SMTP automatically.
+4. The recovery email links to `/admin/reset-password`; the page detects a
+   missing/expired session and asks for a new link instead of failing on
+   submit. Links expire per the project's email OTP expiry setting.
+5. Alternative without email: an existing signed-in admin can reset via
+   Supabase Dashboard → Authentication → Users → user → "Send password
+   recovery" (still email) — there is intentionally **no** password-reset
+   bypass in the app; sessions are never minted server-side.

@@ -126,6 +126,7 @@ const allNavSections: readonly NavEntry[] = [
     ],
   },
   { label: "Dog Care Guides", href: "/guides", available: true },
+  { label: "Free Tools", href: "/tools", available: true },
   { label: "About Milo", href: "/meet-milo", available: true },
 ] as const;
 

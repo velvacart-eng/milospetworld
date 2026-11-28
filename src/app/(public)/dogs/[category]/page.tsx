@@ -114,6 +114,11 @@ export default async function DogCategoryPage({
               <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
                 {cat.description}
               </p>
+              <div className="mt-6">
+                <ButtonLink href="/tools/dog-product-finder" variant="outline" size="sm">
+                  Find the right products for your dog
+                </ButtonLink>
+              </div>
             </div>
             {licensedPhotosEnabled() && categoryImages[cat.slug] && (
               <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-card)]">

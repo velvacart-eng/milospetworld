@@ -6,11 +6,9 @@ import { PageHeader, DataTable, Td, StatusBadge, AdminSection } from "@/componen
 import { Badge } from "@/components/ui/badge";
 import {
   publishAssessmentAction,
-  publishContentAction,
   publishComparisonAction,
-  rejectContentAction,
 } from "./actions";
-import { ConfirmPublish, RejectControl } from "./review-actions";
+import { BulkContentQueue, ConfirmPublish, type QueueRow } from "./review-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -40,7 +38,7 @@ export default async function AdminReviewPage() {
     .every((p) => perms.has(p));
   const canPublishComparisons = perms.has("comparisons.manage");
 
-  const [productsRes, featuresRes, mediaRes, evidenceRes, offersRes, assessmentsRes, guidesRes, comparisonsRes] =
+  const [productsRes, featuresRes, mediaRes, evidenceRes, offersRes, assessmentsRes, queueRes, comparisonsRes] =
     await Promise.all([
       db.from("products").select("id,slug,name,product_type,lifecycle_status,editorial_status,safety_review_status,short_description,description").neq("lifecycle_status", "archived").order("slug"),
       db.from("product_features").select("product_id"),
@@ -48,7 +46,9 @@ export default async function AdminReviewPage() {
       db.from("evidence_items").select("product_id"),
       db.from("product_offers").select("product_id,offer_status,is_affiliate_eligible,affiliate_url"),
       db.from("content_items").select("slug,workflow_status").eq("kind", "product_assessment"),
-      db.from("content_items").select("id,kind,slug,title,workflow_status").in("kind", ["buying_guide", "educational_guide", "journal_article"]).neq("workflow_status", "published"),
+      db.from("content_items").select("id,kind,slug,title,excerpt,workflow_status")
+        .in("kind", ["buying_guide", "educational_guide", "journal_article", "product_assessment", "customer_need_guide"])
+        .order("kind").order("title"),
       db.from("comparisons").select("slug,title,status").order("slug"),
     ]);
 
@@ -67,8 +67,37 @@ export default async function AdminReviewPage() {
     if (o.affiliate_url) offerUrlCount.set(o.product_id, (offerUrlCount.get(o.product_id) ?? 0) + 1);
   }
   const assessmentSlugs = new Set((assessmentsRes.data ?? []).map((a) => a.slug));
-  const guides = guidesRes.data ?? [];
   const comparisons = comparisonsRes.data ?? [];
+
+  // Unified editorial queue: items whose LATEST version is unpublished —
+  // covers first drafts and v2 updates on already-live items.
+  const queueItems = queueRes.data ?? [];
+  const queueIds = queueItems.map((i) => i.id);
+  const { data: queueVersions } = queueIds.length
+    ? await db.from("content_versions")
+        .select("content_item_id,version_number,status,body_markdown")
+        .in("content_item_id", queueIds)
+        .order("version_number", { ascending: false })
+    : { data: [] as { content_item_id: string; version_number: number; status: string; body_markdown: string | null }[] };
+  const latestByItem = new Map<string, { version_number: number; status: string; body_markdown: string | null }>();
+  for (const v of queueVersions ?? []) {
+    if (!latestByItem.has(v.content_item_id)) latestByItem.set(v.content_item_id, v);
+  }
+  const queueRows: QueueRow[] = queueItems
+    .map((i) => {
+      const v = latestByItem.get(i.id);
+      const pending = !v || v.status !== "published" || i.workflow_status !== "published";
+      return {
+        id: i.id, kind: i.kind, slug: i.slug, title: i.title,
+        itemStatus: i.workflow_status,
+        version: v?.version_number ?? null,
+        versionStatus: v?.status ?? null,
+        preview: (v?.body_markdown ?? i.excerpt ?? "").slice(0, 2000),
+        pending,
+      };
+    })
+    .filter((r) => r.pending)
+    .map(({ pending: _pending, ...r }) => r);
 
   // Prioritized queue: fewest blockers first so publish-ready items surface.
   const drafts = products
@@ -170,27 +199,10 @@ export default async function AdminReviewPage() {
       </AdminSection>
 
       <AdminSection
-        title={`Guide drafts (${guides.length})`}
-        description="Buying guides, educational guides and journal drafts awaiting the editorial workflow. Publishing runs submit → review → publish as you — type the slug to confirm each item."
+        title={`Editorial queue (${queueRows.length})`}
+        description="All content awaiting review — first drafts and new versions of live items. Select items, preview content, then bulk publish or reject. Every action runs the full submit → review → publish workflow as you; type the confirmation phrase to arm each bulk action. Unpublished assessments still publish via the product row above."
       >
-        <DataTable head={["Title", "Kind", "Status", "Slug", "Actions"]} empty="No draft guides.">
-          {guides.map((g) => (
-            <tr key={g.slug} className="align-top">
-              <Td className="font-semibold">{g.title}</Td>
-              <Td><Badge variant="soft">{g.kind}</Badge></Td>
-              <Td><StatusBadge status={g.workflow_status} /></Td>
-              <Td className="font-mono text-xs">{g.slug}</Td>
-              <Td>
-                {canPublishContent && (
-                  <div className="flex flex-col gap-2">
-                    <ConfirmPublish action={publishContentAction} slug={g.slug} itemId={g.id} label="Publish" />
-                    <RejectControl action={rejectContentAction} itemId={g.id} slug={g.slug} />
-                  </div>
-                )}
-              </Td>
-            </tr>
-          ))}
-        </DataTable>
+        <BulkContentQueue rows={queueRows} canPublish={canPublishContent} canReject={perms.has("editorial.review") || perms.has("editorial.write")} />
       </AdminSection>
 
       <AdminSection

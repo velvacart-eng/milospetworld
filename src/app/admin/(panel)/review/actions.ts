@@ -7,6 +7,7 @@ import { getPermissions } from "@/lib/admin/permissions";
 export interface ReviewActionState {
   error?: string;
   message?: string;
+  results?: { slug: string; ok: boolean; message: string }[];
 }
 
 const PUBLISH_PERMS = [
@@ -134,6 +135,44 @@ export async function publishAssessmentAction(
 }
 
 /**
+ * Publishes the LATEST content version of an item through the gated
+ * submit → review → publish RPC chain, as the signed-in reviewer.
+ * Works for first publications AND new versions of already-published
+ * items (e.g. assessment v2 expansions).
+ */
+async function publishLatestVersion(
+  db: NonNullable<Awaited<ReturnType<typeof ctx>>["db"]>,
+  itemId: string,
+): Promise<{ ok: boolean; message: string }> {
+  const { data: item } = await db.from("content_items").select("id,slug,title,kind,workflow_status")
+    .eq("id", itemId).maybeSingle();
+  if (!item) return { ok: false, message: "Content item not found." };
+  if (item.kind === "product_assessment" && item.workflow_status !== "published") {
+    return { ok: false, message: "Unpublished assessments publish via the product row action." };
+  }
+
+  const { data: version } = await db.from("content_versions")
+    .select("id,version_number,status,submitted_for_review_at")
+    .eq("content_item_id", item.id).order("version_number", { ascending: false }).limit(1).maybeSingle();
+  if (!version) return { ok: false, message: `"${item.title}" has no content version.` };
+  if (version.status === "published") return { ok: true, message: `"${item.title}" is already published.` };
+
+  if (!version.submitted_for_review_at) {
+    await rpc(db, "submit_content_version", { p_version_id: version.id });
+  }
+  if (version.status !== "approved" && version.status !== "published") {
+    await rpc(db, "review_content_version", {
+      p_version_id: version.id,
+      p_decision: "approved",
+      p_notes: "Approved via admin review dashboard after editorial read-through.",
+      p_checklist: { reviewed_in_dashboard: true },
+    });
+  }
+  await rpc(db, "publish_content_item", { p_item_id: item.id, p_version_id: version.id });
+  return { ok: true, message: `Published "${item.title}" (v${version.version_number}).` };
+}
+
+/**
  * Publishes a guide/journal content item: submit → approve → publish,
  * all as the signed-in reviewer. Requires typing the item slug.
  */
@@ -151,39 +190,112 @@ export async function publishContentAction(
   if (miss.length) return { error: `Missing permissions: ${miss.join(", ")}` };
 
   try {
-    const { data: item } = await db.from("content_items").select("id,slug,title,kind,workflow_status")
-      .eq("id", itemId).maybeSingle();
-    if (!item) return { error: "Content item not found." };
-    if (item.workflow_status === "published") return { message: `"${item.title}" is already published.` };
-    if (item.kind === "product_assessment") {
-      return { error: "Product assessments publish via the product row action." };
-    }
-
-    const { data: version } = await db.from("content_versions")
-      .select("id,version_number,status,submitted_for_review_at")
-      .eq("content_item_id", item.id).order("version_number", { ascending: false }).limit(1).maybeSingle();
-    if (!version) return { error: `"${item.title}" has no content version.` };
-
-    if (!version.submitted_for_review_at) {
-      await rpc(db, "submit_content_version", { p_version_id: version.id });
-    }
-    if (version.status !== "approved" && version.status !== "published") {
-      await rpc(db, "review_content_version", {
-        p_version_id: version.id,
-        p_decision: "approved",
-        p_notes: "Approved via admin review dashboard after editorial read-through.",
-        p_checklist: { reviewed_in_dashboard: true },
-      });
-    }
-    await rpc(db, "publish_content_item", { p_item_id: item.id, p_version_id: version.id });
-
+    const res = await publishLatestVersion(db, itemId);
+    if (!res.ok) return { error: res.message };
+    const { data: item } = await db.from("content_items").select("slug,kind").eq("id", itemId).single();
     revalidateAll();
-    revalidatePath(`/guides/${item.slug}`);
-    revalidatePath(`/journal/${item.slug}`);
-    return { message: `Published "${item.title}".` };
+    if (item?.kind !== "product_assessment") {
+      revalidatePath(`/guides/${item?.slug}`);
+      revalidatePath(`/journal/${item?.slug}`);
+    }
+    return { message: res.message };
   } catch (e) {
     return { error: e instanceof Error ? e.message : "Publication failed." };
   }
+}
+
+/**
+ * Bulk publish for explicitly selected content items. Requires typing
+ * "BULK PUBLISH" to confirm. Each item still runs the full gated RPC
+ * chain individually — failures are reported per item, never hidden.
+ */
+export async function bulkPublishContentAction(
+  _prev: ReviewActionState,
+  formData: FormData,
+): Promise<ReviewActionState> {
+  const { db, error, perms } = await ctx();
+  if (!db) return { error };
+  const ids = formData.getAll("item_ids").map(String).filter(Boolean);
+  const confirm = String(formData.get("confirm") ?? "");
+  if (!ids.length) return { error: "Select at least one item." };
+  if (ids.length > 50) return { error: "Bulk actions are limited to 50 items per run." };
+  if (confirm !== "BULK PUBLISH") return { error: 'Type "BULK PUBLISH" exactly to confirm.' };
+  const miss = missing(perms, ["editorial.write", "editorial.review", "content.publish"]);
+  if (miss.length) return { error: `Missing permissions: ${miss.join(", ")}` };
+
+  const results: { slug: string; ok: boolean; message: string }[] = [];
+  for (const id of ids) {
+    try {
+      const res = await publishLatestVersion(db, id);
+      const { data: item } = await db.from("content_items").select("slug").eq("id", id).maybeSingle();
+      results.push({ slug: item?.slug ?? id, ok: res.ok, message: res.message });
+    } catch (e) {
+      const { data: item } = await db.from("content_items").select("slug").eq("id", id).maybeSingle();
+      results.push({ slug: item?.slug ?? id, ok: false, message: e instanceof Error ? e.message : "failed" });
+    }
+  }
+  revalidateAll();
+  const ok = results.filter((r) => r.ok).length;
+  return {
+    message: `Bulk publish complete: ${ok}/${results.length} succeeded.`,
+    results,
+  };
+}
+
+/**
+ * Bulk reject for explicitly selected content items — records a 'rejected'
+ * review decision per item (requires submitted version). Reason required.
+ */
+export async function bulkRejectContentAction(
+  _prev: ReviewActionState,
+  formData: FormData,
+): Promise<ReviewActionState> {
+  const { db, error, perms } = await ctx();
+  if (!db) return { error };
+  const ids = formData.getAll("item_ids").map(String).filter(Boolean);
+  const reason = String(formData.get("reason") ?? "").trim();
+  const confirm = String(formData.get("confirm") ?? "");
+  if (!ids.length) return { error: "Select at least one item." };
+  if (ids.length > 50) return { error: "Bulk actions are limited to 50 items per run." };
+  if (!reason) return { error: "A rejection reason is required." };
+  if (confirm !== "BULK REJECT") return { error: 'Type "BULK REJECT" exactly to confirm.' };
+  const miss = missing(perms, ["editorial.write", "editorial.review"]);
+  if (miss.length) return { error: `Missing permissions: ${miss.join(", ")}` };
+
+  const results: { slug: string; ok: boolean; message: string }[] = [];
+  for (const id of ids) {
+    try {
+      const { data: version } = await db.from("content_versions")
+        .select("id,status,submitted_for_review_at")
+        .eq("content_item_id", id)
+        .order("version_number", { ascending: false }).limit(1).maybeSingle();
+      if (!version) throw new Error("no content version");
+      if (version.status === "approved" || version.status === "published") {
+        throw new Error("already approved/published — cannot reject");
+      }
+      if (!version.submitted_for_review_at) {
+        await rpc(db, "submit_content_version", { p_version_id: version.id });
+      }
+      await rpc(db, "review_content_version", {
+        p_version_id: version.id,
+        p_decision: "rejected",
+        p_notes: reason,
+        p_checklist: { rejected_via_dashboard: true, bulk: true },
+      });
+      const { data: item } = await db.from("content_items").select("slug").eq("id", id).maybeSingle();
+      results.push({ slug: item?.slug ?? id, ok: true, message: "rejected" });
+    } catch (e) {
+      const { data: item } = await db.from("content_items").select("slug").eq("id", id).maybeSingle();
+      results.push({ slug: item?.slug ?? id, ok: false, message: e instanceof Error ? e.message : "failed" });
+    }
+  }
+  revalidatePath("/admin/review");
+  revalidatePath("/admin/editorial");
+  const ok = results.filter((r) => r.ok).length;
+  return {
+    message: `Bulk reject complete: ${ok}/${results.length} recorded.`,
+    results,
+  };
 }
 
 /**

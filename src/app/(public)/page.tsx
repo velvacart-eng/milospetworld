@@ -53,7 +53,15 @@ export default async function HomePage() {
       <TrainingResources />
       <FeaturedComparisons comparisons={[]} />
       <FeaturedGuides guides={guides} />
-      <FreeTools tools={[]} />
+      <FreeTools
+        tools={[
+          {
+            slug: "dog-product-finder",
+            title: "Dog Product Finder",
+            description: "Answer a few questions about your dog and get personalized product matches with honest reasons.",
+          },
+        ]}
+      />
       <JournalSection articles={articles} />
       <NewsletterSection enabled={false} />
 
