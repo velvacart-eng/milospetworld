@@ -437,7 +437,7 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
                       </span>
                       {o.affiliate_url ? (
                         <a
-                          href={o.affiliate_url}
+                          href={`/go/${o.id}?src=${encodeURIComponent(`/products/${slug}`)}&cta=offer-${displayOffers.indexOf(o)}`}
                           target="_blank"
                           rel="sponsored noopener noreferrer"
                           className="rounded-full bg-primary px-3 py-1 text-xs font-bold text-white transition-colors hover:bg-primary-dark"

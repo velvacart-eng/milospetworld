@@ -10,6 +10,7 @@ import { createPublicDbClient } from "@/lib/db/client";
 import { isSupabaseConfigured } from "@/lib/env";
 import type { ArticleCardData } from "@/components/content/article-card";
 import { pageMetadata } from "@/lib/seo";
+import { guideCover } from "@/lib/guide-art";
 
 export const revalidate = 300;
 
@@ -39,6 +40,7 @@ async function listArticles(): Promise<ArticleCardData[]> {
     excerpt: c.excerpt ?? undefined,
     publishedAt: c.first_published_at ?? undefined,
     lastReviewedAt: c.last_substantive_update_at ?? undefined,
+    imageUrl: guideCover(c.slug ?? "") ?? undefined,
     basePath: "/journal" as const,
   }));
 }

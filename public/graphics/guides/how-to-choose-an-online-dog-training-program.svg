@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="How to Choose an Online Dog Training Program">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#35705A"/><stop offset="1" stop-color="#245C46"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.8" cy="0.2" r="0.9">
+      <stop offset="0" stop-color="#FFD98A" stop-opacity="0.25"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <circle cx="263" cy="133" r="180" fill="none" stroke="#FFD98A" stroke-opacity="0.18" stroke-width="2"/>
+  <circle cx="323" cy="173" r="120" fill="none" stroke="#FFD98A" stroke-opacity="0.12" stroke-width="2"/>
+  <g transform="translate(1010,470) scale(1.6)" opacity="0.9">
+    <path d="M60 78c-8 0-14 6-14 13s6 13 14 13 14-6 14-13-6-13-14-13zm-22-14c-5 0-9 4-9 9s4 9 9 9 9-4 9-9-4-9-9-9zm44 0c-5 0-9 4-9 9s4 9 9 9 9-4 9-9-4-9-9-9zm-11-22c-5 0-9 4-9 9s4 9 9 9 9-4 9-9-4-9-9-9zm-22 0c-5 0-9 4-9 9s4 9 9 9 9-4 9-9-4-9-9-9z" fill="#FFD98A"/>
+  </g>
+  <text x="72" y="120" font-family="Nunito, 'Segoe UI', sans-serif" font-size="26" font-weight="800" letter-spacing="4" fill="#FFD98A">MILO'S PET WORLD</text>
+  <text x="70" y="250" font-family="Nunito, 'Segoe UI', sans-serif" font-size="52" font-weight="900" fill="#FFF8EC">How to Choose an Online Dog</text>
+  <text x="70" y="315" font-family="Nunito, 'Segoe UI', sans-serif" font-size="52" font-weight="900" fill="#FFF8EC">Training Program</text>
+  <rect x="72" y="360" width="120" height="6" rx="3" fill="#FFD98A"/>
+  <text x="72" y="540" font-family="Nunito, 'Segoe UI', sans-serif" font-size="24" font-weight="700" fill="#FFF8EC" opacity="0.75">Research-backed guides for dog owners</text>
+</svg>

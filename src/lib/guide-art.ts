@@ -13,8 +13,10 @@ import { licensedPhotosEnabled } from "@/lib/media";
  */
 export function guideCover(slug: string): string | null {
   if (!licensedPhotosEnabled()) return null;
-  const unique = `/graphics/guides/${slug}.webp`;
-  if (existsSync(join(process.cwd(), "public", unique))) return unique;
+  for (const ext of ["webp", "svg"] as const) {
+    const unique = `/graphics/guides/${slug}.${ext}`;
+    if (existsSync(join(process.cwd(), "public", unique))) return unique;
+  }
   const ctx = GUIDE_CONTEXT[slug];
   return ctx ? (categoryImages[ctx.categorySlug] ?? null) : null;
 }
