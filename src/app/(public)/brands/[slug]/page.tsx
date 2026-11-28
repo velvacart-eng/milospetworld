@@ -28,9 +28,18 @@ async function loadBrand(slug: string, page: number) {
   return { brand, products };
 }
 
-export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+  searchParams,
+}: {
+  params: Params;
+  searchParams: SearchParams;
+}): Promise<Metadata> {
   const { slug } = await params;
-  const data = await loadBrand(slug, 1);
+  const sp = await searchParams;
+  const pageParam = Array.isArray(sp.page) ? sp.page[0] : sp.page;
+  const page = Math.max(1, Number.parseInt(pageParam ?? "1", 10) || 1);
+  const data = await loadBrand(slug, page);
   if (!data) return {};
   const { brand } = data;
   const thin = (brand.product_count ?? 0) === 0 && !brand.description;
@@ -40,7 +49,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       brand.description ??
       `Products researched and reviewed from ${brand.name} on ${"Milo's Pet World"}.`,
     path: `/brands/${slug}`,
-    noIndex: thin,
+    noIndex: thin || page > 1,
   });
 }
 

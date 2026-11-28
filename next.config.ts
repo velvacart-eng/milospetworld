@@ -47,6 +47,24 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  /**
+   * Managed redirects (SPEC-07 §2). Code-managed for now — keep this list
+   * small and permanent. Temporary campaign redirects belong in the admin
+   * SEO workspace once it lands (Phase 7C).
+   */
+  async redirects() {
+    return [
+      { source: "/index", destination: "/", permanent: true },
+      { source: "/home", destination: "/", permanent: true },
+      { source: "/shop", destination: "/products", permanent: true },
+      { source: "/dog-products", destination: "/products", permanent: true },
+      { source: "/training-programs", destination: "/training", permanent: true },
+      { source: "/articles", destination: "/journal", permanent: true },
+      { source: "/blog", destination: "/journal", permanent: true },
+      { source: "/buyping-guides", destination: "/guides", permanent: true },
+      { source: "/buying-guide", destination: "/guides", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

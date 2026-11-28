@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Heading } from "@/components/ui/heading";
 import type { PublicContent } from "@/lib/db/catalogue";
 
@@ -41,8 +42,47 @@ export function renderMarkdownBlocks(markdown: string) {
   });
 }
 
-/** Minimal inline markdown: **bold** and *italic* — text is escaped by JSX. */
+/** Minimal inline markdown: [links](url), **bold** and *italic* — text is escaped by JSX. */
 function inline(text: string) {
+  // Split out markdown links first so bold/italic never sees the URL portion.
+  const linkParts = text.split(/(\[[^\]]+\]\([^)\s]+\))/g).filter(Boolean);
+  return linkParts.map((part, i) => {
+    const linkMatch = part.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
+    const label = linkMatch?.[1];
+    const href = linkMatch?.[2];
+    if (linkMatch && label !== undefined && href !== undefined) {
+      if (isSafeHref(href)) {
+        const inner = renderEmphasis(label);
+        if (href.startsWith("/")) {
+          return (
+            <Link key={i} href={href} className="font-semibold text-primary hover:underline">
+              {inner}
+            </Link>
+          );
+        }
+        return (
+          <a
+            key={i}
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-primary hover:underline"
+          >
+            {inner}
+          </a>
+        );
+      }
+      return <span key={i}>{label}</span>;
+    }
+    return <span key={i}>{renderEmphasis(part)}</span>;
+  });
+}
+
+function isSafeHref(href: string): boolean {
+  return /^(\/|https?:\/\/|mailto:)/i.test(href) && !href.includes("javascript:");
+}
+
+function renderEmphasis(text: string) {
   const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g).filter(Boolean);
   return parts.map((part, i) => {
     if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
