@@ -23,6 +23,8 @@ const staticRoutes = [
   "/how-we-research",
   "/affiliate-disclosure",
   "/contact",
+  "/tools",
+  "/tools/dog-product-finder",
   "/privacy-policy",
   "/terms",
   "/cookie-policy",

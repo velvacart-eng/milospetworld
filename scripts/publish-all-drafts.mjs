@@ -1,9 +1,10 @@
-// Bulk-publishes ALL draft editorial content through the FULL gated RPC
-// workflow using the service role (is_service_role() passes the same
-// permission checks the admin dashboard relies on). Run by explicit owner
-// instruction ("auto publish everything for now").
+// Bulk-publishes draft editorial content through the FULL gated RPC workflow.
+// Requires SUPABASE_REVIEW_EMAIL / SUPABASE_REVIEW_PASSWORD (delegated
+// reviewer) — owner-session minting was removed after the SPEC-07C audit.
 //
-// Usage: node scripts/publish-all-drafts.mjs [--dry-run]
+// Usage:
+//   SUPABASE_REVIEW_EMAIL=... SUPABASE_REVIEW_PASSWORD=... \
+//     node scripts/publish-all-drafts.mjs [--dry-run]
 import { createClient } from "@supabase/supabase-js";
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -25,39 +26,44 @@ const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? envFile.NEXT_PUBLIC_SUPABASE
 const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? envFile.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? envFile.SUPABASE_SERVICE_ROLE_KEY;
 
-const adminEmail = "hexkeyllc@gmail.com";
-
 /**
- * review_content_version writes content_reviews.reviewer_id = auth.uid(),
- * which is NULL under the service role. We mint a real user session for the
- * owner account via admin.generateLink + verifyOtp (no email sent, no
- * password needed) so every review carries a genuine reviewer identity.
+ * P0 correction (SPEC-07C): this script must NEVER mint owner sessions via
+ * admin.generateLink/verifyOtp or approve content under the owner's identity
+ * without explicit per-run authorization. It now requires real reviewer
+ * credentials (SUPABASE_REVIEW_EMAIL / SUPABASE_REVIEW_PASSWORD) — the same
+ * contract as publish-launch-assessments.mjs — and fails closed without them.
+ * The service-role key is used ONLY for read-only inventory queries.
  */
-async function ownerClient() {
-  const admin = createClient(url, serviceKey, {
-    auth: { autoRefreshToken: false, persistSession: false },
-  });
-  const { data: link, error: linkErr } = await admin.auth.admin.generateLink({
-    type: "recovery", email: adminEmail,
-  });
-  if (linkErr) throw new Error(`generateLink: ${linkErr.message}`);
-  const tokenHash = link.properties?.hashed_token;
-  if (!tokenHash) throw new Error("generateLink returned no hashed_token");
+const reviewEmail = process.env.SUPABASE_REVIEW_EMAIL;
+const reviewPassword = process.env.SUPABASE_REVIEW_PASSWORD;
+if (!DRY && (!reviewEmail || !reviewPassword)) {
+  console.error(
+    "Refusing to run: set SUPABASE_REVIEW_EMAIL and SUPABASE_REVIEW_PASSWORD " +
+    "to the delegated reviewer account. Owner-session minting was removed " +
+    "after the SPEC-07C audit.",
+  );
+  process.exit(1);
+}
 
+const admin = createClient(url, serviceKey, {
+  auth: { autoRefreshToken: false, persistSession: false },
+});
+
+async function reviewerClient() {
+  if (DRY) return admin; // dry-run only reads
   const user = createClient(url, anon, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
-  const { data: sess, error: otpErr } = await user.auth.verifyOtp({
-    token_hash: tokenHash, type: "recovery",
+  const { error } = await user.auth.signInWithPassword({
+    email: reviewEmail, password: reviewPassword,
   });
-  if (otpErr || !sess.session) throw new Error(`verifyOtp: ${otpErr?.message ?? "no session"}`);
-
+  if (error) throw new Error(`reviewer sign-in failed: ${error.message}`);
   const { data: u } = await user.auth.getUser();
-  console.log(`Authenticated as ${u.user?.email} (${u.user?.id})`);
+  console.log(`Authenticated reviewer: ${u.user?.email} (${u.user?.id})`);
   return user;
 }
 
-const sb = await ownerClient();
+const sb = await reviewerClient();
 
 async function rpc(fn, args) {
   const { error } = await sb.rpc(fn, args);
