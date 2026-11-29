@@ -53,10 +53,26 @@ export type Env = z.infer<typeof envSchema>;
 
 let cached: Env | null = null;
 
+/**
+ * Raw env for validation. In the browser `process.env` is an empty object —
+ * only individually-referenced `process.env.NEXT_PUBLIC_*` expressions are
+ * inlined at build time — so read those keys explicitly or every client-side
+ * isSupabaseConfigured()/getEnv() call would see them as missing.
+ */
+function rawEnv(): Record<string, string | undefined> {
+  if (typeof window === "undefined") return process.env;
+  return {
+    NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    NEXT_PUBLIC_GA_MEASUREMENT_ID: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID,
+  };
+}
+
 /** Validated environment. Throws a clear error listing every invalid var. */
 export function getEnv(): Env {
   if (!cached) {
-    const parsed = envSchema.safeParse(process.env);
+    const parsed = envSchema.safeParse(rawEnv());
     if (!parsed.success) {
       const issues = parsed.error.issues
         .map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`)
