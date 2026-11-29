@@ -1,15 +1,17 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
-import { resetPasswordAction, type AuthFormState } from "../actions";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-
-const initial: AuthFormState = {};
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 export function ResetPasswordForm() {
-  const [state, formAction, pending] = useActionState(resetPasswordAction, initial);
-  const [sessionMissing, setSessionMissing] = useState(false);
+  const router = useRouter();
+  const clientRef = useRef<SupabaseClient | null>(null);
   const [checking, setChecking] = useState(true);
+  const [sessionMissing, setSessionMissing] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   // Establish the recovery session. Handles both link styles Supabase can
   // send: ?code= (PKCE — exchanged automatically by the SSR/middleware
@@ -18,8 +20,10 @@ export function ResetPasswordForm() {
     const supabase = createClient();
     if (!supabase) {
       setChecking(false);
+      setSessionMissing(true);
       return;
     }
+    clientRef.current = supabase;
     const client = supabase;
 
     let cancelled = false;
@@ -30,12 +34,12 @@ export function ResetPasswordForm() {
       const type = params.get("type");
 
       if (tokenHash && type) {
-        const { error } = await client.auth.verifyOtp({
+        const { error: otpError } = await client.auth.verifyOtp({
           token_hash: tokenHash,
           type: type as "recovery" | "email" | "invite" | "magiclink" | "signup",
         });
         if (cancelled) return;
-        if (error) {
+        if (otpError) {
           setSessionMissing(true);
           setChecking(false);
           return;
@@ -44,9 +48,9 @@ export function ResetPasswordForm() {
         window.history.replaceState(null, "", window.location.pathname);
       }
 
-      // The PKCE ?code= exchange happens server-side in middleware; give it
-      // a beat, then check for a user — retry once if it isn't there yet.
-      for (let attempt = 0; attempt < 3; attempt++) {
+      // The PKCE ?code= exchange happens via the SSR session; give it a beat,
+      // then check for a user — retry with backoff if it isn't there yet.
+      for (let attempt = 0; attempt < 4; attempt++) {
         const { data } = await client.auth.getUser();
         if (cancelled) return;
         if (data.user) {
@@ -67,6 +71,42 @@ export function ResetPasswordForm() {
     };
   }, []);
 
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const password = String(form.get("password") ?? "");
+    const confirm = String(form.get("confirm") ?? "");
+
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters.");
+      return;
+    }
+    if (password !== confirm) {
+      setError("Passwords do not match.");
+      return;
+    }
+
+    const supabase = clientRef.current;
+    if (!supabase) {
+      setError("Your reset session was not found. Request a new reset link.");
+      return;
+    }
+
+    setPending(true);
+    setError(null);
+    // Update client-side: the recovery session lives in the browser client,
+    // so this avoids any server/client cookie mismatch.
+    const { error: updateError } = await supabase.auth.updateUser({ password });
+    setPending(false);
+
+    if (updateError) {
+      setError(`Could not update the password: ${updateError.message}`);
+      return;
+    }
+    router.push("/admin");
+    router.refresh();
+  }
+
   if (checking) {
     return <p className="mt-6 text-sm text-stone-500">Verifying your reset link…</p>;
   }
@@ -81,10 +121,10 @@ export function ResetPasswordForm() {
   }
 
   return (
-    <form action={formAction} className="mt-6 space-y-4">
-      {state.error && (
+    <form onSubmit={onSubmit} className="mt-6 space-y-4">
+      {error && (
         <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
-          {state.error}
+          {error}
         </p>
       )}
       <div>

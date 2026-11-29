@@ -95,29 +95,4 @@ export async function forgotPasswordAction(
   return { message: "If that email has an account, a reset link is on its way." };
 }
 
-/** Completes the recovery flow — requires the recovery session. */
-export async function resetPasswordAction(
-  _prev: AuthFormState,
-  formData: FormData,
-): Promise<AuthFormState> {
-  if (!isSupabaseConfigured()) {
-    return { error: "Authentication is not configured yet." };
-  }
-  const password = String(formData.get("password") ?? "");
-  const confirm = String(formData.get("confirm") ?? "");
-  if (password.length < 8) return { error: "Password must be at least 8 characters." };
-  if (password !== confirm) return { error: "Passwords do not match." };
 
-  const supabase = await supabaseOrError();
-  if (!supabase) return { error: "Authentication is not configured yet." };
-
-  const { data: userData, error: userError } = await supabase.auth.getUser();
-  if (userError || !userData?.user) {
-    return { error: "Your reset session was not found. Request a new reset link." };
-  }
-
-  const { error } = await supabase.auth.updateUser({ password });
-  if (error) return { error: `Could not update the password: ${error.message}` };
-
-  redirect("/admin");
-}
