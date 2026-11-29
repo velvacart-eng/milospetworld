@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createPrivilegedClient } from "@/lib/db/client";
 import { LEAD_MAGNETS } from "@/config/lead-magnets";
+import { sendGuideEmail } from "@/lib/email";
 
 export const dynamic = "force-dynamic";
 
@@ -42,5 +43,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Could not save your request — please try again." }, { status: 500 });
     }
   }
+  // Best-effort: email the guide via Resend. The lead is already stored, so
+  // a mail failure never fails the signup — the guide is also on /free/<slug>.
+  await sendGuideEmail({ to: email, magnetSlug: magnet });
+
   return NextResponse.json({ ok: true });
 }
