@@ -29,12 +29,12 @@ export function Hero() {
             fill
             priority
             sizes="(max-width: 1024px) 100vw, 60vw"
-            className="object-cover object-right [mask-image:linear-gradient(to_bottom,transparent,#000_16%)] lg:object-[right_center] lg:[mask-image:linear-gradient(to_right,transparent_0%,#000_23%,#000_100%)]"
+            className="object-cover object-right [mask-image:linear-gradient(to_bottom,transparent,#000_16%)] lg:translate-x-[7%] lg:object-[right_center] lg:[mask-image:linear-gradient(to_right,transparent_0%,#000_23%,#000_100%)]"
           />
         </div>
 
         {/* Cream overlay gradient — desktop only */}
-        <div className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,#fbe2c5_0%,#faefdf_24%,#faefdf_34%,rgba(250,239,223,.88)_39%,rgba(250,239,223,.42)_45%,rgba(250,239,223,0)_53%)] lg:block" />
+        <div className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,#fbe2c5_0%,#faefdf_24%,#faefdf_32%,rgba(250,239,223,.85)_37%,rgba(250,239,223,.4)_43%,rgba(250,239,223,0)_50%)] lg:block" />
 
         {/* Copy */}
         <div className="relative z-10 order-1 mx-auto w-full max-w-[var(--container-content)] px-5 pb-6 pt-7 sm:px-8 lg:px-12 lg:pb-0 lg:pt-16">
@@ -73,7 +73,11 @@ export function Hero() {
             <br className="hidden sm:inline" />
             and helpful care guides — all in one place.
           </p>
-          <div className="mt-6 flex flex-wrap gap-3 lg:mt-[29px] lg:gap-[18px]">
+          <p className="mt-3 max-w-md text-[15px] leading-snug text-[#101714]/80 sm:text-base lg:mt-2">
+            Independent research, verified prices and honest recommendations — so you can choose
+            with confidence.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3 lg:mt-7 lg:gap-[18px]">
             <Link
               href="/dogs"
               className="inline-flex h-[46px] min-h-[46px] items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#0d4628] bg-[linear-gradient(112deg,#10532f,#0c4829_65%,#10552f)] px-[18px] text-sm font-extrabold text-white transition-colors hover:bg-[#0a3c23] lg:h-[54px] lg:min-h-[54px] lg:w-[307px] lg:gap-3 lg:px-7 lg:text-lg"
