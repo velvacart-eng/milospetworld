@@ -92,7 +92,7 @@ export default async function ComparisonDetailPage({ params }: { params: Params 
           ]}
           className="mb-6"
         />
-        <header className="max-w-3xl">
+        <header>
           <div className="flex items-center gap-2">
             <Scale className="size-5 text-primary" aria-hidden />
             {comparison.primary_category_name && (

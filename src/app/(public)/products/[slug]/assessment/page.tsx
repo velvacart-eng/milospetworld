@@ -133,7 +133,7 @@ export default async function ProductAssessmentPage({ params }: { params: Params
               { label: product.name ?? "Product", href: `/products/${slug}` },
               { label: "Assessment" },
             ]}
-            className="mb-8"
+            className="mb-6"
           />
 
           <article className="mx-auto max-w-6xl">
@@ -180,7 +180,7 @@ export default async function ProductAssessmentPage({ params }: { params: Params
                 {" · Independent editorial assessment — not a paid placement or customer rating."}
               </p>
             </header>
-            <div className="relative mt-6 aspect-[3/2] w-full sm:aspect-[2/1] overflow-hidden rounded-[var(--radius-card)] bg-soft-green">
+            <div className="relative mt-6 aspect-[2/1] w-full sm:aspect-[5/2] overflow-hidden rounded-[var(--radius-card)] bg-soft-green">
               <ProductArtwork
                 product={{
                   slug,
@@ -199,7 +199,7 @@ export default async function ProductAssessmentPage({ params }: { params: Params
             </div>
           </article>
 
-          <div className="mx-auto mt-12 max-w-3xl space-y-8">
+          <div className="mx-auto mt-10 max-w-3xl space-y-8">
             <ScoreBreakdown rows={scores} />
             <AssessmentCitations citations={citations} />
             <p className="text-sm text-muted-foreground">

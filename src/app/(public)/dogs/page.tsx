@@ -78,7 +78,7 @@ export default async function DogsPage() {
           <div className="absolute inset-0 bg-gradient-to-r from-cream via-cream/85 to-cream/20" />
         </div>
         <Container className="relative flex min-h-[20rem] items-center py-14 sm:min-h-[28rem] sm:py-20">
-          <header className="max-w-xl">
+          <header>
             <p className="text-sm font-bold uppercase tracking-[0.18em] text-primary">Dogs</p>
             <Heading level={1} className="mt-2">
               Dog product categories

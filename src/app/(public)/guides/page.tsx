@@ -76,7 +76,7 @@ export default async function GuidesPage() {
           ]}
           className="mb-6"
         />
-        <header className="max-w-2xl">
+        <header>
           <p className="text-sm font-semibold uppercase tracking-wider text-primary">
             Evidence-based
           </p>

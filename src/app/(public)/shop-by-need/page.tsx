@@ -46,7 +46,7 @@ export default async function ShopByNeedPage() {
           ]}
           className="mb-6"
         />
-        <header className="max-w-2xl">
+        <header>
           <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.18em] text-primary">
             <Target className="size-4" aria-hidden /> Dog needs
           </p>

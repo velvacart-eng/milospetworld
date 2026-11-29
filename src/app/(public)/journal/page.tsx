@@ -69,7 +69,7 @@ export default async function JournalPage() {
           ]}
           className="mb-6"
         />
-        <header className="max-w-2xl">
+        <header>
           <p className="text-sm font-semibold uppercase tracking-wider text-primary">
             From the team
           </p>

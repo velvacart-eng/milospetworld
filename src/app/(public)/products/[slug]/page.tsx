@@ -207,11 +207,11 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
               { label: "Products", href: "/products" },
               { label: product.name ?? "Product" },
             ]}
-            className="mb-8"
+            className="mb-6"
           />
 
           <div className="grid gap-8">
-            <header className="max-w-3xl">
+            <header>
               <div className="flex flex-wrap items-center gap-2">
                 {product.primary_category_slug && product.primary_category_name && (
                   <Link href={`/dogs/${product.primary_category_slug}`}>
@@ -236,7 +236,7 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
             </header>
             {/* Gallery */}
             <div>
-              <div className="relative aspect-[3/2] w-full sm:aspect-[2/1] overflow-hidden rounded-[var(--radius-card)] border border-border bg-soft-green">
+              <div className="relative aspect-[2/1] w-full sm:aspect-[5/2] overflow-hidden rounded-[var(--radius-card)] border border-border bg-soft-green">
                 <ProductArtwork
                   product={{
                     slug,
@@ -271,9 +271,9 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
             </div>
           </div>
 
-          <div className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(300px,360px)]">
+          <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(300px,360px)]">
             {/* ===== Main column ===== */}
-            <div className="min-w-0 space-y-14">
+            <div className="min-w-0 space-y-12">
               {/* Description */}
               {(product.summary || product.description) && (
                 <div>

@@ -91,7 +91,7 @@ export default async function ComparePage() {
           ]}
           className="mb-6"
         />
-        <header className="max-w-3xl">
+        <header>
           <Heading level={1}>Product comparisons</Heading>
           <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
             Head-to-head comparisons that show their work — weighted criteria,

@@ -39,7 +39,7 @@ export default function DogBreedsPage() {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd(crumbs)) }}
         />
 
-        <header className="max-w-3xl">
+        <header>
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
             Breed discovery
           </p>

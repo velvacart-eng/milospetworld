@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { dogCategories, siteConfig } from "@/config/site";
+import { siteConfig } from "@/config/site";
 import { Container } from "@/components/ui/container";
 import { PawIcon } from "@/components/ui/paw-icon";
 import { MobileNav } from "./mobile-nav";
@@ -83,13 +83,6 @@ export function Footer() {
                   className="font-semibold text-white/90 transition-colors hover:text-honey"
                 >
                   {link.label}
-                </Link>
-              </li>
-            ))}
-            {dogCategories.map((child) => (
-              <li key={child.href} className="ml-3">
-                <Link href={child.href} className="transition-colors hover:text-honey">
-                  {child.name}
                 </Link>
               </li>
             ))}

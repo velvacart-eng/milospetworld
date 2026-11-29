@@ -45,7 +45,7 @@ export default async function BrandsPage() {
           ]}
           className="mb-6"
         />
-        <header className="max-w-2xl">
+        <header>
           <Heading level={1}>Brands we research</Heading>
           <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
             We evaluate individual products on evidence — safety records, build quality, verified

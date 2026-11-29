@@ -95,7 +95,7 @@ export default async function BrandDetailPage({
             ]}
             className="mb-6"
           />
-          <header className="max-w-3xl">
+          <header>
             <Badge variant="soft" className="mb-4">
               Brand
             </Badge>

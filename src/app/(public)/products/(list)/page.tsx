@@ -91,7 +91,7 @@ export default async function ProductsPage({
           ]}
           className="mb-6"
         />
-        <header className="max-w-2xl">
+        <header>
           <Heading level={1}>Product catalogue</Heading>
           <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
             Every product here has passed our editorial and safety review before it can appear.

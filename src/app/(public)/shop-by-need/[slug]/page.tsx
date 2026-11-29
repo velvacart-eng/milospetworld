@@ -90,7 +90,7 @@ export default async function NeedDetailPage({ params }: { params: Params }) {
             ]}
             className="mb-6"
           />
-          <header className="max-w-3xl">
+          <header>
             <Badge variant="soft" className="mb-4">
               Customer need
             </Badge>

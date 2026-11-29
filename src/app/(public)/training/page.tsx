@@ -59,7 +59,7 @@ export default async function TrainingPage() {
           ]}
           className="mb-6"
         />
-        <header className="max-w-3xl">
+        <header>
           <Heading level={1}>Dog training programs</Heading>
           <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
             We review online dog training programs the way we review everything else — checking

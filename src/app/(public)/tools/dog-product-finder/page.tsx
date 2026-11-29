@@ -85,7 +85,7 @@ export default async function DogProductFinderPage() {
           ]}
           className="mb-8"
         />
-        <header className="max-w-3xl">
+        <header>
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
             Interactive tool
           </p>
