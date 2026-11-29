@@ -180,7 +180,7 @@ export default async function ProductAssessmentPage({ params }: { params: Params
                 {" · Independent editorial assessment — not a paid placement or customer rating."}
               </p>
             </header>
-            <div className="relative mt-6 aspect-[4/3] w-full max-w-xl overflow-hidden rounded-[var(--radius-card)] bg-soft-green">
+            <div className="relative mt-6 aspect-[3/2] w-full sm:aspect-[2/1] overflow-hidden rounded-[var(--radius-card)] bg-soft-green">
               <ProductArtwork
                 product={{
                   slug,
@@ -190,7 +190,7 @@ export default async function ProductAssessmentPage({ params }: { params: Params
                   imageUrl: publicStorageUrl(product.image_bucket, product.image_path),
                   imageAlt: product.image_alt,
                 }}
-                sizes="(max-width: 576px) 100vw, 576px"
+                sizes="(min-width: 1200px) 1152px, 100vw"
               />
             </div>
 

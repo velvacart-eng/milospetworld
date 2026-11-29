@@ -96,8 +96,8 @@ export default async function DogProductFinderPage() {
             Personalized suggestions based on your dog&apos;s size, age, activity and what
             you&apos;re looking for — matched against products we&apos;ve actually reviewed.
           </p>
-          <EditorialBanner src="/graphics/banners/product-finder.webp" />
         </header>
+        <EditorialBanner src="/graphics/banners/product-finder.webp" />
         <div className="mt-10">
           <ProductFinder products={products} />
         </div>

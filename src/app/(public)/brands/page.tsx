@@ -52,8 +52,8 @@ export default async function BrandsPage() {
             owner feedback and honest value. Being listed here means our research covers the
             brand&apos;s products; it does not imply partnership or endorsement.
           </p>
-          <EditorialBanner src={pageArtwork.brands} />
         </header>
+        <EditorialBanner src={pageArtwork.brands} />
 
         {!brands || brands.items.length === 0 ? (
           <div className="mt-12">

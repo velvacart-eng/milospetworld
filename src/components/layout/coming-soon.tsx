@@ -35,8 +35,8 @@ export function ComingSoonPage({
         <p className="text-sm font-bold uppercase tracking-[0.18em] text-primary">Coming soon</p>
         <h1 className="mt-2 font-heading text-4xl font-extrabold text-charcoal">{title}</h1>
         <p className="mt-4 text-muted-foreground">{description}</p>
-        {artwork && <EditorialBanner src={artwork} />}
       </div>
+      {artwork && <EditorialBanner src={artwork} />}
       <EmptyState
         icon={Icon}
         title="This section is under construction"

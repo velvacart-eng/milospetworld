@@ -23,19 +23,16 @@ export const brandAssets = {
 
 /** Six "Shop by Need" tile crops from the v3 homepage reference, mapped to real category routes. */
 export const categoryTilesV3: { slug: string; name: string; href: string; image: string }[] = [
-  { slug: "beds-comfort", name: "Beds & Comfort", href: "/dogs/beds-comfort", image: "/graphics/v3/tile-beds-comfort.webp" },
-  { slug: "toys-enrichment", name: "Toys & Enrichment", href: "/dogs/toys-enrichment", image: "/graphics/v3/tile-toys-enrichment.webp" },
-  { slug: "walking-travel", name: "Harnesses & Walks", href: "/dogs/walking-travel", image: "/graphics/v3/tile-walking-travel.webp" },
-  { slug: "grooming", name: "Grooming & Care", href: "/dogs/grooming", image: "/graphics/v3/tile-grooming.webp" },
-  { slug: "feeding", name: "Feeding & Hydration", href: "/dogs/feeding", image: "/graphics/v3/tile-feeding.webp" },
-  { slug: "training", name: "Training & Behavior", href: "/dogs/training", image: "/graphics/v3/tile-training.webp" },
+  { slug: "beds-comfort", name: "Beds & Comfort", href: "/dogs/beds-comfort", image: "/graphics/categories/beds-comfort.webp" },
+  { slug: "toys-enrichment", name: "Toys & Enrichment", href: "/dogs/toys-enrichment", image: "/graphics/categories/toys-enrichment.webp" },
+  { slug: "walking-travel", name: "Harnesses & Walks", href: "/dogs/walking-travel", image: "/graphics/categories/walking-travel.webp" },
+  { slug: "grooming", name: "Grooming & Care", href: "/dogs/grooming", image: "/graphics/categories/grooming.webp" },
+  { slug: "feeding", name: "Feeding & Hydration", href: "/dogs/feeding", image: "/graphics/categories/feeding.webp" },
+  { slug: "training", name: "Training & Behavior", href: "/dogs/training", image: "/graphics/categories/training.webp" },
 ];
 
 /**
- * Small category tile crops from the owner-supplied graphics kit.
- * Low resolution (~220x108) — use ONLY as small thumbnails, never
- * full-width banners. `smart-tech` intentionally has no entry: the
- * approved CC0 product photo remains the canonical image there.
+ * Category artwork shared by homepage tiles and category navigation.
  */
 export const categoryTileImages: Record<string, string> = {
   training: "/graphics/categories/training.webp",

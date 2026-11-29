@@ -105,8 +105,8 @@ export default async function ComparisonDetailPage({ params }: { params: Params 
               {comparison.summary}
             </p>
           )}
-          <EditorialBanner src={comparisonIllustration(slug) ?? editorialArt.research} />
         </header>
+        <EditorialBanner src={comparisonIllustration(slug) ?? editorialArt.research} />
 
         {/* Product cards */}
         <div className="mt-12 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">

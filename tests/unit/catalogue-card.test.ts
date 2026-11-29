@@ -40,7 +40,7 @@ describe("populated catalogue card rendering (isolated fixtures)", () => {
     expect(html).toContain("TestMerchant");
   });
 
-  it("shows a labeled, product-specific illustration instead of a legacy cover", () => {
+  it("shows product-specific artwork without an overlay when given a legacy cover", () => {
     const product = { ...baseProduct, slug: "kong-classic-dog-toy" };
     const html = renderToStaticMarkup(
       createElement(ProductCard, {
@@ -48,7 +48,7 @@ describe("populated catalogue card rendering (isolated fixtures)", () => {
       }),
     );
     expect(html).toContain("kong-classic-dog-toy.webp");
-    expect(html).toContain("Editorial illustration");
+    expect(html).not.toContain("Editorial illustration");
     expect(html).not.toContain("legacy.svg");
   });
 

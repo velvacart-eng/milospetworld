@@ -24,26 +24,36 @@ export function ProductArtwork({
   const photo = product.imageUrl?.includes("/editorial/covers/") ? null : product.imageUrl;
   const [failedPhoto, setFailedPhoto] = useState<string | null>(null);
   const visiblePhoto = photo && photo !== failedPhoto ? photo : null;
+  const productArt = productIllustration(product.slug);
   const illustration =
-    productIllustration(product.slug) ??
+    productArt ??
     (product.productType === "digital" ? editorialArt.course : categoryArtwork(product.categorySlug));
 
-  return (
-    <>
-      <Image
-        src={visiblePhoto ?? illustration}
-        alt={visiblePhoto ? (product.imageAlt ?? product.name ?? "Product image") : ""}
-        onError={visiblePhoto ? () => setFailedPhoto(visiblePhoto) : undefined}
-        fill
-        preload={preload}
+  if (!visiblePhoto && productArt && !preload) {
+    const thumbnail = productArt.replace("/products/", "/products/thumbnails/");
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- static sizes also work without an image optimization service
+      <img
+        src={productArt}
+        srcSet={`${thumbnail} 640w, ${productArt} 1254w`}
         sizes={sizes}
-        className="object-cover"
+        alt=""
+        loading="lazy"
+        decoding="async"
+        className="absolute inset-0 size-full object-cover"
       />
-      {!visiblePhoto && (
-        <span className="absolute bottom-2 left-2 rounded bg-white px-2 py-1 text-xs font-semibold text-charcoal shadow-sm">
-          Editorial illustration
-        </span>
-      )}
-    </>
+    );
+  }
+
+  return (
+    <Image
+      src={visiblePhoto ?? illustration}
+      alt={visiblePhoto ? (product.imageAlt ?? product.name ?? "Product image") : ""}
+      onError={visiblePhoto ? () => setFailedPhoto(visiblePhoto) : undefined}
+      fill
+      preload={preload}
+      sizes={sizes}
+      className="object-cover"
+    />
   );
 }

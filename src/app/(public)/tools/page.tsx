@@ -33,8 +33,8 @@ export default function ToolsPage() {
           <p className="mt-4 text-lg text-muted-foreground">
             Practical, no-signup utilities built on the same research that powers our reviews.
           </p>
-          <EditorialBanner src={pageArtwork.tools} />
         </header>
+        <EditorialBanner src={pageArtwork.tools} />
         <div className="mt-10 grid gap-5 sm:grid-cols-2">
           <Link
             href="/tools/dog-product-finder"

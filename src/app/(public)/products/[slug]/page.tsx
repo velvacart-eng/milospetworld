@@ -182,10 +182,33 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
             className="mb-8"
           />
 
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <div className="grid gap-8">
+            <header className="max-w-3xl">
+              <div className="flex flex-wrap items-center gap-2">
+                {product.primary_category_slug && product.primary_category_name && (
+                  <Link href={`/dogs/${product.primary_category_slug}`}>
+                    <Badge variant="outline">{product.primary_category_name}</Badge>
+                  </Link>
+                )}
+                {product.product_type === "digital" && <Badge variant="soft">Digital</Badge>}
+                {product.brand_slug && product.brand_name && (
+                  <Link href={`/brands/${product.brand_slug}`}>
+                    <Badge variant="honey">{product.brand_name}</Badge>
+                  </Link>
+                )}
+              </div>
+              <Heading level={1} className="mt-4">
+                {product.name}
+              </Heading>
+              {product.short_description && (
+                <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
+                  {product.short_description}
+                </p>
+              )}
+            </header>
             {/* Gallery */}
             <div>
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-card)] border border-border bg-soft-green">
+              <div className="relative aspect-[3/2] w-full sm:aspect-[2/1] overflow-hidden rounded-[var(--radius-card)] border border-border bg-soft-green">
                 <ProductArtwork
                   product={{
                     slug,
@@ -196,7 +219,7 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
                     imageAlt: heroImage ? heroImage.alt_text : product.image_alt,
                   }}
                   preload
-                  sizes="(max-width: 1024px) 100vw, 40vw"
+                  sizes="(min-width: 1344px) 1280px, 100vw"
                 />
               </div>
               {gallery.length > 1 && (
@@ -221,28 +244,6 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
 
             {/* Summary */}
             <div>
-              <div className="flex flex-wrap items-center gap-2">
-                {product.primary_category_slug && product.primary_category_name && (
-                  <Link href={`/dogs/${product.primary_category_slug}`}>
-                    <Badge variant="outline">{product.primary_category_name}</Badge>
-                  </Link>
-                )}
-                {product.product_type === "digital" && <Badge variant="soft">Digital</Badge>}
-                {product.brand_slug && product.brand_name && (
-                  <Link href={`/brands/${product.brand_slug}`}>
-                    <Badge variant="honey">{product.brand_name}</Badge>
-                  </Link>
-                )}
-              </div>
-              <Heading level={1} className="mt-4">
-                {product.name}
-              </Heading>
-              {product.short_description && (
-                <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-                  {product.short_description}
-                </p>
-              )}
-
               {/* Verified price — displayable offers only */}
               {primaryPrice && (
                 <div className="mt-6 rounded-[var(--radius-card)] border border-border bg-white p-5">

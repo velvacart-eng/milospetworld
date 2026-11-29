@@ -121,8 +121,8 @@ export default async function BrandDetailPage({
                 Visit official website <ExternalLink className="size-3.5" aria-hidden />
               </a>
             )}
-          <EditorialBanner src={productIllustration(products.items[0]?.slug) ?? pageArtwork.brands} />
         </header>
+        <EditorialBanner src={productIllustration(products.items[0]?.slug) ?? pageArtwork.brands} />
 
           {products.items.length === 0 ? (
             <p className="mt-12 max-w-2xl rounded-[var(--radius-card)] border border-dashed border-border bg-white p-8 text-center text-sm text-muted-foreground">

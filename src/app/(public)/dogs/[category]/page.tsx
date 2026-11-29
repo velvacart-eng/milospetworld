@@ -104,7 +104,7 @@ export default async function DogCategoryPage({
               { label: cat.name },
             ]}
           />
-          <div className="mt-6 grid items-center gap-8 lg:grid-cols-[1.1fr_0.9fr]">
+          <div className="mt-6 grid gap-8">
             <div className="max-w-3xl">
               <Badge variant="soft" className="mb-4">
                 Dog category
@@ -119,12 +119,12 @@ export default async function DogCategoryPage({
                 </ButtonLink>
               </div>
             </div>
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-card)]">
+              <div className="relative aspect-[3/2] w-full sm:aspect-[2/1] overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-card)]">
                 <Image
                   src={categoryArtwork(cat.slug)}
                   alt=""
                   fill
-                  sizes="(max-width: 1024px) 100vw, 45vw"
+                  sizes="(min-width: 1200px) 1152px, 100vw"
                   className="object-cover"
                   preload
                 />

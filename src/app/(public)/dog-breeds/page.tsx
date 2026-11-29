@@ -51,8 +51,8 @@ export default function DogBreedsPage() {
             gear and routines. These profiles cover size, energy, grooming and training
             so you can match products to the dog in front of you — not a stereotype.
           </p>
-          <EditorialBanner src={pageArtwork.breeds} />
         </header>
+        <EditorialBanner src={pageArtwork.breeds} />
 
         <div className="mt-10">
           <BreedBrowser breeds={breeds} />

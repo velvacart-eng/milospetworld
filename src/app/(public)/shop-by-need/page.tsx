@@ -57,8 +57,8 @@ export default async function ShopByNeedPage() {
             Tell us what you&apos;re solving and we&apos;ll show the products our research actually
             supports — with honest context on what matters and what doesn&apos;t.
           </p>
-          <EditorialBanner src={pageArtwork.needs} />
         </header>
+        <EditorialBanner src={pageArtwork.needs} />
 
         {needs.length === 0 ? (
           <div className="mt-12">

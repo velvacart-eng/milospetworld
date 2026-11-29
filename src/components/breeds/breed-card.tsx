@@ -14,7 +14,7 @@ function hueFor(slug: string) {
  * Original editorial breed card — branded SVG illustration, NOT a photograph.
  * Clearly decorative; real breed photography requires licensed imagery.
  */
-export function BreedArt({ slug, name, className = "" }: { slug: string; name: string; className?: string }) {
+export function BreedArt({ slug, name, sizes = "(max-width: 640px) 100vw, 40vw", className = "" }: { slug: string; name: string; sizes?: string; className?: string }) {
   const src = breedIllustration(slug);
   if (src) {
     return (
@@ -23,7 +23,7 @@ export function BreedArt({ slug, name, className = "" }: { slug: string; name: s
           src={src}
           alt={`${name} illustration`}
           fill
-          sizes="(max-width: 640px) 100vw, 40vw"
+          sizes={sizes}
           className="object-cover"
         />
       </div>

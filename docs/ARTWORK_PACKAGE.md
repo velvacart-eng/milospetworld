@@ -2,11 +2,11 @@
 
 This package contains the complete original editorial artwork set for
 milospetworld.com, plus the integration code that places it. Base revision:
-`8e655c5` (post Sprint 04). Product artwork includes original editorial scenes of equipment and training activities. Generated images illustrate the subject of a listing and are labeled in the interface.
+`8e655c5` (post Sprint 04). Product artwork includes original editorial scenes of equipment and training activities. Generated images illustrate the subject of a listing.
 
 ## Package contents
 
-- `public/graphics/**` — 216 assets (WebP; 27 legacy SVG covers retained)
+- `public/graphics/**` — 268 assets (WebP; 27 legacy SVG covers retained)
 - `artwork-inventory.csv` — exact repo path, public URL, bytes, SHA-256 per file
 - `docs/ARTWORK_IMPLEMENTATION.md` — upstream integration notes
 - `src/`, `tests/` — integration code (already merged on branch
@@ -32,15 +32,12 @@ All public URLs start at `/graphics/` (files live under `public/graphics/`).
 1. **Approved photography wins.** `ProductArtwork` renders approved
    `image_bucket`/`image_path` media first; the slug illustration is the
    fallback. Never let generated art mask a real approved photo.
-2. **Label generated product art.** When a product shows its
-   `products/<slug>.webp` illustration, display the "Editorial illustration"
-   label (implemented in `src/components/products/product-artwork.tsx`).
+2. Product heroes use the wide original. Each catalogue image also has a 640px WebP at `products/thumbnails/<slug>.webp` for smaller screens and cards. Keep both files in sync when replacing artwork.
 3. **Never present illustrations as merchandise photography.** Product art is
    editorial scene-setting, not a depiction of the SKU.
 4. **Publication gates stay.** Draft products/assessments stay invisible —
    artwork does not bypass `public_*` views or workflow status.
-5. **Keep approved brand art.** Homepage hero and Meet Milo artwork are
-   unchanged. Each policy page also has subject-specific artwork.
+5. The homepage and Meet Milo use coordinated 1881px wide Milo portraits. Each policy page also has subject-specific artwork.
 6. **Alt text.** Decorative banners use `alt=""`; informative illustrations
    carry descriptive alt text. Do not re-add redundant alt on decorative slots.
 7. **Filenames/casing are exact** — see `artwork-inventory.csv`.
@@ -50,7 +47,7 @@ All public URLs start at `/graphics/` (files live under `public/graphics/`).
 - [ ] `npx tsc --noEmit` clean; `npm test` 166/166; `npm run build` clean
 - [ ] `/products` — every card shows its slug illustration or approved photo
 - [ ] `/products/<slug>` + `/products/<slug>/assessment` — hero uses
-      `ProductArtwork`; "Editorial illustration" label only when illustrated
+      `ProductArtwork`.
 - [ ] `/compare`, `/compare/<slug>` — comparison art on index cards and detail
 - [ ] `/guides`, `/guides/<slug>`, `/journal`, `/journal/<slug>` — unique covers
 - [ ] `/dog-breeds`, `/dog-breeds/<slug>` — breed illustrations

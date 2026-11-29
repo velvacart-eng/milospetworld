@@ -10,7 +10,7 @@ import { brandAssets } from "@/config/assets";
 export function Hero() {
   return (
     <section className="px-3 pb-3 pt-0 sm:px-4" aria-label="Welcome">
-      <div className="relative mx-auto flex max-w-[var(--container-content)] flex-col overflow-hidden rounded-[13px] bg-[#faefdf] lg:block lg:h-[372px] lg:bg-[linear-gradient(105deg,#fbe0c1_0%,#faefdf_35%,#faefdf_65%)]">
+      <div className="relative mx-auto flex max-w-[var(--container-content)] flex-col overflow-hidden rounded-[13px] bg-[#faefdf] lg:block lg:h-[clamp(372px,32vw,440px)] lg:bg-[linear-gradient(105deg,#fbe0c1_0%,#faefdf_35%,#faefdf_65%)]">
         {/* Wave accent — bottom-left, desktop only */}
         <svg
           className="pointer-events-none absolute bottom-0 left-0 z-0 hidden h-[115px] w-[165px] lg:block"
@@ -22,7 +22,7 @@ export function Hero() {
         </svg>
 
         {/* Dog photo — right 60%, left edge masked for a seamless blend */}
-        <div className="relative order-2 aspect-[836/372] w-full lg:absolute lg:inset-y-0 lg:right-0 lg:order-none lg:aspect-auto lg:w-[60%]">
+        <div className="relative order-2 aspect-[16/9] sm:aspect-[2/1] w-full lg:absolute lg:inset-y-0 lg:right-0 lg:order-none lg:aspect-auto lg:w-[60%]">
           <Image
             src={brandAssets.heroV3}
             alt="Milo, a golden retriever wearing a green bandana"

@@ -79,8 +79,8 @@ export default async function JournalPage() {
           <p className="mt-3 text-muted-foreground">
             Stories, research notes and practical dog care writing.
           </p>
-          <EditorialBanner src={pageArtwork.journal} />
         </header>
+        <EditorialBanner src={pageArtwork.journal} />
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {articles.map((a) => (
             <ArticleCard key={a.slug} article={a} />

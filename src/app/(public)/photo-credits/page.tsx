@@ -16,6 +16,7 @@ export default function PhotoCreditsPage() {
       intro="All photography on this site is used under free licenses or is original artwork owned by Milo's Pet World. Below is the complete attribution record."
       eyebrow="Transparency"
     >
+      <p>Product listings and guides include AI-generated scenes to illustrate equipment and training activities. Manufacturer photographs are shown when approved for use.</p>
       <PhotoCreditList />
       <p className="text-sm text-muted-foreground">
         Some images have been resized and recompressed for web delivery; CC BY-SA

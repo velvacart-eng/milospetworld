@@ -67,8 +67,8 @@ export default async function TrainingPage() {
             uses reward-based, force-free methods; programs built on dominance or aversive
             techniques don&apos;t make our shortlist.
           </p>
-          <EditorialBanner src={pageArtwork.training} />
         </header>
+        <EditorialBanner src={pageArtwork.training} />
 
         <div className="mt-12">
           {failed ? (

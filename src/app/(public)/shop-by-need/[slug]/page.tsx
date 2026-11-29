@@ -98,8 +98,8 @@ export default async function NeedDetailPage({ params }: { params: Params }) {
             <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
               {editorial?.intro ?? need.description}
             </p>
-          <EditorialBanner src={needArtwork(slug)} />
         </header>
+        <EditorialBanner src={needArtwork(slug)} />
 
           {/* Relevant considerations */}
           {editorial && editorial.considerations.length > 0 && (

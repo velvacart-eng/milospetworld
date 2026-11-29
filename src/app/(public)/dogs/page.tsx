@@ -70,14 +70,14 @@ export default async function DogsPage() {
         <div className="absolute inset-0">
           {/* eslint-disable-next-line @next/next/no-img-element -- local brand asset */}
           <img
-            src={brandAssets.heroDog}
+            src={brandAssets.heroImage}
             alt=""
             aria-hidden
-            className="size-full object-cover object-[70%_center]"
+            className="size-full object-cover object-[65%_center]"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-cream via-cream/85 to-cream/20" />
         </div>
-        <Container className="relative py-14 sm:py-20">
+        <Container className="relative flex min-h-[20rem] items-center py-14 sm:min-h-[28rem] sm:py-20">
           <header className="max-w-xl">
             <p className="text-sm font-bold uppercase tracking-[0.18em] text-primary">Dogs</p>
             <Heading level={1} className="mt-2">

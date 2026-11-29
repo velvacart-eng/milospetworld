@@ -98,8 +98,8 @@ export default async function ComparePage() {
             per-product verdicts, and the reasoning behind each call. We compare
             only products we&apos;ve assessed ourselves.
           </p>
-          <EditorialBanner src={pageArtwork.compare} />
         </header>
+        <EditorialBanner src={pageArtwork.compare} />
 
         <div className="mt-12">
           {failed ? (

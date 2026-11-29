@@ -125,9 +125,9 @@ export default async function BreedPage({ params }: { params: Params }) {
             ]}
             className="mb-8"
           />
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <div className="grid gap-8">
             <div className="overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-card)]">
-              <BreedArt slug={breed.slug} name={breed.name} className="aspect-[5/3] w-full" />
+              <BreedArt slug={breed.slug} name={breed.name} sizes="(min-width: 1344px) 1280px, 100vw" className="aspect-[3/2] w-full sm:aspect-[2/1]" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
