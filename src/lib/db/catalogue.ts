@@ -675,6 +675,19 @@ export async function listProductAttributes(db: DbClient, productId: string) {
   return (data ?? []) as ProductAttribute[];
 }
 
+export type ProductFeature =
+  Database["public"]["Views"]["public_product_features"]["Row"];
+
+export async function listProductFeatures(db: DbClient, productId: string) {
+  const { data, error } = await db
+    .from("public_product_features")
+    .select("*")
+    .eq("product_id", productId)
+    .order("feature_key");
+  if (error) throw error;
+  return (data ?? []) as ProductFeature[];
+}
+
 export async function listProductNeeds(db: DbClient, productId: string) {
   const { data, error } = await db
     .from("public_product_needs")
@@ -708,7 +721,7 @@ export async function listRelatedProducts(
   const { data, error } = await db
     .from("public_product_catalog")
     .select(
-      "id,slug,name,product_type,short_description,primary_category_name,brand_name,last_reviewed_at,editorial_score,image_bucket,image_path,image_alt",
+      "id,slug,name,product_type,short_description,primary_category_id,primary_category_name,brand_id,brand_name,last_reviewed_at,editorial_score,image_bucket,image_path,image_alt",
     )
     .neq("id", product.id ?? "")
     .order("last_reviewed_at", { ascending: false, nullsFirst: false })

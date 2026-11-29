@@ -19,16 +19,18 @@ import {
   listProductVariants,
   listProductMedia,
   listProductAttributes,
+  listProductFeatures,
   listProductNeeds,
   listRelatedProducts,
   listActiveMarkets,
   listContentForProduct,
   winningOfferForMarket,
   type PriceInfo,
+  type ProductFeature,
 } from "@/lib/db/catalogue";
 import { publicStorageUrl } from "@/lib/media";
 import { absoluteUrl, pageMetadata } from "@/lib/seo";
-import { Ruler } from "lucide-react";
+import { Check, ExternalLink, Ruler } from "lucide-react";
 import { ProductArtwork } from "@/components/products/product-artwork";
 
 type Params = Promise<{ slug: string }>;
@@ -91,6 +93,26 @@ function variantLabel(v: {
   );
 }
 
+function featureLabel(key: string): string {
+  return key.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+function featureValue(f: ProductFeature): string | null {
+  if (f.value_boolean !== null) return f.value_boolean ? "Yes" : "No";
+  return (
+    f.value_text ??
+    f.value_enum ??
+    (f.value_number !== null ? String(f.value_number) : null)
+  );
+}
+
+function formatPrice(amount: number, currency: string): string {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency,
+  }).format(amount / 100);
+}
+
 export default async function ProductDetailPage({ params }: { params: Params }) {
   const { slug } = await params;
   if (!isSupabaseConfigured()) notFound();
@@ -100,11 +122,12 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
   const product = await getCatalogueProduct(db, slug);
   if (!product) notFound();
 
-  const [variants, media, attributes, needs, offers, related, markets, content, assessment] =
+  const [variants, media, attributes, features, needs, offers, related, markets, content, assessment] =
     await Promise.all([
       listProductVariants(db, product.id ?? ""),
       listProductMedia(db, product.id ?? ""),
       listProductAttributes(db, product.id ?? ""),
+      listProductFeatures(db, product.id ?? ""),
       listProductNeeds(db, product.id ?? ""),
       listPublicOffersForProduct(db, product.id ?? ""),
       listRelatedProducts(db, product),
@@ -135,6 +158,9 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
     return url && !url.includes("/editorial/covers/") ? [{ ...item, url }] : [];
   });
   const heroImage = gallery[0];
+  const featureRows = features
+    .map((f) => ({ f, value: featureValue(f) }))
+    .filter((x): x is { f: ProductFeature; value: string } => x.value !== null);
 
   const crumbs = [
     { name: "Home", url: absoluteUrl("/") },
@@ -241,18 +267,136 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
                 </div>
               )}
             </div>
+          </div>
 
-            {/* Summary */}
-            <div>
+          <div className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(300px,360px)]">
+            {/* ===== Main column ===== */}
+            <div className="min-w-0 space-y-14">
+              {/* Description */}
+              {(product.summary || product.description) && (
+                <div>
+                  <Heading level={2}>About this product</Heading>
+                  {product.summary && (
+                    <p className="mt-4 text-lg leading-relaxed text-charcoal/90">{product.summary}</p>
+                  )}
+                  {product.description && (
+                    <p className="mt-4 whitespace-pre-line leading-relaxed text-muted-foreground">
+                      {product.description}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {/* Key features */}
+              {featureRows.length > 0 && (
+                <div>
+                  <Heading level={2}>Key features</Heading>
+                  <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                    {featureRows.map(({ f, value }) => (
+                      <div
+                        key={f.id}
+                        className="flex items-start gap-3 rounded-[var(--radius-card)] border border-border bg-white p-4"
+                      >
+                        <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
+                          <Check className="size-3.5" aria-hidden />
+                        </span>
+                        <div>
+                          <p className="text-sm font-semibold text-charcoal">
+                            {featureLabel(f.feature_key ?? "")}
+                          </p>
+                          <p className="mt-0.5 text-sm text-muted-foreground">{value}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="mt-3 text-xs text-muted-foreground">
+                    Features as described by the manufacturer or our research — see the
+                    assessment for our evaluation.
+                  </p>
+                </div>
+              )}
+
+              {/* Specifications */}
+              {attributes.length > 0 && (
+                <div>
+                  <Heading level={2}>Specifications</Heading>
+                  <dl className="mt-5 divide-y divide-border rounded-[var(--radius-card)] border border-border bg-white">
+                    {attributes.map((a) => {
+                      const value = attrDisplay(a);
+                      if (!value) return null;
+                      return (
+                        <div key={a.id} className="flex justify-between gap-6 px-5 py-3 text-sm">
+                          <dt className="text-muted-foreground">{a.attribute_name}</dt>
+                          <dd className="text-right font-medium text-charcoal">{value}</dd>
+                        </div>
+                      );
+                    })}
+                  </dl>
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Only verified specifications are shown.
+                  </p>
+                </div>
+              )}
+
+              {/* Variants */}
+              {variants.length > 0 && (
+                <div>
+                  <Heading level={2}>Variants</Heading>
+                  <ul className="mt-5 space-y-2">
+                    {variants.map((v) => (
+                      <li
+                        key={v.id}
+                        className="flex items-center gap-3 rounded-[var(--radius-card)] border border-border bg-white px-5 py-3 text-sm text-charcoal"
+                      >
+                        <Ruler className="size-4 shrink-0 text-primary" aria-hidden />
+                        <span className="font-medium">{variantLabel(v)}</span>
+                        {v.pack_quantity !== null && v.pack_quantity > 1 && (
+                          <span className="text-muted-foreground">· pack of {v.pack_quantity}</span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Related editorial content */}
+              {content.length > 0 && (
+                <div>
+                  <Heading level={2}>Related reading</Heading>
+                  <ul className="mt-5 space-y-3">
+                    {content.map((c) => (
+                      <li key={c.href}>
+                        <Link
+                          href={c.href!}
+                          className="group block rounded-[var(--radius-card)] border border-border bg-white p-5 transition-shadow hover:shadow-[var(--shadow-popover)]"
+                        >
+                          <span className="text-xs font-bold uppercase tracking-wide text-primary">
+                            {c.kind?.replace(/_/g, " ")}
+                          </span>
+                          <span className="mt-1 block font-bold text-charcoal group-hover:text-primary">
+                            {c.title}
+                          </span>
+                          {c.excerpt && (
+                            <span className="mt-1 block text-sm text-muted-foreground">
+                              {c.excerpt}
+                            </span>
+                          )}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+
+            {/* ===== Sidebar ===== */}
+            <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
               {/* Verified price — displayable offers only */}
-              {primaryPrice && (
-                <div className="mt-6 rounded-[var(--radius-card)] border border-border bg-white p-5">
+              {primaryPrice ? (
+                <div className="rounded-[var(--radius-card)] border border-border bg-white p-5 shadow-[var(--shadow-card)]">
                   <p className="text-sm text-muted-foreground">From</p>
                   <p className="mt-1 text-2xl font-extrabold text-charcoal">
-                    {new Intl.NumberFormat("en-US", {
-                      style: "currency",
-                      currency: primaryPrice.currency,
-                    }).format(primaryPrice.amount / 100)}
+                    {formatPrice(primaryPrice.amount, primaryPrice.currency)}
                     {primaryPrice.merchant && (
                       <span className="ml-2 text-base font-semibold text-muted-foreground">
                         at {primaryPrice.merchant}
@@ -266,10 +410,73 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
                     .
                   </p>
                 </div>
+              ) : product.official_url ? (
+                <div className="rounded-[var(--radius-card)] border border-border bg-white p-5 shadow-[var(--shadow-card)]">
+                  <p className="text-sm font-semibold text-charcoal">Check price at source</p>
+                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                    We only show prices our team has verified with the merchant. Until then,
+                    check the manufacturer&apos;s page for current pricing.
+                  </p>
+                  <a
+                    href={product.official_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-primary-dark"
+                  >
+                    Visit official site <ExternalLink className="size-3.5" aria-hidden />
+                  </a>
+                </div>
+              ) : null}
+
+              {/* Availability by market */}
+              {displayOffers.length > 0 && (
+                <div className="rounded-[var(--radius-card)] border border-border bg-white p-5">
+                  <h2 className="text-sm font-bold uppercase tracking-wide text-primary">
+                    Availability
+                  </h2>
+                  <ul className="mt-3 space-y-2">
+                    {displayOffers.slice(0, 6).map((o) => (
+                      <li
+                        key={o.id}
+                        className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-2 text-sm last:border-0 last:pb-0"
+                      >
+                        <span className="font-medium text-charcoal">
+                          {o.merchant_name ?? "Partner merchant"}
+                          {o.market_code && (
+                            <span className="ml-2 text-xs text-muted-foreground">
+                              {marketNames.get(o.market_code) ?? o.market_code}
+                            </span>
+                          )}
+                        </span>
+                        <span className="flex items-center gap-2 text-muted-foreground">
+                          <span className="text-xs">
+                            {o.price_amount_minor !== null &&
+                              formatPrice(o.price_amount_minor, o.price_currency ?? o.market_currency ?? "USD")}
+                            {o.availability ? ` · ${o.availability}` : ""}
+                          </span>
+                          {o.affiliate_url ? (
+                            <a
+                              href={`/go/${o.id}?src=${encodeURIComponent(`/products/${slug}`)}&cta=offer-${displayOffers.indexOf(o)}`}
+                              target="_blank"
+                              rel="sponsored noopener noreferrer"
+                              className="rounded-full bg-primary px-3 py-1 text-xs font-bold text-white transition-colors hover:bg-primary-dark"
+                            >
+                              View deal
+                            </a>
+                          ) : (
+                            <span className="rounded-full border border-border px-3 py-1 text-xs font-semibold">
+                              Link pending
+                            </span>
+                          )}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
 
               {/* Editorial assessment */}
-              <div className="mt-6 rounded-[var(--radius-card)] border border-border bg-soft-green p-5">
+              <div className="rounded-[var(--radius-card)] border border-border bg-soft-green p-5">
                 <h2 className="text-sm font-bold uppercase tracking-wide text-primary">
                   Editorial assessment
                 </h2>
@@ -297,18 +504,6 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
                       </dd>
                     </div>
                   )}
-                  {product.editorial_score_at && (
-                    <div className="flex justify-between gap-4">
-                      <dt className="text-muted-foreground">Score assessed</dt>
-                      <dd className="font-semibold text-charcoal">
-                        {new Date(product.editorial_score_at).toLocaleDateString("en-US", {
-                          year: "numeric",
-                          month: "long",
-                          day: "numeric",
-                        })}
-                      </dd>
-                    </div>
-                  )}
                 </dl>
               </div>
 
@@ -320,11 +515,9 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
                 />
               )}
 
-              {hasAffiliate && <AffiliateDisclosure className="mt-6" />}
-
               {/* Needs this product suits */}
               {needs.length > 0 && (
-                <div className="mt-6">
+                <div>
                   <h2 className="text-sm font-bold uppercase tracking-wide text-primary">
                     Suits these needs
                   </h2>
@@ -341,143 +534,10 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
                   </div>
                 </div>
               )}
-            </div>
+
+              {hasAffiliate && <AffiliateDisclosure />}
+            </aside>
           </div>
-
-          {/* Description */}
-          {(product.summary || product.description) && (
-            <div className="mt-14 max-w-3xl">
-              <Heading level={2}>About this product</Heading>
-              {product.summary && (
-                <p className="mt-4 text-lg leading-relaxed text-charcoal/90">{product.summary}</p>
-              )}
-              {product.description && (
-                <p className="mt-4 whitespace-pre-line leading-relaxed text-muted-foreground">
-                  {product.description}
-                </p>
-              )}
-            </div>
-          )}
-
-          {/* Specifications */}
-          {attributes.length > 0 && (
-            <div className="mt-14 max-w-3xl">
-              <Heading level={2}>Specifications</Heading>
-              <dl className="mt-5 divide-y divide-border rounded-[var(--radius-card)] border border-border bg-white">
-                {attributes.map((a) => {
-                  const value = attrDisplay(a);
-                  if (!value) return null;
-                  return (
-                    <div key={a.id} className="flex justify-between gap-6 px-5 py-3 text-sm">
-                      <dt className="text-muted-foreground">{a.attribute_name}</dt>
-                      <dd className="text-right font-medium text-charcoal">{value}</dd>
-                    </div>
-                  );
-                })}
-              </dl>
-              <p className="mt-2 text-xs text-muted-foreground">
-                Only verified specifications are shown.
-              </p>
-            </div>
-          )}
-
-          {/* Variants */}
-          {variants.length > 0 && (
-            <div className="mt-14 max-w-3xl">
-              <Heading level={2}>Variants</Heading>
-              <ul className="mt-5 space-y-2">
-                {variants.map((v) => (
-                  <li
-                    key={v.id}
-                    className="flex items-center gap-3 rounded-[var(--radius-card)] border border-border bg-white px-5 py-3 text-sm text-charcoal"
-                  >
-                    <Ruler className="size-4 shrink-0 text-primary" aria-hidden />
-                    <span className="font-medium">{variantLabel(v)}</span>
-                    {v.pack_quantity !== null && v.pack_quantity > 1 && (
-                      <span className="text-muted-foreground">· pack of {v.pack_quantity}</span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {/* Availability by market */}
-          {displayOffers.length > 0 && (
-            <div className="mt-14 max-w-3xl">
-              <Heading level={2}>Availability</Heading>
-              <ul className="mt-5 space-y-2">
-                {displayOffers.slice(0, 8).map((o) => (
-                  <li
-                    key={o.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-card)] border border-border bg-white px-5 py-3 text-sm"
-                  >
-                    <span className="font-medium text-charcoal">
-                      {o.merchant_name ?? "Partner merchant"}
-                      {o.market_code && (
-                        <span className="ml-2 text-muted-foreground">
-                          {marketNames.get(o.market_code) ?? o.market_code}
-                        </span>
-                      )}
-                    </span>
-                    <span className="flex items-center gap-3 text-muted-foreground">
-                      <span>
-                        {o.price_amount_minor !== null &&
-                          `${new Intl.NumberFormat("en-US", {
-                            style: "currency",
-                            currency: o.price_currency ?? o.market_currency ?? "USD",
-                          }).format(o.price_amount_minor / 100)}`}
-                        {o.availability ? ` · ${o.availability}` : ""}
-                      </span>
-                      {o.affiliate_url ? (
-                        <a
-                          href={`/go/${o.id}?src=${encodeURIComponent(`/products/${slug}`)}&cta=offer-${displayOffers.indexOf(o)}`}
-                          target="_blank"
-                          rel="sponsored noopener noreferrer"
-                          className="rounded-full bg-primary px-3 py-1 text-xs font-bold text-white transition-colors hover:bg-primary-dark"
-                        >
-                          View deal
-                        </a>
-                      ) : (
-                        <span className="rounded-full border border-border px-3 py-1 text-xs font-semibold">
-                          Affiliate link pending
-                        </span>
-                      )}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {/* Related editorial content */}
-          {content.length > 0 && (
-            <div className="mt-14 max-w-3xl">
-              <Heading level={2}>Related reading</Heading>
-              <ul className="mt-5 space-y-3">
-                {content.map((c) => (
-                  <li key={c.href}>
-                    <Link
-                      href={c.href!}
-                      className="group block rounded-[var(--radius-card)] border border-border bg-white p-5 transition-shadow hover:shadow-[var(--shadow-popover)]"
-                    >
-                      <span className="text-xs font-bold uppercase tracking-wide text-primary">
-                        {c.kind?.replace(/_/g, " ")}
-                      </span>
-                      <span className="mt-1 block font-bold text-charcoal group-hover:text-primary">
-                        {c.title}
-                      </span>
-                      {c.excerpt && (
-                        <span className="mt-1 block text-sm text-muted-foreground">
-                          {c.excerpt}
-                        </span>
-                      )}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
         </Container>
       </Section>
 

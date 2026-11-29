@@ -3072,6 +3072,7 @@ export interface Database {
       image_path: string | null;
       image_alt: string | null;
       search_vector: unknown | null;
+      official_url: string | null;
         };
         Relationships: [];
       };
@@ -3107,6 +3108,19 @@ export interface Database {
       alt_text: string | null;
       attribution: string | null;
       sort_order: number | null;
+        };
+        Relationships: [];
+      };
+      public_product_features: {
+        Row: {
+      id: string | null;
+      product_id: string | null;
+      feature_key: string | null;
+      value_type: string | null;
+      value_boolean: boolean | null;
+      value_text: string | null;
+      value_number: number | null;
+      value_enum: string | null;
         };
         Relationships: [];
       };
