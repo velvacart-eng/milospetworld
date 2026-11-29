@@ -688,6 +688,22 @@ export async function listProductFeatures(db: DbClient, productId: string) {
   return (data ?? []) as ProductFeature[];
 }
 
+export type VerifiedPrice =
+  Database["public"]["Views"]["public_product_verified_prices"]["Row"];
+
+export async function getVerifiedPrice(
+  db: DbClient,
+  productId: string,
+): Promise<VerifiedPrice | null> {
+  const { data, error } = await db
+    .from("public_product_verified_prices")
+    .select("*")
+    .eq("product_id", productId)
+    .maybeSingle();
+  if (error) throw error;
+  return (data as VerifiedPrice | null) ?? null;
+}
+
 export async function listProductNeeds(db: DbClient, productId: string) {
   const { data, error } = await db
     .from("public_product_needs")

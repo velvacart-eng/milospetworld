@@ -3124,6 +3124,17 @@ export interface Database {
         };
         Relationships: [];
       };
+      public_product_verified_prices: {
+        Row: {
+      product_id: string | null;
+      price_amount_minor: number | null;
+      price_currency: string | null;
+      merchant_name: string | null;
+      last_verified_at: string | null;
+      verification_source: string | null;
+        };
+        Relationships: [];
+      };
       public_product_needs: {
         Row: {
       product_id: string | null;

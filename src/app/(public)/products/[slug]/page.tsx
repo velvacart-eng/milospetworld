@@ -21,6 +21,7 @@ import {
   listProductAttributes,
   listProductFeatures,
   listProductNeeds,
+  getVerifiedPrice,
   listRelatedProducts,
   listActiveMarkets,
   listContentForProduct,
@@ -122,7 +123,7 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
   const product = await getCatalogueProduct(db, slug);
   if (!product) notFound();
 
-  const [variants, media, attributes, features, needs, offers, related, markets, content, assessment] =
+  const [variants, media, attributes, features, needs, offers, related, markets, content, assessment, verifiedPrice] =
     await Promise.all([
       listProductVariants(db, product.id ?? ""),
       listProductMedia(db, product.id ?? ""),
@@ -134,6 +135,7 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
       listActiveMarkets(db),
       listContentForProduct(db, product.id ?? ""),
       product.id ? getPublicAssessmentForProduct(db, product.id) : Promise.resolve(null),
+      product.id ? getVerifiedPrice(db, product.id) : Promise.resolve(null),
     ]);
 
   const marketNames = new Map(markets.map((m) => [m.code, m.name]));
@@ -409,6 +411,33 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
                       ` on ${new Date(priceOffer.last_verified_at).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}`}
                     .
                   </p>
+                </div>
+              ) : verifiedPrice?.price_amount_minor != null ? (
+                <div className="rounded-[var(--radius-card)] border border-border bg-white p-5 shadow-[var(--shadow-card)]">
+                  <p className="text-sm text-muted-foreground">
+                    {verifiedPrice.merchant_name ? `At ${verifiedPrice.merchant_name}` : "Verified price"}
+                  </p>
+                  <p className="mt-1 text-2xl font-extrabold text-charcoal">
+                    {formatPrice(
+                      verifiedPrice.price_amount_minor,
+                      verifiedPrice.price_currency ?? "USD",
+                    )}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Verified {verifiedPrice.last_verified_at &&
+                      `on ${new Date(verifiedPrice.last_verified_at).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}`}
+                    {" — prices vary by size and seller."}
+                  </p>
+                  {product.official_url && (
+                    <a
+                      href={product.official_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-primary-dark"
+                    >
+                      Check price & buy <ExternalLink className="size-3.5" aria-hidden />
+                    </a>
+                  )}
                 </div>
               ) : product.official_url ? (
                 <div className="rounded-[var(--radius-card)] border border-border bg-white p-5 shadow-[var(--shadow-card)]">
