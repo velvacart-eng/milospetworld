@@ -9,16 +9,67 @@ const initial: AuthFormState = {};
 export function ResetPasswordForm() {
   const [state, formAction, pending] = useActionState(resetPasswordAction, initial);
   const [sessionMissing, setSessionMissing] = useState(false);
+  const [checking, setChecking] = useState(true);
 
-  // If the recovery session is absent (expired/used link), tell the user
-  // immediately instead of letting them fill the form first.
+  // Establish the recovery session. Handles both link styles Supabase can
+  // send: ?code= (PKCE — exchanged automatically by the SSR/middleware
+  // session) and ?token_hash=&type=recovery (needs an explicit verifyOtp).
   useEffect(() => {
     const supabase = createClient();
-    if (!supabase) return;
-    supabase.auth.getUser().then(({ data }) => {
-      if (!data.user) setSessionMissing(true);
-    });
+    if (!supabase) {
+      setChecking(false);
+      return;
+    }
+    const client = supabase;
+
+    let cancelled = false;
+
+    async function establishSession() {
+      const params = new URLSearchParams(window.location.search);
+      const tokenHash = params.get("token_hash");
+      const type = params.get("type");
+
+      if (tokenHash && type) {
+        const { error } = await client.auth.verifyOtp({
+          token_hash: tokenHash,
+          type: type as "recovery" | "email" | "invite" | "magiclink" | "signup",
+        });
+        if (cancelled) return;
+        if (error) {
+          setSessionMissing(true);
+          setChecking(false);
+          return;
+        }
+        // Clean the URL so a refresh doesn't re-verify a consumed token.
+        window.history.replaceState(null, "", window.location.pathname);
+      }
+
+      // The PKCE ?code= exchange happens server-side in middleware; give it
+      // a beat, then check for a user — retry once if it isn't there yet.
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const { data } = await client.auth.getUser();
+        if (cancelled) return;
+        if (data.user) {
+          setChecking(false);
+          return;
+        }
+        await new Promise((r) => setTimeout(r, 700 * (attempt + 1)));
+      }
+      if (!cancelled) {
+        setSessionMissing(true);
+        setChecking(false);
+      }
+    }
+
+    establishSession();
+    return () => {
+      cancelled = true;
+    };
   }, []);
+
+  if (checking) {
+    return <p className="mt-6 text-sm text-stone-500">Verifying your reset link…</p>;
+  }
 
   if (sessionMissing) {
     return (
