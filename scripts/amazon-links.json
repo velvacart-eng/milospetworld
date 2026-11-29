@@ -1,6 +1,6 @@
 {
   "_comment": "Map product slugs to Amazon URLs or bare ASINs. Script: scripts/update-amazon-links.mjs. Tag milospetworld-20 is appended automatically if missing.",
-  "kong-classic-dog-toy": "",
+  "kong-classic-dog-toy": "https://www.amazon.com/dp/B0F7KCRV4M",
   "outward-hound-hide-a-squirrel": "",
   "chuckit-ultra-ball": "",
   "outward-hound-fun-feeder-slo-bowl": "",

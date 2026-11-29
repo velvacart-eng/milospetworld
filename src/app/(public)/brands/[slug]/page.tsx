@@ -14,6 +14,7 @@ import { createPublicDbClient } from "@/lib/db/client";
 import { isSupabaseConfigured } from "@/lib/env";
 import { getBrandBySlug, listBrandProducts } from "@/lib/db/catalogue";
 import { absoluteUrl, breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
+import { amazonBrandUrl } from "@/config/amazon-stores";
 import { ExternalLink } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -71,6 +72,7 @@ export default async function BrandDetailPage({
   const data = await loadBrand(slug, page);
   if (!data) notFound();
   const { brand, products } = data;
+  const amazonUrl = amazonBrandUrl(slug, brand.name);
 
   const crumbs = [
     { name: "Home", url: absoluteUrl("/") },
@@ -111,16 +113,28 @@ export default async function BrandDetailPage({
               review. Listing a brand here reflects our research coverage — it does not imply a
               partnership or endorsement.
             </p>
-            {brand.official_url && (
-              <a
-                href={brand.official_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
-              >
-                Visit official website <ExternalLink className="size-3.5" aria-hidden />
-              </a>
-            )}
+            <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+              {brand.official_url && (
+                <a
+                  href={brand.official_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+                >
+                  Visit official website <ExternalLink className="size-3.5" aria-hidden />
+                </a>
+              )}
+              {amazonUrl && (
+                <a
+                  href={amazonUrl}
+                  target="_blank"
+                  rel="sponsored noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3.5 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90"
+                >
+                  Shop {brand.name} on Amazon <ExternalLink className="size-3.5" aria-hidden />
+                </a>
+              )}
+            </div>
         </header>
         <EditorialBanner src={productIllustration(products.items[0]?.slug) ?? pageArtwork.brands} />
 
