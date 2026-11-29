@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { EditorialBanner } from "@/components/content/editorial-banner";
-import { pageArtwork } from "@/config/editorial-art";
 import { publicStorageUrl } from "@/lib/media";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
@@ -97,7 +96,7 @@ export default async function DogProductFinderPage() {
             Personalized suggestions based on your dog&apos;s size, age, activity and what
             you&apos;re looking for — matched against products we&apos;ve actually reviewed.
           </p>
-          <EditorialBanner src={pageArtwork.finder} />
+          <EditorialBanner src="/graphics/banners/product-finder.webp" />
         </header>
         <div className="mt-10">
           <ProductFinder products={products} />

@@ -10,6 +10,7 @@ export const metadata: Metadata = trustMetadata(
 export default function EditorialPolicyPage() {
   return (
     <TrustPage
+      artwork="/graphics/pages/editorial-policy.webp"
       title="Editorial Policy"
       intro="This policy explains who writes our content, how it's reviewed, and the standards every assessment must meet before publication."
       eyebrow="Trust & transparency"

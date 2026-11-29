@@ -11,6 +11,7 @@ export const metadata: Metadata = trustMetadata(
 export default function AffiliateDisclosurePage() {
   return (
     <TrustPage
+      artwork="/graphics/pages/affiliate-disclosure.webp"
       title="Affiliate Disclosure"
       intro="Milo's Pet World is funded by affiliate commissions. This page explains exactly what that means — in plain language, with no fine-print surprises."
       eyebrow="Transparency"

@@ -9,6 +9,7 @@ export const metadata: Metadata = trustMetadata(
 export default function TermsPage() {
   return (
     <TrustPage
+      artwork="/graphics/pages/terms.webp"
       title="Terms of Service"
       intro="These terms govern your use of Milo's Pet World. By using the site you agree to them."
       eyebrow="Legal"

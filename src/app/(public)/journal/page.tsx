@@ -53,6 +53,7 @@ export default async function JournalPage() {
     return (
       <ComingSoonPage
         icon={Newspaper}
+          artwork={pageArtwork.journal}
         title="The Happy Pet Journal"
         description="Stories, research notes and practical dog care writing from the Milo's Pet World team. Launching soon."
       />

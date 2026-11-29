@@ -9,6 +9,7 @@ export const metadata: Metadata = trustMetadata(
 export default function PrivacyPolicyPage() {
   return (
     <TrustPage
+      artwork="/graphics/pages/privacy-policy.webp"
       title="Privacy Policy"
       intro="This policy explains what information Milo's Pet World collects, why, and the choices you have. It will be expanded as features launch."
       eyebrow="Legal"

@@ -23,6 +23,18 @@ const GUIDE_KINDS = ["buying_guide", "educational_guide", "customer_need_guide"]
 
 import { GUIDE_CONTEXT } from "@/config/guide-context";
 
+const infographicDescriptions: Record<string, string> = {
+  "best-automatic-pet-feeders": "Automatic feeders. Portion control, Set schedules, Easy cleaning.",
+  "best-dog-puzzle-toys-for-mental-stimulation": "Puzzle toys. Mental exercise, Slow eating, Durable build.",
+  "best-fetch-toys-for-dogs": "Fetch toys. Easy to throw, Built to last, Water friendly.",
+  "essential-dog-grooming-tools-for-home-use": "Grooming tools. Match the brush, Nail care, Go gentle.",
+  "essential-puppy-supplies-new-dog-owners": "Puppy essentials. Safe chews, Crate and bed, First-aid kit.",
+  "how-to-choose-a-comfortable-dog-bed": "Comfortable beds. Measure your dog, Supportive foam, Washable cover.",
+  "how-to-choose-a-no-pull-dog-harness": "No-pull harnesses. Front clip option, Padded fit, Reflective trim.",
+  "how-to-choose-an-online-dog-training-program": "Online training. Clear curriculum, Reward-based, Refund policy.",
+  "how-to-choose-the-right-dog-harness": "Choosing a harness. Measure first, Check clip points, Adjustable fit.",
+};
+
 type Params = Promise<{ slug: string }>;
 
 async function load(slug: string) {
@@ -63,6 +75,15 @@ export default async function GuidePage({ params }: { params: Params }) {
         />
         <div className="mb-8"><EditorialBanner src={guideCover(slug)} /></div>
         <ContentArticle content={content} />
+        {infographicDescriptions[slug] && (
+          <Image
+            src={`/graphics/infographics/${slug}.webp`}
+            alt={infographicDescriptions[slug]}
+            width={1200}
+            height={800}
+            className="mx-auto mt-8 h-auto w-full max-w-3xl rounded-[var(--radius-card)]"
+          />
+        )}
         {ctx && (
           <nav
             aria-label="Keep exploring"

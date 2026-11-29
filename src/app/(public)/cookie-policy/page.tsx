@@ -9,6 +9,7 @@ export const metadata: Metadata = trustMetadata(
 export default function CookiePolicyPage() {
   return (
     <TrustPage
+      artwork="/graphics/pages/cookie-policy.webp"
       title="Cookie Policy"
       intro="Cookies help the site work and help us understand how it's used. This page lists what we use and why."
       eyebrow="Legal"

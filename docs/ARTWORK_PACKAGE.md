@@ -2,13 +2,11 @@
 
 This package contains the complete original editorial artwork set for
 milospetworld.com, plus the integration code that places it. Base revision:
-`8e655c5` (post Sprint 04). All artwork is original flat editorial illustration
-in the site palette (`#245c46` primary green, `#e7a936` honey, `#fff8ec` cream,
-`#26332e` charcoal) — no licensed photography, no product lookalikes.
+`8e655c5` (post Sprint 04). Product artwork includes original editorial scenes of equipment and training activities. Generated images illustrate the subject of a listing and are labeled in the interface.
 
 ## Package contents
 
-- `public/graphics/**` — 211 assets (WebP; 27 legacy SVG covers retained)
+- `public/graphics/**` — 216 assets (WebP; 27 legacy SVG covers retained)
 - `artwork-inventory.csv` — exact repo path, public URL, bytes, SHA-256 per file
 - `docs/ARTWORK_IMPLEMENTATION.md` — upstream integration notes
 - `src/`, `tests/` — integration code (already merged on branch
@@ -42,7 +40,7 @@ All public URLs start at `/graphics/` (files live under `public/graphics/`).
 4. **Publication gates stay.** Draft products/assessments stay invisible —
    artwork does not bypass `public_*` views or workflow status.
 5. **Keep approved brand art.** Homepage hero and Meet Milo artwork are
-   unchanged; policy pages keep the small paw mark.
+   unchanged. Each policy page also has subject-specific artwork.
 6. **Alt text.** Decorative banners use `alt=""`; informative illustrations
    carry descriptive alt text. Do not re-add redundant alt on decorative slots.
 7. **Filenames/casing are exact** — see `artwork-inventory.csv`.
