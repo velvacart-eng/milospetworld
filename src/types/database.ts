@@ -1466,6 +1466,7 @@ export interface Database {
       magnet_slug: string;
       source_page: string | null;
       created_at: string;
+      followup_sent_at: string | null;
         };
         Insert: {
       id?: string;
@@ -1473,6 +1474,7 @@ export interface Database {
       magnet_slug: string;
       source_page?: string | null;
       created_at?: string;
+      followup_sent_at?: string | null;
         };
         Update: {
       id?: string | null;
@@ -1480,6 +1482,7 @@ export interface Database {
       magnet_slug?: string | null;
       source_page?: string | null;
       created_at?: string | null;
+      followup_sent_at?: string | null;
         };
         Relationships: [];
       };

@@ -69,6 +69,52 @@ function markdownToHtml(md: string): string {
   return out.join("\n");
 }
 
+interface EmailParams {
+  to: string;
+  subject: string;
+  html: string;
+}
+
+/** Core Resend send. Returns true on success, never throws. */
+async function sendEmail({ to, subject, html }: EmailParams): Promise<boolean> {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) return false;
+  const from =
+    process.env.EMAIL_FROM ??
+    `Milo's Pet World <contact@${new URL(siteConfig.url).hostname}>`;
+
+  try {
+    const res = await fetch(RESEND_ENDPOINT, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ from, to: [to], subject, html }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+function emailShell(inner: string): string {
+  return `<!doctype html>
+<html><body style="margin:0;padding:0;background:#fafaf9;font-family:Georgia,'Times New Roman',serif">
+  <div style="max-width:600px;margin:0 auto;padding:32px 20px">
+    <div style="background:#fff;border:1px solid #e7e5e4;border-radius:12px;padding:32px">
+      <p style="margin:0 0 20px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#047857;font-family:Arial,sans-serif">Milo's Pet World</p>
+      ${inner}
+      <p style="margin:28px 0 0;padding-top:20px;border-top:1px solid #e7e5e4;font-family:Arial,sans-serif;font-size:13px;color:#78716c">
+        You're receiving this because you subscribed at milospetworld.com.
+        <a href="${siteConfig.url}/free" style="color:#047857">Manage guides</a> ·
+        <a href="${siteConfig.url}/contact" style="color:#047857">Contact us</a>
+      </p>
+    </div>
+  </div>
+</body></html>`;
+}
+
 export interface SendGuideEmailParams {
   to: string;
   magnetSlug: string;
@@ -79,46 +125,47 @@ export interface SendGuideEmailParams {
  * Never throws — callers should treat email delivery as best-effort.
  */
 export async function sendGuideEmail({ to, magnetSlug }: SendGuideEmailParams): Promise<boolean> {
-  const apiKey = process.env.RESEND_API_KEY;
   const magnet = LEAD_MAGNETS.find((m) => m.slug === magnetSlug);
-  if (!apiKey || !magnet) return false;
+  if (!magnet) return false;
 
   const guideUrl = `${siteConfig.url}/free/${magnet.slug}`;
-  const from = process.env.EMAIL_FROM ?? `Milo's Pet World <guides@${new URL(siteConfig.url).hostname}>`;
-
-  const html = `<!doctype html>
-<html><body style="margin:0;padding:0;background:#fafaf9;font-family:Georgia,'Times New Roman',serif">
-  <div style="max-width:600px;margin:0 auto;padding:32px 20px">
-    <div style="background:#fff;border:1px solid #e7e5e4;border-radius:12px;padding:32px">
-      <p style="margin:0 0 4px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#047857;font-family:Arial,sans-serif">Milo's Pet World</p>
+  const inner = `
       <h1 style="margin:0 0 8px;font-size:24px;color:#1c1917">${escapeHtml(magnet.title)}</h1>
       <p style="margin:0 0 20px;color:#57534e;font-family:Arial,sans-serif;font-size:15px">${escapeHtml(magnet.tagline)}</p>
       ${markdownToHtml(magnet.body)}
-      <p style="margin:28px 0 0;padding-top:20px;border-top:1px solid #e7e5e4;font-family:Arial,sans-serif;font-size:13px;color:#78716c">
+      <p style="margin:28px 0 0;font-family:Arial,sans-serif;font-size:13px;color:#78716c">
         This guide is also available to read or print at
         <a href="${guideUrl}" style="color:#047857">${guideUrl}</a>.
-        You're receiving this because you requested it on milospetworld.com.
-      </p>
-    </div>
-  </div>
-</body></html>`;
+      </p>`;
 
-  try {
-    const res = await fetch(RESEND_ENDPOINT, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from,
-        to: [to],
-        subject: `Your guide: ${magnet.title}`,
-        html,
-      }),
-    });
-    return res.ok;
-  } catch {
-    return false;
-  }
+  return sendEmail({
+    to,
+    subject: `Your guide: ${magnet.title}`,
+    html: emailShell(inner),
+  });
+}
+
+/** Day-3 follow-up: points subscribers at the remaining free guides + tools. */
+export async function sendFollowUpEmail(to: string): Promise<boolean> {
+  const freeUrl = `${siteConfig.url}/free`;
+  const toolsUrl = `${siteConfig.url}/tools`;
+  const inner = `
+      <h1 style="margin:0 0 8px;font-size:24px;color:#1c1917">How's your dog settling in?</h1>
+      <p style="margin:0 0 14px;line-height:1.6;font-family:Arial,sans-serif;font-size:15px;color:#44403c">
+        A few days with a new guide under your belt — here's a couple more free resources from Milo's Pet World while it's fresh.
+      </p>
+      <ul style="margin:0 0 20px;padding-left:22px;line-height:1.8;font-family:Arial,sans-serif;font-size:15px;color:#44403c">
+        <li><a href="${freeUrl}/dog-food-safety" style="color:#047857">Dog Food Safety Guide</a> — what's safe, what's toxic, what to do if they eat the wrong thing</li>
+        <li><a href="${freeUrl}/vet-visit-prep" style="color:#047857">Vet Visit Prep Kit</a> — walk in prepared and get more from every appointment</li>
+        <li><a href="${toolsUrl}/dog-age-calculator" style="color:#047857">Free tools</a> — dog age calculator, feeding calculator and body condition checker</li>
+      </ul>
+      <p style="margin:0;font-family:Arial,sans-serif;font-size:15px;color:#44403c">
+        All guides are free at <a href="${freeUrl}" style="color:#047857">${freeUrl}</a>.
+      </p>`;
+
+  return sendEmail({
+    to,
+    subject: "A few more free dog care resources from Milo's Pet World",
+    html: emailShell(inner),
+  });
 }
