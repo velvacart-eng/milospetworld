@@ -244,6 +244,11 @@ export function TrainingResources() {
               real-world use. Future training programs will pass our editorial and humane-training
               assessment before we ever mention them.
             </p>
+            <p className="mt-4 leading-relaxed text-muted-foreground">
+              Every recommendation links back to the underlying research — specifications,
+              independent studies and honest limitations — so you can see exactly why something made
+              our list, and when it probably shouldn&apos;t have.
+            </p>
             <ButtonLink href="/dogs/training" className="mt-6" variant="outline">
               Explore training gear <ArrowRight className="size-4" />
             </ButtonLink>

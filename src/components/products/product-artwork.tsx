@@ -35,7 +35,7 @@ export function ProductArtwork({
       // eslint-disable-next-line @next/next/no-img-element -- static sizes also work without an image optimization service
       <img
         src={productArt}
-        srcSet={`${thumbnail} 640w, ${productArt} 1254w`}
+        srcSet={`${thumbnail} 640w, ${productArt} 2508w`}
         sizes={sizes}
         alt=""
         loading="lazy"

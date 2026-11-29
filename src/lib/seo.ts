@@ -38,7 +38,7 @@ export function pageMetadata({
       type: "website",
     },
     twitter: {
-      card: "summary",
+      card: "summary_large_image",
       title: `${title} | ${siteConfig.name}`,
       description,
     },
@@ -83,5 +83,13 @@ export function websiteJsonLd() {
     name: siteConfig.name,
     url: siteConfig.url,
     description: siteConfig.description,
+    potentialAction: {
+      "@type": "SearchAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: `${siteConfig.url}/products?q={search_term_string}`,
+      },
+      "query-input": "required name=search_term_string",
+    },
   };
 }

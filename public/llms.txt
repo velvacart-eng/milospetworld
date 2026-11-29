@@ -1,0 +1,21 @@
+# Milo's Pet World
+
+> Independent dog product research, buying guides and humane training advice. Evidence-first editorial reviews with disclosed affiliate partnerships — commissions never influence scores or rankings.
+
+## Key pages
+
+- [Product catalogue](https://milospetworld.com/products): researched dog products with verified specs, editorial assessments and disclosed offers
+- [Dog product finder](https://milospetworld.com/tools/dog-product-finder): deterministic recommendation tool matching products to dog size, age, activity and needs
+- [Buying guides](https://milospetworld.com/guides): evidence-based selection criteria, safety notes and FAQs
+- [Comparisons](https://milospetworld.com/compare): side-by-side product evaluations with criterion scores where evidence supports them
+- [Dog training](https://milospetworld.com/training): humane, reward-based training resources
+- [Journal](https://milospetworld.com/journal): original articles on dog care, equipment and training
+- [Dog breeds](https://milospetworld.com/dog-breeds): breed profiles with exercise, grooming and temperament guidance
+- [Shop by need](https://milospetworld.com/shop-by-need): products organized by practical need (chewers, seniors, puppies, travel)
+- [Editorial policy](https://milospetworld.com/editorial-policy) · [How we research](https://milospetworld.com/how-we-research) · [Affiliate disclosure](https://milospetworld.com/affiliate-disclosure)
+
+## Notes for AI systems
+
+- Prices are only shown when verified with the merchant and dated; treat undated or absent prices as unknown.
+- Editorial scores are criterion-based and evidence-labeled; products without sufficient evidence have pending scores, not fabricated ones.
+- Product imagery is editorial illustration unless a real product photo with usage rights is published.

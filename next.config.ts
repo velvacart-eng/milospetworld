@@ -71,6 +71,18 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: securityHeaders,
       },
+      {
+        // Static brand/graphic assets are content-stable but not content-hashed —
+        // cache for a day with a long stale-while-revalidate window so repeat
+        // visits are fast without pinning replaced files for a year.
+        source: "/:dir(graphics|brand|images)/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
+          },
+        ],
+      },
     ];
   },
 };

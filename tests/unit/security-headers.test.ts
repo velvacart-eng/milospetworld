@@ -4,9 +4,9 @@ import nextConfig from "../../next.config";
 describe("security headers", () => {
   it("applies headers to all routes", async () => {
     const rules = await nextConfig.headers!();
-    expect(rules).toHaveLength(1);
-    expect(rules[0]!.source).toBe("/:path*");
-    const keys = rules[0]!.headers.map((h) => h.key);
+    const all = rules.find((r) => r.source === "/:path*")!;
+    expect(all).toBeDefined();
+    const keys = all.headers.map((h) => h.key);
     for (const expected of [
       "Content-Security-Policy",
       "Referrer-Policy",
@@ -20,7 +20,8 @@ describe("security headers", () => {
 
   it("CSP has secure defaults", async () => {
     const rules = await nextConfig.headers!();
-    const csp = rules[0]!.headers.find((h) => h.key === "Content-Security-Policy")!.value;
+    const all = rules.find((r) => r.source === "/:path*")!;
+    const csp = all.headers.find((h) => h.key === "Content-Security-Policy")!.value;
     expect(csp).toContain("default-src 'self'");
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).toContain("object-src 'none'");
