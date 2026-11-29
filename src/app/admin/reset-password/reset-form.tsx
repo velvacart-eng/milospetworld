@@ -30,10 +30,25 @@ export function ResetPasswordForm() {
 
     async function establishSession() {
       const params = new URLSearchParams(window.location.search);
+      const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+      const hashToken = hashParams.get("access_token");
+      const hashRefresh = hashParams.get("refresh_token");
       const tokenHash = params.get("token_hash");
       const type = params.get("type");
 
-      if (tokenHash && type) {
+      // Implicit-flow link: Supabase /auth/v1/verify redirects here with
+      // session tokens in the URL fragment (#access_token=...). The PKCE
+      // browser client ignores hash tokens, so establish the session manually.
+      if (hashToken && hashRefresh) {
+        const { error: sessionError } = await client.auth.setSession({
+          access_token: hashToken,
+          refresh_token: hashRefresh,
+        });
+        if (cancelled) return;
+        if (!sessionError) {
+          window.history.replaceState(null, "", window.location.pathname);
+        }
+      } else if (tokenHash && type) {
         const { error: otpError } = await client.auth.verifyOtp({
           token_hash: tokenHash,
           type: type as "recovery" | "email" | "invite" | "magiclink" | "signup",
