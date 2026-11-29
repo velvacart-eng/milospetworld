@@ -96,44 +96,70 @@ export default async function DogCategoryPage({
 
       {/* Category hero */}
       <section className="border-b border-border bg-gradient-to-b from-soft-green to-cream">
-        <Container className="py-12 sm:py-16">
+        <Container className="py-8 sm:py-10">
           <Breadcrumb
             items={[
               { label: "Home", href: "/" },
               { label: "Dogs", href: "/dogs" },
               { label: cat.name },
             ]}
+            className="mb-5"
           />
-          <div className="mt-6 grid gap-8">
-            <div className="max-w-3xl">
-              <Badge variant="soft" className="mb-4">
+          <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+            <div>
+              <Badge variant="soft" className="mb-3">
                 Dog category
               </Badge>
               <Heading level={1}>{cat.name}</Heading>
-              <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
+              <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-lg">
                 {cat.description}
               </p>
-              <div className="mt-6">
+              <div className="mt-5">
                 <ButtonLink href="/tools/dog-product-finder" variant="outline" size="sm">
                   Find the right products for your dog
                 </ButtonLink>
               </div>
             </div>
-              <div className="relative aspect-[3/2] w-full sm:aspect-[2/1] overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-card)]">
-                <Image
-                  src={categoryArtwork(cat.slug)}
-                  alt=""
-                  fill
-                  sizes="(min-width: 1200px) 1152px, 100vw"
-                  className="object-cover"
-                  preload
-                />
-              </div>
+            <div className="relative aspect-[2/1] w-full overflow-hidden rounded-[var(--radius-card)] shadow-[var(--shadow-card)]">
+              <Image
+                src={categoryArtwork(cat.slug)}
+                alt=""
+                fill
+                sizes="(min-width: 1200px) 640px, 100vw"
+                className="object-cover"
+                preload
+              />
+            </div>
           </div>
         </Container>
       </section>
 
-      <Section>
+      {/* Researched products in this category — primary content, shown first */}
+      {products && products.page.total > 0 && (
+        <Section className="pt-8 sm:pt-10">
+          <Container>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h2 className="text-2xl font-black tracking-[-0.015em] text-charcoal">
+                  Researched {cat.name.toLowerCase()} products
+                </h2>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  {products.page.total} {products.page.total === 1 ? "product has" : "products have"}{" "}
+                  passed our editorial and safety review.
+                </p>
+              </div>
+              <ButtonLink href={`/products?category=${cat.slug}`} variant="outline" size="sm">
+                Filter &amp; sort all
+              </ButtonLink>
+            </div>
+            <div className="mt-6">
+              <ProductGrid products={products.items} prices={products.prices} />
+            </div>
+          </Container>
+        </Section>
+      )}
+
+      <Section className="pt-0">
         <Container className="max-w-6xl">
           {content ? (
             <div className="space-y-12">
@@ -203,31 +229,6 @@ export default async function DogCategoryPage({
           )}
         </Container>
       </Section>
-
-      {/* Researched products in this category (SPEC-04 §10) */}
-      {products && products.page.total > 0 && (
-        <Section>
-          <Container>
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <h2 className="text-2xl font-black tracking-[-0.015em] text-charcoal">
-                  Researched {cat.name.toLowerCase()} products
-                </h2>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  {products.page.total} {products.page.total === 1 ? "product has" : "products have"}{" "}
-                  passed our editorial and safety review.
-                </p>
-              </div>
-              <ButtonLink href={`/products?category=${cat.slug}`} variant="outline" size="sm">
-                Filter &amp; sort all
-              </ButtonLink>
-            </div>
-            <div className="mt-8">
-              <ProductGrid products={products.items} prices={products.prices} />
-            </div>
-          </Container>
-        </Section>
-      )}
 
       {/* Brands with published products here */}
       {brands.length > 0 && (
