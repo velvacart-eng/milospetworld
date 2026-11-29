@@ -10,6 +10,7 @@ export function ResetPasswordForm() {
   const clientRef = useRef<SupabaseClient | null>(null);
   const [checking, setChecking] = useState(true);
   const [sessionMissing, setSessionMissing] = useState(false);
+  const [linkError, setLinkError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -33,7 +34,7 @@ export function ResetPasswordForm() {
       const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
       const hashToken = hashParams.get("access_token");
       const hashRefresh = hashParams.get("refresh_token");
-      const tokenHash = params.get("token_hash");
+      const tokenHash = params.get("token_hash") ?? params.get("token");
       const type = params.get("type");
 
       // Implicit-flow link: Supabase /auth/v1/verify redirects here with
@@ -54,13 +55,18 @@ export function ResetPasswordForm() {
           type: type as "recovery" | "email" | "invite" | "magiclink" | "signup",
         });
         if (cancelled) return;
+        // The browser client may have already auto-verified this token_hash on
+        // init (detectSessionInUrl), in which case our call fails as "already
+        // used" while a valid session exists — so don't bail here. Fall through
+        // to the getUser check; sessionMissing is only shown if no user is
+        // found after retries.
         if (otpError) {
-          setSessionMissing(true);
-          setChecking(false);
-          return;
+          console.warn("[reset-password] verifyOtp failed:", otpError);
+          setLinkError(otpError.message);
+        } else {
+          // Clean the URL so a refresh doesn't re-verify a consumed token.
+          window.history.replaceState(null, "", window.location.pathname);
         }
-        // Clean the URL so a refresh doesn't re-verify a consumed token.
-        window.history.replaceState(null, "", window.location.pathname);
       }
 
       // The PKCE ?code= exchange happens via the SSR session; give it a beat,
@@ -73,6 +79,13 @@ export function ResetPasswordForm() {
           return;
         }
         await new Promise((r) => setTimeout(r, 700 * (attempt + 1)));
+      }
+      // Last resort: a session may exist in storage even if getUser failed.
+      const { data: sessionData } = await client.auth.getSession();
+      if (cancelled) return;
+      if (sessionData.session) {
+        setChecking(false);
+        return;
       }
       if (!cancelled) {
         setSessionMissing(true);
@@ -129,7 +142,9 @@ export function ResetPasswordForm() {
   if (sessionMissing) {
     return (
       <p className="mt-6 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800" role="alert">
-        This reset link is invalid, expired or already used. Request a new one from the{" "}
+        This reset link is invalid, expired or already used.
+        {linkError ? ` (${linkError})` : ""}{" "}
+        Request a new one from the{" "}
         <a href="/admin/forgot-password" className="font-semibold underline">forgot password</a> page.
       </p>
     );
