@@ -75,6 +75,8 @@ export function Footer() {
               { label: "Shop by Need", href: "/shop-by-need" },
               { label: "Dog Breeds", href: "/dog-breeds" },
               { label: "Brands", href: "/brands" },
+              { label: "Free Guides", href: "/free" },
+              { label: "Pet Tools", href: "/tools" },
               { label: "Dogs", href: "/dogs" },
             ].map((link) => (
               <li key={link.href}>

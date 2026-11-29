@@ -1459,6 +1459,30 @@ export interface Database {
         };
         Relationships: [];
       };
+      leads: {
+        Row: {
+      id: string;
+      email: string;
+      magnet_slug: string;
+      source_page: string | null;
+      created_at: string;
+        };
+        Insert: {
+      id?: string;
+      email: string;
+      magnet_slug: string;
+      source_page?: string | null;
+      created_at?: string;
+        };
+        Update: {
+      id?: string | null;
+      email?: string | null;
+      magnet_slug?: string | null;
+      source_page?: string | null;
+      created_at?: string | null;
+        };
+        Relationships: [];
+      };
       markets: {
         Row: {
       id: string;
@@ -2952,14 +2976,66 @@ export interface Database {
         };
         Relationships: [];
       };
+      public_comparison_criteria: {
+        Row: {
+      id: string | null;
+      comparison_id: string | null;
+      criterion_key: string | null;
+      name: string | null;
+      description: string | null;
+      weight_pct: number | null;
+      sort_order: number | null;
+        };
+        Relationships: [];
+      };
+      public_comparison_products: {
+        Row: {
+      comparison_id: string | null;
+      product_id: string | null;
+      sort_order: number | null;
+      note: string | null;
+      slug: string | null;
+      name: string | null;
+      product_type: string | null;
+      short_description: string | null;
+      summary: string | null;
+      primary_category_name: string | null;
+      brand_name: string | null;
+      brand_slug: string | null;
+      image_bucket: string | null;
+      image_path: string | null;
+      image_alt: string | null;
+      editorial_score: number | null;
+      last_reviewed_at: string | null;
+        };
+        Relationships: [];
+      };
+      public_comparison_results: {
+        Row: {
+      id: string | null;
+      comparison_id: string | null;
+      product_id: string | null;
+      criterion_id: string | null;
+      verdict: string | null;
+      score: number | null;
+      rationale: string | null;
+      assessed_at: string | null;
+        };
+        Relationships: [];
+      };
       public_comparisons: {
         Row: {
       id: string | null;
       slug: string | null;
       title: string | null;
       summary: string | null;
-      published_at: string | null;
+      pet_type_id: string | null;
       primary_category_id: string | null;
+      primary_category_slug: string | null;
+      primary_category_name: string | null;
+      published_at: string | null;
+      created_at: string | null;
+      updated_at: string | null;
         };
         Relationships: [];
       };
@@ -3097,20 +3173,6 @@ export interface Database {
         };
         Relationships: [];
       };
-      public_product_media: {
-        Row: {
-      id: string | null;
-      product_id: string | null;
-      variant_id: string | null;
-      storage_bucket: string | null;
-      storage_path: string | null;
-      kind: string | null;
-      alt_text: string | null;
-      attribution: string | null;
-      sort_order: number | null;
-        };
-        Relationships: [];
-      };
       public_product_features: {
         Row: {
       id: string | null;
@@ -3124,14 +3186,17 @@ export interface Database {
         };
         Relationships: [];
       };
-      public_product_verified_prices: {
+      public_product_media: {
         Row: {
+      id: string | null;
       product_id: string | null;
-      price_amount_minor: number | null;
-      price_currency: string | null;
-      merchant_name: string | null;
-      last_verified_at: string | null;
-      verification_source: string | null;
+      variant_id: string | null;
+      storage_bucket: string | null;
+      storage_path: string | null;
+      kind: string | null;
+      alt_text: string | null;
+      attribution: string | null;
+      sort_order: number | null;
         };
         Relationships: [];
       };
@@ -3187,6 +3252,17 @@ export interface Database {
       model_label: string | null;
       pack_quantity: number | null;
       sort_order: number | null;
+        };
+        Relationships: [];
+      };
+      public_product_verified_prices: {
+        Row: {
+      product_id: string | null;
+      price_amount_minor: number | null;
+      price_currency: string | null;
+      merchant_name: string | null;
+      last_verified_at: string | null;
+      verification_source: string | null;
         };
         Relationships: [];
       };

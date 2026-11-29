@@ -4,6 +4,7 @@ import { breedSlugs } from "@/config/breeds";
 import { createPublicDbClient } from "@/lib/db/client";
 import { isSupabaseConfigured } from "@/lib/env";
 import { contentHref } from "@/lib/db/catalogue";
+import { LEAD_MAGNETS } from "@/config/lead-magnets";
 
 // Re-render on a schedule so newly published products/content enter the
 // sitemap without a redeploy (publication happens between deploys).
@@ -25,6 +26,10 @@ const staticRoutes = [
   "/contact",
   "/tools",
   "/tools/dog-product-finder",
+  "/tools/dog-age-calculator",
+  "/tools/dog-feeding-calculator",
+  "/tools/dog-body-condition",
+  "/free",
   "/privacy-policy",
   "/terms",
   "/cookie-policy",
@@ -41,6 +46,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...dogCategories.map((c) => c.href),
     "/dog-breeds",
     ...breedSlugs().map((s) => `/dog-breeds/${s}`),
+    ...LEAD_MAGNETS.map((m) => `/free/${m.slug}`),
   ];
 
   if (isSupabaseConfigured()) {
