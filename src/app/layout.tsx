@@ -46,6 +46,9 @@ export const metadata: Metadata = {
     description: siteConfig.description,
   },
   robots: isIndexable() ? undefined : { index: false, follow: true },
+  verification: {
+    other: { "p:domain_verify": "aaf4141bf644529980fed2b584d81940" },
+  },
 };
 
 export const viewport: Viewport = {
