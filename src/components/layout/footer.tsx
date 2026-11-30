@@ -29,7 +29,7 @@ export function Header() {
         />
 
         {/* Desktop nav with mega menu — offset right of the absolute logo */}
-        <div className="hidden lg:ml-[32%] lg:block">
+        <div className="hidden lg:ml-[240px] lg:block">
           <DesktopNav />
         </div>
 

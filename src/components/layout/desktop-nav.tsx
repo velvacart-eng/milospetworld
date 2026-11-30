@@ -59,7 +59,7 @@ function MegaMenu({ item }: { item: NavItem }) {
           closedByEscape.current = false;
         }}
         className={cn(
-          "inline-flex items-center gap-1 rounded-md px-2 py-2 text-sm font-bold text-[#101614] transition-colors hover:bg-[#faead5] hover:text-[#101614]",
+          "inline-flex items-center gap-1 rounded-md px-1.5 py-2 text-sm font-bold text-[#101614] transition-colors hover:bg-[#faead5] hover:text-[#101614]",
           open && "bg-[#faead5] text-[#101614]",
         )}
       >
@@ -111,7 +111,7 @@ function MegaMenu({ item }: { item: NavItem }) {
 export function DesktopNav() {
   return (
     <nav aria-label="Primary" className="hidden lg:block">
-      <ul className="flex items-center gap-12">
+      <ul className="flex items-center gap-5">
         {navSections.map((item) =>
           item.megaMenu ? (
             <MegaMenu key={item.label} item={item} />
@@ -119,7 +119,7 @@ export function DesktopNav() {
             <li key={item.label}>
               <Link
                 href={item.href}
-                className="inline-flex items-center rounded-md px-2 py-2 text-sm font-bold text-[#101614] transition-colors hover:bg-[#faead5] hover:text-[#101614]"
+                className="inline-flex items-center rounded-md px-1.5 py-2 text-sm font-bold text-[#101614] transition-colors hover:bg-[#faead5] hover:text-[#101614]"
               >
                 {item.label}
               </Link>
