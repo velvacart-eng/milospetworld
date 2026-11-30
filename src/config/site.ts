@@ -51,6 +51,12 @@ export const dogCategories = [
     description: "Orthopedic beds, crates and cozy spots for better rest.",
     href: "/dogs/beds-comfort",
   },
+  {
+    slug: "gifts-keepsakes",
+    name: "Gifts & Keepsakes",
+    description: "Custom portraits, prints and personalized gifts featuring your dog.",
+    href: "/dogs/gifts-keepsakes",
+  },
 ] as const;
 
 /**
@@ -73,7 +79,7 @@ export const shopByNeeds = [
   { slug: "improve-leash-manners", name: "Improve Leash Manners", href: "/dogs/training" },
   { slug: "affordable-essentials", name: "Find Affordable Essentials", href: "/dogs" },
   { slug: "prepare-for-a-new-puppy", name: "Prepare for a New Puppy", href: "/dogs/training" },
-  { slug: "gifts-for-dog-lovers", name: "Find Gifts for Dog Lovers", href: "/dogs" },
+  { slug: "gifts-for-dog-lovers", name: "Find Gifts for Dog Lovers", href: "/dogs/gifts-keepsakes" },
 ] as const;
 
 /** Happy Pet Journal content categories (SPEC-02 §17). */
@@ -125,6 +131,7 @@ const allNavSections: readonly NavEntry[] = [
       },
     ],
   },
+  { label: "Shop by Brand", href: "/brands", available: true },
   { label: "Dog Care Guides", href: "/guides", available: true },
   { label: "Free Tools", href: "/tools", available: true },
   { label: "About Milo", href: "/meet-milo", available: true },

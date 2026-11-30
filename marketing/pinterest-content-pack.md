@@ -80,6 +80,78 @@ Image sources: product photos are on each product page (right-click save), or us
 
 ---
 
+## CROWN & PAW PINS — Pet Gifts & Portraits (added Dec 2026)
+
+**Create a new board first: "Pet Gifts & Portraits"** — these pins don't fit the gear boards.
+These are HIGH-TICKET products ($30–$270) at 10% commission — one canvas sale = ~$27. Gift season is NOW.
+
+**Image for every pin below:** open the product page → the product photo is at the top. Or use the direct image URL pattern `https://gqmnohpjnqlckvnbmpdk.supabase.co/storage/v1/object/public/brand-assets/products/crown-paw/<slug>.<ext>` — save and upload.
+
+### PIN 13 — Flagship canvas
+- **Board:** Pet Gifts & Portraits
+- **Title:** Custom Pet Portrait on Canvas — Your Dog as a General
+- **Description:** Turn your dog's photo into a hand-painted royal portrait on canvas. Crown & Paw's #1 best-seller with 2,900+ reviews — free preview, unlimited edits, canvas up to 24×36" →
+- **Link:** https://milospetworld.com/products/crown-paw-the-general-canvas
+- **Tags:** custom pet portrait, dog portrait, pet canvas, personalized dog gift, dog mom gift
+
+### PIN 14
+- **Board:** Pet Gifts & Portraits
+- **Title:** The Queen of Roses — Custom Pet Portrait Canvas
+- **Description:** A floral-regal portrait of your dog or cat, hand-painted by real artists. Crown & Paw's most elegant design — digital from $39.95, canvas to $269 →
+- **Link:** https://milospetworld.com/products/crown-paw-queen-of-roses-canvas
+- **Tags:** custom pet portrait, dog portrait, pet canvas, personalized pet gift, cat portrait
+
+### PIN 15 — Highest emotion / gift intent
+- **Board:** Pet Gifts & Portraits
+- **Title:** Family Portrait Including Your Dog — Custom Illustration
+- **Description:** Everyone you love in one frame — up to 8 people AND pets, no group photo needed. 8 art styles from $29.95 digital to $149 prints →
+- **Link:** https://milospetworld.com/products/crown-paw-family-portrait
+- **Tags:** family portrait, custom family illustration, pet portrait, personalized gift, dog family
+
+### PIN 16 — You + your dog
+- **Board:** Pet Gifts & Portraits
+- **Title:** You and Your Dog in One Portrait — Custom Pet Art
+- **Description:** Upload your photo and your dog's — get a hand-illustrated portrait of the two of you together. Crown & Paw's most personal gift →
+- **Link:** https://milospetworld.com/products/crown-paw-me-and-my-pet
+- **Tags:** dog owner gift, custom pet portrait, dog and owner, personalized dog art, pet keepsake
+
+### PIN 17 — Christmas (seasonal urgency!)
+- **Board:** Pet Gifts & Portraits
+- **Title:** Custom Christmas Sweater Featuring Your Dog's Face
+- **Description:** A genuinely hand-knitted sweater with your pet's face and Santa hat detail. Crown & Paw's seasonal best-seller — $129.95, approve your design before knitting →
+- **Link:** https://milospetworld.com/products/crown-paw-christmas-sweater
+- **Tags:** dog christmas sweater, custom pet sweater, ugly christmas sweater dog, pet christmas gift, dog mom christmas
+
+### PIN 18
+- **Board:** Pet Gifts & Portraits
+- **Title:** Matching Christmas Pyjamas With Your Dog's Face
+- **Description:** Soft satin family pyjamas printed all over with your pet's face — adult and kids' sizes so everyone matches. $39.99–$49.99 →
+- **Link:** https://milospetworld.com/products/crown-paw-pyjamas
+- **Tags:** christmas pajamas family, dog pyjamas, matching family pajamas, pet christmas gift, dog mom gift
+
+### PIN 19 — House lovers
+- **Board:** Pet Gifts & Portraits
+- **Title:** Custom House Portrait — Your Home as Art
+- **Description:** Turn a photo of your house into a hand-illustrated keepsake. Crown & Paw's unique home portrait — digital $29.95, prints to $149.95 →
+- **Link:** https://milospetworld.com/products/crown-paw-house-portrait
+- **Tags:** custom house portrait, home portrait, personalized home decor, housewarming gift, illustrated home
+
+### PIN 20 — Niche/high-ticket
+- **Board:** Pet Gifts & Portraits
+- **Title:** Wedding Venue Portrait With Your Names & Date
+- **Description:** The place you got married, hand-illustrated with your names and wedding date. Crown & Paw's most unique keepsake — from $29.95 →
+- **Link:** https://milospetworld.com/products/crown-paw-wedding-venue-portrait
+- **Tags:** wedding gift, custom wedding portrait, venue portrait, anniversary gift, personalized wedding art
+
+### PIN 21 — Memorial (handle with care in caption)
+- **Board:** Pet Gifts & Portraits
+- **Title:** Memorial Pet Portrait — A Lasting Tribute
+- **Description:** An illustrated tribute to a beloved pet or family member. Crown & Paw's memorial portraits — gentle, keepsake-quality, from $29.95 →
+- **Link:** https://milospetworld.com/products/crown-paw-memorial-portrait
+- **Tags:** pet memorial gift, in memory pet, memorial portrait, pet loss gift, tribute pet
+
+---
+
 ## Posting schedule
 - **Week 1:** Pins 1-4 (one per day, morning US time ~8-10am EST)
 - **Week 2:** Pins 5-8
