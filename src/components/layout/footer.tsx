@@ -28,8 +28,8 @@ export function Header() {
           className="relative z-[5] block h-[56px] w-[125px] shrink-0 object-contain min-[400px]:h-[63px] min-[400px]:w-[140px] lg:absolute lg:-top-[22px] lg:left-0 lg:h-[90px] lg:w-[200px]"
         />
 
-        {/* Desktop nav with mega menu — offset right of the absolute logo */}
-        <div className="hidden lg:ml-[240px] lg:block">
+        {/* Desktop nav with mega menu — centered in the header row */}
+        <div className="hidden lg:absolute lg:left-1/2 lg:top-1/2 lg:block lg:-translate-x-1/2 lg:-translate-y-1/2">
           <DesktopNav />
         </div>
 
