@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#333; font-family:'Segoe UI',Arial,sans-serif; }
+  .pin { width:1000px; height:1500px; position:relative; overflow:hidden; margin:40px auto; }
+  .band { position:absolute; top:0; left:0; right:0; padding:44px 64px 36px; }
+  .band h1 { font-size:58px; line-height:1.1; font-weight:800; letter-spacing:-1px; }
+  .band .sub { font-size:28px; margin-top:16px; font-weight:600; }
+  .imgwrap { position:absolute; left:0; right:0; }
+  .imgwrap img { width:100%; height:100%; object-fit:cover; display:block; }
+  .card { position:absolute; left:60px; right:60px; background:#fff; border-radius:28px; padding:40px 48px; box-shadow:0 20px 60px rgba(0,0,0,.25); }
+  .card h2 { color:#245c46; font-size:44px; line-height:1.15; font-weight:800; }
+  .card ul { margin-top:20px; list-style:none; }
+  .card li { color:#26332e; font-size:29px; padding:11px 0; border-bottom:1px solid #dde5df; display:flex; gap:16px; align-items:flex-start; }
+  .card li:last-child { border-bottom:none; }
+  .dot { width:15px; height:15px; border-radius:50%; background:#e7a936; flex-shrink:0; margin-top:10px; }
+  .foot { position:absolute; bottom:0; left:0; right:0; padding:26px 64px; display:flex; justify-content:space-between; align-items:center; }
+  .foot .url { font-size:28px; font-weight:700; letter-spacing:.5px; }
+  .foot .brand { font-size:22px; font-weight:600; }
+  .badge { display:inline-block; font-size:23px; font-weight:800; padding:9px 24px; border-radius:999px; margin-bottom:18px; letter-spacing:1px; text-transform:uppercase; }
+  .cream { background:#fff8ec; }
+  .green { background:#245c46; }
+  .honey { background:#e7a936; }
+  .dark { background:#1b4634; }
+</style></head>
+<body>
+<div class="pin" id="labrador-retriever" style="background:#fff8ec;">
+  <div class="band" style="background:#fff8ec; padding-bottom:16px;">
+    <div class="badge" style="background:#245c46;color:#fff;">Breed Guide</div>
+    <h1 style="color:#245c46;">Labrador Retriever</h1>
+    <div class="sub" style="color:#5d6b64;">Sporting • large • 10–12 years</div>
+  </div>
+  <div class="imgwrap" style="top:390px; height:530px;"><img src="file:///C:/Users/HPBP/Documents/GitHub/milospetworld/public/graphics/breeds/labrador-retriever.webp" style="border-radius:28px;"></div>
+  <div class="card" style="top:980px;">
+    <h2>Inside the guide:</h2>
+    <ul>
+      <li><span class="dot"></span>Friendly, outgoing, food-motivated</li>
+      <li><span class="dot"></span>Short dense double coat — sheds heavily</li>
+      <li><span class="dot"></span>Excellent swimmers with a strong retrieving drive</li>
+      <li><span class="dot"></span>Versatile working background</li>
+    </ul>
+  </div>
+  <div class="foot honey"><span class="url" style="color:#26332e;">milospetworld.com/dog-breeds</span><span class="brand" style="color:#26332e;">Milo's Pet World</span></div>
+</div>
+
+<div class="pin" id="german-shepherd" style="background:linear-gradient(180deg,#245c46 0%,#1b4634 100%);">
+  <div class="band" style="background:rgba(27,70,52,.94);">
+    <div class="badge">Breed Guide</div>
+    <h1 style="color:#fff;">German Shepherd</h1>
+    <div class="sub" style="color:#fdf0d8;">Herding • large • 9–13 years</div>
+  </div>
+  <div class="imgwrap" style="top:400px; height:520px;"><img src="file:///C:/Users/HPBP/Documents/GitHub/milospetworld/public/graphics/breeds/german-shepherd.webp"></div>
+  <div class="card" style="top:980px; background:rgba(255,255,255,.97);">
+    <h2>Inside the guide:</h2>
+    <ul>
+      <li><span class="dot"></span>Highly intelligent and trainable</li>
+      <li><span class="dot"></span>Confident, alert, deeply bonded to family</li>
+      <li><span class="dot"></span>Double coat with heavy seasonal shedding</li>
+      <li><span class="dot"></span>Strong work drive</li>
+    </ul>
+  </div>
+  <div class="foot" style="background:#1b4634;"><span class="url" style="color:#fff;">milospetworld.com/dog-breeds</span><span class="brand" style="color:#fdf0d8;">Milo's Pet World</span></div>
+</div>
+
+<div class="pin" id="beagle" style="background:#fff8ec;">
+  <div class="band" style="background:#e7a936; padding-bottom:30px;">
+    <div class="badge" style="background:#245c46;color:#fff;">Breed Guide</div>
+    <h1 style="color:#26332e;">Beagle</h1>
+    <div class="sub" style="color:#5d4a1f;">Hound • small • 10–15 years</div>
+  </div>
+  <div class="imgwrap" style="top:400px; height:520px;"><img src="file:///C:/Users/HPBP/Documents/GitHub/milospetworld/public/graphics/breeds/beagle.webp"></div>
+  <div class="card" style="top:980px;">
+    <h2>Inside the guide:</h2>
+    <ul>
+      <li><span class="dot"></span>Merry, curious, people-oriented</li>
+      <li><span class="dot"></span>Outstanding sense of smell — easily distracted by scents</li>
+      <li><span class="dot"></span>Short dense coat — easy care</li>
+      <li><span class="dot"></span>Moderate energy with bursts of enthusiasm</li>
+    </ul>
+  </div>
+  <div class="foot green"><span class="url" style="color:#fff;">milospetworld.com/dog-breeds</span><span class="brand" style="color:#fdf0d8;">Milo's Pet World</span></div>
+</div>
+
+<div class="pin" id="poodle" style="background:#fff8ec;">
+  <div class="band" style="background:#fff8ec; padding-bottom:16px;">
+    <div class="badge" style="background:#245c46;color:#fff;">Breed Guide</div>
+    <h1 style="color:#245c46;">Poodle</h1>
+    <div class="sub" style="color:#5d6b64;">Non-Sporting • medium • 12–15 years</div>
+  </div>
+  <div class="imgwrap" style="top:390px; height:530px;"><img src="file:///C:/Users/HPBP/Documents/GitHub/milospetworld/public/graphics/breeds/poodle.webp" style="border-radius:28px;"></div>
+  <div class="card" style="top:980px;">
+    <h2>Inside the guide:</h2>
+    <ul>
+      <li><span class="dot"></span>Highly intelligent — consistently top-ranked in obedience</li>
+      <li><span class="dot"></span>Dense curly coat — low shedding, high grooming needs</li>
+      <li><span class="dot"></span>Athletic build suited to dog sports</li>
+      <li><span class="dot"></span>Available in three sizes</li>
+    </ul>
+  </div>
+  <div class="foot honey"><span class="url" style="color:#26332e;">milospetworld.com/dog-breeds</span><span class="brand" style="color:#26332e;">Milo's Pet World</span></div>
+</div>
+
+<div class="pin" id="shih-tzu" style="background:linear-gradient(180deg,#245c46 0%,#1b4634 100%);">
+  <div class="band" style="background:rgba(27,70,52,.94);">
+    <div class="badge">Breed Guide</div>
+    <h1 style="color:#fff;">Shih Tzu</h1>
+    <div class="sub" style="color:#fdf0d8;">Toy • small • 10–16 years</div>
+  </div>
+  <div class="imgwrap" style="top:400px; height:520px;"><img src="file:///C:/Users/HPBP/Documents/GitHub/milospetworld/public/graphics/breeds/shih-tzu.webp"></div>
+  <div class="card" style="top:980px; background:rgba(255,255,255,.97);">
+    <h2>Inside the guide:</h2>
+    <ul>
+      <li><span class="dot"></span>Small, sturdy, compact build</li>
+      <li><span class="dot"></span>Long flowing coat — needs regular grooming</li>
+      <li><span class="dot"></span>Affectionate, friendly, slightly independent</li>
+      <li><span class="dot"></span>Relatively low energy</li>
+    </ul>
+  </div>
+  <div class="foot" style="background:#1b4634;"><span class="url" style="color:#fff;">milospetworld.com/dog-breeds</span><span class="brand" style="color:#fdf0d8;">Milo's Pet World</span></div>
+</div>
+
+<div class="pin" id="dachshund" style="background:#fff8ec;">
+  <div class="band" style="background:#e7a936; padding-bottom:30px;">
+    <div class="badge" style="background:#245c46;color:#fff;">Breed Guide</div>
+    <h1 style="color:#26332e;">Dachshund</h1>
+    <div class="sub" style="color:#5d4a1f;">Hound • small • 12–16 years</div>
+  </div>
+  <div class="imgwrap" style="top:400px; height:520px;"><img src="file:///C:/Users/HPBP/Documents/GitHub/milospetworld/public/graphics/breeds/dachshund.webp"></div>
+  <div class="card" style="top:980px;">
+    <h2>Inside the guide:</h2>
+    <ul>
+      <li><span class="dot"></span>Long body, short legs — distinctive silhouette</li>
+      <li><span class="dot"></span>Brave, curious, sometimes stubborn</li>
+      <li><span class="dot"></span>Three coat types: smooth, long-haired, wire-haired</li>
+      <li><span class="dot"></span>Prone to back issues — weight management critical</li>
+    </ul>
+  </div>
+  <div class="foot green"><span class="url" style="color:#fff;">milospetworld.com/dog-breeds</span><span class="brand" style="color:#fdf0d8;">Milo's Pet World</span></div>
+</div>
+
+<div class="pin" id="border-collie" style="background:#fff8ec;">
+  <div class="band" style="background:#fff8ec; padding-bottom:16px;">
+    <div class="badge" style="background:#245c46;color:#fff;">Breed Guide</div>
+    <h1 style="color:#245c46;">Border Collie</h1>
+    <div class="sub" style="color:#5d6b64;">Herding • medium • 12–15 years</div>
+  </div>
+  <div class="imgwrap" style="top:390px; height:530px;"><img src="file:///C:/Users/HPBP/Documents/GitHub/milospetworld/public/graphics/breeds/border-collie.webp" style="border-radius:28px;"></div>
+  <div class="card" style="top:980px;">
+    <h2>Inside the guide:</h2>
+    <ul>
+      <li><span class="dot"></span>Exceptionally intelligent — top of breed IQ rankings</li>
+      <li><span class="dot"></span>Intense work drive and herding instinct</li>
+      <li><span class="dot"></span>Medium build, moderate double coat</li>
+      <li><span class="dot"></span>Needs constant mental and physical engagement</li>
+    </ul>
+  </div>
+  <div class="foot honey"><span class="url" style="color:#26332e;">milospetworld.com/dog-breeds</span><span class="brand" style="color:#26332e;">Milo's Pet World</span></div>
+</div>
+
+<div class="pin" id="keep-my-dog-entertained" style="background:linear-gradient(180deg,#245c46 0%,#1b4634 100%);">
+  <div class="band" style="background:rgba(27,70,52,.94);">
+    <div class="badge">Solution Guide</div>
+    <h1 style="color:#fff;">Keep My Dog Entertained</h1>
+    <div class="sub" style="color:#fdf0d8;">What actually helps — honest picks</div>
+  </div>
+  <div class="imgwrap" style="top:400px; height:520px;"><img src="file:///C:/Users/HPBP/Documents/GitHub/milospetworld/public/graphics/needs/keep-my-dog-entertained.webp"></div>
+  <div class="card" style="top:980px; background:rgba(255,255,255,.97);">
+    <h2>Good to know:</h2>
+    <ul>
+      <li><span class="dot"></span>Match the toy to your dog's chew strength — a puzzle for a gentle chewer becomes a hazard for a power chewer.</li>
+      <li><span class="dot"></span>Rotate toys rather than leaving everything out; novelty drives engagement.</li>
+      <li><span class="dot"></span>Supervise new toys for the first few sessions, especially anything with cords, stuffing or small parts.</li>
+    </ul>
+  </div>
+  <div class="foot" style="background:#1b4634;"><span class="url" style="color:#fff;">milospetworld.com/shop-by-need</span><span class="brand" style="color:#fdf0d8;">Milo's Pet World</span></div>
+</div>
+
+<div class="pin" id="train-my-new-puppy" style="background:#fff8ec;">
+  <div class="band" style="background:#e7a936; padding-bottom:30px;">
+    <div class="badge" style="background:#245c46;color:#fff;">Solution Guide</div>
+    <h1 style="color:#26332e;">Train My New Puppy</h1>
+    <div class="sub" style="color:#5d4a1f;">What actually helps — honest picks</div>
+  </div>
+  <div class="imgwrap" style="top:400px; height:520px;"><img src="file:///C:/Users/HPBP/Documents/GitHub/milospetworld/public/graphics/needs/train-my-new-puppy.webp"></div>
+  <div class="card" style="top:980px;">
+    <h2>Good to know:</h2>
+    <ul>
+      <li><span class="dot"></span>Choose rewards sized for a puppy's stomach — training treats should be pea-sized.</li>
+      <li><span class="dot"></span>Avoid choke chains and prong collars for young puppies; positive reinforcement builds trust.</li>
+      <li><span class="dot"></span>Plan for accidents: enzymatic cleaners prevent repeat marking far better than scolding.</li>
+    </ul>
+  </div>
+  <div class="foot green"><span class="url" style="color:#fff;">milospetworld.com/shop-by-need</span><span class="brand" style="color:#fdf0d8;">Milo's Pet World</span></div>
+</div>
+
+<div class="pin" id="improve-feeding-routines" style="background:#fff8ec;">
+  <div class="band" style="background:#fff8ec; padding-bottom:16px;">
+    <div class="badge" style="background:#245c46;color:#fff;">Solution Guide</div>
+    <h1 style="color:#245c46;">Improve Feeding Routines</h1>
+    <div class="sub" style="color:#5d6b64;">What actually helps — honest picks</div>
+  </div>
+  <div class="imgwrap" style="top:390px; height:530px;"><img src="file:///C:/Users/HPBP/Documents/GitHub/milospetworld/public/graphics/needs/improve-feeding-routines.webp" style="border-radius:28px;"></div>
+  <div class="card" style="top:980px;">
+    <h2>Good to know:</h2>
+    <ul>
+      <li><span class="dot"></span>Fast eaters benefit most from slow feeders — they reduce bloat risk and post-meal zoomies.</li>
+      <li><span class="dot"></span>Match bowl size to your dog: oversized slow feeders just add empty space.</li>
+      <li><span class="dot"></span>Elevated feeders help some large breeds but consult your vet for dogs with bloat risk.</li>
+    </ul>
+  </div>
+  <div class="foot honey"><span class="url" style="color:#26332e;">milospetworld.com/shop-by-need</span><span class="brand" style="color:#26332e;">Milo's Pet World</span></div>
+</div>
+
+<div class="pin" id="comfortable-space" style="background:linear-gradient(180deg,#245c46 0%,#1b4634 100%);">
+  <div class="band" style="background:rgba(27,70,52,.94);">
+    <div class="badge">Solution Guide</div>
+    <h1 style="color:#fff;">Create a Comfortable Space</h1>
+    <div class="sub" style="color:#fdf0d8;">What actually helps — honest picks</div>
+  </div>
+  <div class="imgwrap" style="top:400px; height:520px;"><img src="file:///C:/Users/HPBP/Documents/GitHub/milospetworld/public/graphics/needs/comfortable-space.webp"></div>
+  <div class="card" style="top:980px; background:rgba(255,255,255,.97);">
+    <h2>Good to know:</h2>
+    <ul>
+      <li><span class="dot"></span>Memory foam beds suit most dogs; older dogs benefit from bolstered edges for head support.</li>
+      <li><span class="dot"></span>Measure your dog stretched out — a bed that's too small defeats the purpose.</li>
+      <li><span class="dot"></span>Washable covers are essential; look for removable, machine-washable designs.</li>
+    </ul>
+  </div>
+  <div class="foot" style="background:#1b4634;"><span class="url" style="color:#fff;">milospetworld.com/shop-by-need</span><span class="brand" style="color:#fdf0d8;">Milo's Pet World</span></div>
+</div>
+
+<div class="pin" id="affordable-essentials" style="background:#fff8ec;">
+  <div class="band" style="background:#e7a936; padding-bottom:30px;">
+    <div class="badge" style="background:#245c46;color:#fff;">Solution Guide</div>
+    <h1 style="color:#26332e;">Find Affordable Essentials</h1>
+    <div class="sub" style="color:#5d4a1f;">What actually helps — honest picks</div>
+  </div>
+  <div class="imgwrap" style="top:400px; height:520px;"><img src="file:///C:/Users/HPBP/Documents/GitHub/milospetworld/public/graphics/needs/affordable-essentials.webp"></div>
+  <div class="card" style="top:980px;">
+    <h2>Good to know:</h2>
+    <ul>
+      <li><span class="dot"></span>Never cheap out on anything your dog chews destructively — safety hardware should be solid.</li>
+      <li><span class="dot"></span>Bedding and bowls are areas where budget options perform well if materials are non-toxic.</li>
+      <li><span class="dot"></span>Check weight ratings — an undersized crate or oversized bowl causes real problems.</li>
+    </ul>
+  </div>
+  <div class="foot green"><span class="url" style="color:#fff;">milospetworld.com/shop-by-need</span><span class="brand" style="color:#fdf0d8;">Milo's Pet World</span></div>
+</div>
+</body></html>
