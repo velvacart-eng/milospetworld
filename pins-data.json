@@ -1,0 +1,386 @@
+[
+  {
+    "slug": "golden-retriever",
+    "kind": "breed",
+    "img": "public/graphics/breeds/golden-retriever.webp",
+    "link": "/dog-breeds/golden-retriever",
+    "board": "Dog Breeds",
+    "badge": "Breed Guide",
+    "h1": "Golden Retriever",
+    "sub": "Sporting • large • 10–12 years",
+    "cardTitle": "Inside the guide:",
+    "bullets": [
+      "Friendly, outgoing temperament",
+      "Dense water-repellent double coat in shades of gold",
+      "Strong retrieving instinct — loves fetch and water",
+      "Eager to please and highly food-motivated"
+    ],
+    "urlText": "milospetworld.com/dog-breeds"
+  },
+  {
+    "slug": "labrador-retriever",
+    "kind": "breed",
+    "img": "public/graphics/breeds/labrador-retriever.webp",
+    "link": "/dog-breeds/labrador-retriever",
+    "board": "Dog Breeds",
+    "badge": "Breed Guide",
+    "h1": "Labrador Retriever",
+    "sub": "Sporting • large • 10–12 years",
+    "cardTitle": "Inside the guide:",
+    "bullets": [
+      "Friendly, outgoing, food-motivated",
+      "Short dense double coat — sheds heavily",
+      "Excellent swimmers with a strong retrieving drive",
+      "Versatile working background"
+    ],
+    "urlText": "milospetworld.com/dog-breeds"
+  },
+  {
+    "slug": "german-shepherd",
+    "kind": "breed",
+    "img": "public/graphics/breeds/german-shepherd.webp",
+    "link": "/dog-breeds/german-shepherd",
+    "board": "Dog Breeds",
+    "badge": "Breed Guide",
+    "h1": "German Shepherd",
+    "sub": "Herding • large • 9–13 years",
+    "cardTitle": "Inside the guide:",
+    "bullets": [
+      "Highly intelligent and trainable",
+      "Confident, alert, deeply bonded to family",
+      "Double coat with heavy seasonal shedding",
+      "Strong work drive"
+    ],
+    "urlText": "milospetworld.com/dog-breeds"
+  },
+  {
+    "slug": "french-bulldog",
+    "kind": "breed",
+    "img": "public/graphics/breeds/french-bulldog.webp",
+    "link": "/dog-breeds/french-bulldog",
+    "board": "Dog Breeds",
+    "badge": "Breed Guide",
+    "h1": "French Bulldog",
+    "sub": "Non-Sporting • small • 10–12 years",
+    "cardTitle": "Inside the guide:",
+    "bullets": [
+      "Compact, muscular, low-to-ground build",
+      "Affectionate, playful, relatively low-energy",
+      "Short coat — easy grooming, year-round light shedding",
+      "Brachycephalic (flat-faced) — heat and exercise sensitive"
+    ],
+    "urlText": "milospetworld.com/dog-breeds"
+  },
+  {
+    "slug": "beagle",
+    "kind": "breed",
+    "img": "public/graphics/breeds/beagle.webp",
+    "link": "/dog-breeds/beagle",
+    "board": "Dog Breeds",
+    "badge": "Breed Guide",
+    "h1": "Beagle",
+    "sub": "Hound • small • 10–15 years",
+    "cardTitle": "Inside the guide:",
+    "bullets": [
+      "Merry, curious, people-oriented",
+      "Outstanding sense of smell — easily distracted by scents",
+      "Short dense coat — easy care",
+      "Moderate energy with bursts of enthusiasm"
+    ],
+    "urlText": "milospetworld.com/dog-breeds"
+  },
+  {
+    "slug": "poodle",
+    "kind": "breed",
+    "img": "public/graphics/breeds/poodle.webp",
+    "link": "/dog-breeds/poodle",
+    "board": "Dog Breeds",
+    "badge": "Breed Guide",
+    "h1": "Poodle",
+    "sub": "Non-Sporting • medium • 12–15 years",
+    "cardTitle": "Inside the guide:",
+    "bullets": [
+      "Highly intelligent — consistently top-ranked in obedience",
+      "Dense curly coat — low shedding, high grooming needs",
+      "Athletic build suited to dog sports",
+      "Available in three sizes"
+    ],
+    "urlText": "milospetworld.com/dog-breeds"
+  },
+  {
+    "slug": "shih-tzu",
+    "kind": "breed",
+    "img": "public/graphics/breeds/shih-tzu.webp",
+    "link": "/dog-breeds/shih-tzu",
+    "board": "Dog Breeds",
+    "badge": "Breed Guide",
+    "h1": "Shih Tzu",
+    "sub": "Toy • small • 10–16 years",
+    "cardTitle": "Inside the guide:",
+    "bullets": [
+      "Small, sturdy, compact build",
+      "Long flowing coat — needs regular grooming",
+      "Affectionate, friendly, slightly independent",
+      "Relatively low energy"
+    ],
+    "urlText": "milospetworld.com/dog-breeds"
+  },
+  {
+    "slug": "dachshund",
+    "kind": "breed",
+    "img": "public/graphics/breeds/dachshund.webp",
+    "link": "/dog-breeds/dachshund",
+    "board": "Dog Breeds",
+    "badge": "Breed Guide",
+    "h1": "Dachshund",
+    "sub": "Hound • small • 12–16 years",
+    "cardTitle": "Inside the guide:",
+    "bullets": [
+      "Long body, short legs — distinctive silhouette",
+      "Brave, curious, sometimes stubborn",
+      "Three coat types: smooth, long-haired, wire-haired",
+      "Prone to back issues — weight management critical"
+    ],
+    "urlText": "milospetworld.com/dog-breeds"
+  },
+  {
+    "slug": "border-collie",
+    "kind": "breed",
+    "img": "public/graphics/breeds/border-collie.webp",
+    "link": "/dog-breeds/border-collie",
+    "board": "Dog Breeds",
+    "badge": "Breed Guide",
+    "h1": "Border Collie",
+    "sub": "Herding • medium • 12–15 years",
+    "cardTitle": "Inside the guide:",
+    "bullets": [
+      "Exceptionally intelligent — top of breed IQ rankings",
+      "Intense work drive and herding instinct",
+      "Medium build, moderate double coat",
+      "Needs constant mental and physical engagement"
+    ],
+    "urlText": "milospetworld.com/dog-breeds"
+  },
+  {
+    "slug": "siberian-husky",
+    "kind": "breed",
+    "img": "public/graphics/breeds/siberian-husky.webp",
+    "link": "/dog-breeds/siberian-husky",
+    "board": "Dog Breeds",
+    "badge": "Breed Guide",
+    "h1": "Siberian Husky",
+    "sub": "Working • large • 12–14 years",
+    "cardTitle": "Inside the guide:",
+    "bullets": [
+      "Friendly, social, pack-oriented",
+      "Thick double coat — very heavy seasonal shedding",
+      "Independent streak — not a biddable breed",
+      "High endurance and energy"
+    ],
+    "urlText": "milospetworld.com/dog-breeds"
+  },
+  {
+    "slug": "keep-my-dog-entertained",
+    "kind": "need",
+    "img": "public/graphics/needs/keep-my-dog-entertained.webp",
+    "link": "/shop-by-need/keep-my-dog-entertained",
+    "board": "Dog Care Tips",
+    "badge": "Solution Guide",
+    "h1": "Keep My Dog Entertained",
+    "sub": "What actually helps — honest picks",
+    "cardTitle": "Good to know:",
+    "bullets": [
+      "Match the toy to your dog's chew strength — a puzzle for a gentle chewer becomes a hazard for a power chewer.",
+      "Rotate toys rather than leaving everything out; novelty drives engagement.",
+      "Supervise new toys for the first few sessions, especially anything with cords, stuffing or small parts."
+    ],
+    "urlText": "milospetworld.com/shop-by-need"
+  },
+  {
+    "slug": "train-my-new-puppy",
+    "kind": "need",
+    "img": "public/graphics/needs/train-my-new-puppy.webp",
+    "link": "/shop-by-need/train-my-new-puppy",
+    "board": "Dog Care Tips",
+    "badge": "Solution Guide",
+    "h1": "Train My New Puppy",
+    "sub": "What actually helps — honest picks",
+    "cardTitle": "Good to know:",
+    "bullets": [
+      "Choose rewards sized for a puppy's stomach — training treats should be pea-sized.",
+      "Avoid choke chains and prong collars for young puppies; positive reinforcement builds trust.",
+      "Plan for accidents: enzymatic cleaners prevent repeat marking far better than scolding."
+    ],
+    "urlText": "milospetworld.com/shop-by-need"
+  },
+  {
+    "slug": "manage-shedding",
+    "kind": "need",
+    "img": "public/graphics/needs/manage-shedding.webp",
+    "link": "/shop-by-need/manage-shedding",
+    "board": "Dog Care Tips",
+    "badge": "Solution Guide",
+    "h1": "Manage Shedding",
+    "sub": "What actually helps — honest picks",
+    "cardTitle": "Good to know:",
+    "bullets": [
+      "A deshedding tool used weekly beats daily brushing with the wrong brush for double-coated breeds.",
+      "Bathing with a deshedding shampoo helps, but over-bathing dries skin — once a month is plenty.",
+      "Diet plays a real role: omega-3 fatty acids support coat health from the inside."
+    ],
+    "urlText": "milospetworld.com/shop-by-need"
+  },
+  {
+    "slug": "keep-paws-clean",
+    "kind": "need",
+    "img": "public/graphics/needs/keep-paws-clean.webp",
+    "link": "/shop-by-need/keep-paws-clean",
+    "board": "Dog Care Tips",
+    "badge": "Solution Guide",
+    "h1": "Keep Paws Clean",
+    "sub": "What actually helps — honest picks",
+    "cardTitle": "Good to know:",
+    "bullets": [
+      "Wipe paws after every muddy or salted walk; salt and grit crack pads over winter.",
+      "Paw balm works best applied at night so it absorbs before walks.",
+      "Check between toes regularly — trapped debris causes irritation faster than most owners expect."
+    ],
+    "urlText": "milospetworld.com/shop-by-need"
+  },
+  {
+    "slug": "improve-feeding-routines",
+    "kind": "need",
+    "img": "public/graphics/needs/improve-feeding-routines.webp",
+    "link": "/shop-by-need/improve-feeding-routines",
+    "board": "Dog Care Tips",
+    "badge": "Solution Guide",
+    "h1": "Improve Feeding Routines",
+    "sub": "What actually helps — honest picks",
+    "cardTitle": "Good to know:",
+    "bullets": [
+      "Fast eaters benefit most from slow feeders — they reduce bloat risk and post-meal zoomies.",
+      "Match bowl size to your dog: oversized slow feeders just add empty space.",
+      "Elevated feeders help some large breeds but consult your vet for dogs with bloat risk."
+    ],
+    "urlText": "milospetworld.com/shop-by-need"
+  },
+  {
+    "slug": "monitor-my-dog",
+    "kind": "need",
+    "img": "public/graphics/needs/monitor-my-dog.webp",
+    "link": "/shop-by-need/monitor-my-dog",
+    "board": "Dog Care Tips",
+    "badge": "Solution Guide",
+    "h1": "Monitor My Dog",
+    "sub": "What actually helps — honest picks",
+    "cardTitle": "Good to know:",
+    "bullets": [
+      "GPS trackers need cellular coverage — check that your walks and home area have signal.",
+      "Activity monitors measure movement, not wellbeing; use trends, not single days.",
+      "Cameras with two-way audio help with separation anxiety but aren't a substitute for company."
+    ],
+    "urlText": "milospetworld.com/shop-by-need"
+  },
+  {
+    "slug": "travel-with-my-dog",
+    "kind": "need",
+    "img": "public/graphics/needs/travel-with-my-dog.webp",
+    "link": "/shop-by-need/travel-with-my-dog",
+    "board": "Dog Care Tips",
+    "badge": "Solution Guide",
+    "h1": "Travel With My Dog",
+    "sub": "What actually helps — honest picks",
+    "cardTitle": "Good to know:",
+    "bullets": [
+      "Harnesses must be crash-tested for vehicle use — a walking harness is not a car restraint.",
+      "Carriers should let your dog stand, turn and lie down; measure your dog before buying.",
+      "Acclimatise gradually — most travel anxiety fades with short, positive trips first."
+    ],
+    "urlText": "milospetworld.com/shop-by-need"
+  },
+  {
+    "slug": "comfortable-space",
+    "kind": "need",
+    "img": "public/graphics/needs/comfortable-space.webp",
+    "link": "/shop-by-need/comfortable-space",
+    "board": "Dog Care Tips",
+    "badge": "Solution Guide",
+    "h1": "Create a Comfortable Space",
+    "sub": "What actually helps — honest picks",
+    "cardTitle": "Good to know:",
+    "bullets": [
+      "Memory foam beds suit most dogs; older dogs benefit from bolstered edges for head support.",
+      "Measure your dog stretched out — a bed that's too small defeats the purpose.",
+      "Washable covers are essential; look for removable, machine-washable designs."
+    ],
+    "urlText": "milospetworld.com/shop-by-need"
+  },
+  {
+    "slug": "improve-leash-manners",
+    "kind": "need",
+    "img": "public/graphics/needs/improve-leash-manners.webp",
+    "link": "/shop-by-need/improve-leash-manners",
+    "board": "Dog Care Tips",
+    "badge": "Solution Guide",
+    "h1": "Improve Leash Manners",
+    "sub": "What actually helps — honest picks",
+    "cardTitle": "Good to know:",
+    "bullets": [
+      "Front-clip harnesses reduce pulling leverage without restricting movement.",
+      "Head halters offer more control but need careful, positive introduction.",
+      "No equipment replaces training — pair any tool with consistent loose-leash rewards."
+    ],
+    "urlText": "milospetworld.com/shop-by-need"
+  },
+  {
+    "slug": "affordable-essentials",
+    "kind": "need",
+    "img": "public/graphics/needs/affordable-essentials.webp",
+    "link": "/shop-by-need/affordable-essentials",
+    "board": "Dog Care Tips",
+    "badge": "Solution Guide",
+    "h1": "Find Affordable Essentials",
+    "sub": "What actually helps — honest picks",
+    "cardTitle": "Good to know:",
+    "bullets": [
+      "Never cheap out on anything your dog chews destructively — safety hardware should be solid.",
+      "Bedding and bowls are areas where budget options perform well if materials are non-toxic.",
+      "Check weight ratings — an undersized crate or oversized bowl causes real problems."
+    ],
+    "urlText": "milospetworld.com/shop-by-need"
+  },
+  {
+    "slug": "prepare-for-a-new-puppy",
+    "kind": "need",
+    "img": "public/graphics/needs/prepare-for-a-new-puppy.webp",
+    "link": "/shop-by-need/prepare-for-a-new-puppy",
+    "board": "Dog Care Tips",
+    "badge": "Solution Guide",
+    "h1": "Prepare for a New Puppy",
+    "sub": "What actually helps — honest picks",
+    "cardTitle": "Good to know:",
+    "bullets": [
+      "Start with a correctly sized crate, a collar, ID tag, food and bowls — everything else can wait.",
+      "Puppy-proof before the puppy arrives: cables, plants and small objects are the real hazard list.",
+      "Buy toys sized for a puppy — adult toys are choking hazards at this stage."
+    ],
+    "urlText": "milospetworld.com/shop-by-need"
+  },
+  {
+    "slug": "gifts-for-dog-lovers",
+    "kind": "need",
+    "img": "public/graphics/needs/gifts-for-dog-lovers.webp",
+    "link": "/shop-by-need/gifts-for-dog-lovers",
+    "board": "Dog Care Tips",
+    "badge": "Solution Guide",
+    "h1": "Find Gifts for Dog Lovers",
+    "sub": "What actually helps — honest picks",
+    "cardTitle": "Good to know:",
+    "bullets": [
+      "Ask about the dog's size, age and chew style before choosing toys or gear.",
+      "Consumables (treats, shampoo, joint supplements) are safe gifts that never go to waste.",
+      "For the human half of the equation, quality leashes and travel gear make thoughtful gifts."
+    ],
+    "urlText": "milospetworld.com/shop-by-need"
+  }
+]

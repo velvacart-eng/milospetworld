@@ -1,0 +1,21 @@
+{
+  "posts": {
+    "gift-guide": {
+      "pinterest": "2026-01-01T00:00:00.000Z",
+      "_note": "pinterest already posted manually"
+    },
+    "golden-retriever": {
+      "pinterest": "2026-01-01T00:00:00.000Z"
+    },
+    "leash-fix": {
+      "pinterest": "2026-01-01T00:00:00.000Z"
+    },
+    "shedding": {
+      "pinterest": "2026-01-01T00:00:00.000Z"
+    },
+    "new-puppy": {
+      "pinterest": "2026-01-01T00:00:00.000Z"
+    },
+    "french-bulldog": {}
+  }
+}

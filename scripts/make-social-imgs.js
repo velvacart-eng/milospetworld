@@ -8,7 +8,7 @@ const SRC = 'pins';
 const OUT = 'public/social';
 const CREAM = '#fff8ec';
 
-const files = readdirSync(SRC).filter((f) => f.startsWith('pin') && f.endsWith('.png'));
+const files = readdirSync(SRC).filter((f) => f.endsWith('.png'));
 
 for (const f of files) {
   const slug = f.replace(/^pin\d+-/, '').replace(/\.png$/, '');
