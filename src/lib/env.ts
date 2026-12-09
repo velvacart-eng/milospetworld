@@ -42,6 +42,18 @@ const envSchema = z.object({
   // Analytics (SPEC-17+)
   NEXT_PUBLIC_GA_MEASUREMENT_ID: optionalNonEmpty,
 
+  // Direct store — CJ Dropshipping fulfillment
+  CJ_API_KEY: optionalNonEmpty,
+  CJ_API_BASE: optionalUrl,
+  STORE_CURRENCY: z.string().length(3).optional(),
+  STORE_MARKUP: z.coerce.number().positive().optional(),
+  STORE_FLAT_SHIPPING_CENTS: z.coerce.number().int().nonnegative().optional(),
+
+  // Direct store — Stripe Checkout (activated at launch)
+  STRIPE_SECRET_KEY: optionalNonEmpty,
+  STRIPE_WEBHOOK_SECRET: optionalNonEmpty,
+  NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: optionalNonEmpty,
+
   // Feature flags — disabled until the feature ships
   ENABLE_AFFILIATE_MONETIZATION: boolFlag,
   ENABLE_DROPSHIPPING: boolFlag,

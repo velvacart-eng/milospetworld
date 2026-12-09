@@ -1,10 +1,66 @@
-import type { NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 
+const STORE_HOST_PREFIXES = ["shop.", "store."];
+const MAIN_DOMAIN = "milospetworld.com";
+
+/** Store URL prefixes served on the shop subdomain (rewritten to /store/*). */
+const STORE_PATHS = new Set(["/", "/cart", "/checkout"]);
+const STORE_PREFIXES = ["/product/", "/category/"];
+
+function isStoreHost(host: string): boolean {
+  const h = (host.split(":")[0] ?? "").toLowerCase();
+  return STORE_HOST_PREFIXES.some((p) => h.startsWith(p)) || h === "shop.localhost";
+}
+
+function isStorePath(pathname: string): boolean {
+  if (STORE_PATHS.has(pathname)) return true;
+  return STORE_PREFIXES.some((p) => pathname.startsWith(p));
+}
+
 export async function proxy(request: NextRequest) {
+  const host = request.headers.get("host") ?? "";
+  const { pathname } = request.nextUrl;
+
+  // ---- Store subdomain: shop.milospetworld.com -------------------------
+  if (isStoreHost(host)) {
+    // Static assets, APIs and admin/auth routes pass through untouched.
+    if (
+      pathname.startsWith("/_next") ||
+      pathname.startsWith("/api/") ||
+      pathname.startsWith("/admin") ||
+      pathname === "/favicon.ico" ||
+      pathname === "/robots.txt" ||
+      pathname === "/sitemap.xml"
+    ) {
+      return NextResponse.next();
+    }
+
+    if (isStorePath(pathname)) {
+      const url = request.nextUrl.clone();
+      url.pathname = pathname === "/" ? "/store" : `/store${pathname}`;
+      return NextResponse.rewrite(url);
+    }
+
+    // Anything else on the shop subdomain belongs to the main site.
+    const url = request.nextUrl.clone();
+    url.hostname = MAIN_DOMAIN;
+    url.host = MAIN_DOMAIN;
+    url.port = "";
+    url.protocol = "https:";
+    return NextResponse.redirect(url, 308);
+  }
+
+  // ---- Main domain ------------------------------------------------------
+  const isAdminPath =
+    pathname.startsWith("/admin") || pathname.startsWith("/api/admin");
+  if (!isAdminPath) return NextResponse.next();
   return updateSession(request);
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/api/admin/:path*"],
+  matcher: [
+    // Run on every page request; static assets are excluded for performance.
+    "/((?!_next/static|_next/image|favicon.ico|brand/|graphics/).*)",
+  ],
 };

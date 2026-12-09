@@ -1,0 +1,189 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { formatPrice } from "@/lib/store/format";
+import { useCart } from "./cart-provider";
+
+interface VariantOption {
+  id: string;
+  cjVid: string;
+  label: string | null;
+  options: Record<string, string>;
+  priceCents: number;
+  compareAtCents: number | null;
+  stock: number | null;
+  imageUrl: string | null;
+}
+
+export function AddToCart({
+  productSlug,
+  productName,
+  variants,
+}: {
+  productSlug: string;
+  productName: string;
+  variants: VariantOption[];
+}) {
+  const router = useRouter();
+  const { addItem } = useCart();
+  const [variantId, setVariantId] = useState(variants[0]?.id ?? "");
+  const [qty, setQty] = useState(1);
+  const [added, setAdded] = useState(false);
+
+  const variant = variants.find((v) => v.id === variantId) ?? variants[0];
+  const outOfStock = variant ? (variant.stock ?? 1) <= 0 : true;
+
+  // Group options into selectable dimensions when variants expose them.
+  const optionKeys = Array.from(
+    new Set(variants.flatMap((v) => Object.keys(v.options ?? {}))),
+  );
+
+  function handleAdd() {
+    if (!variant || outOfStock) return;
+    addItem(
+      {
+        variantId: variant.id,
+        productSlug,
+        name: productName,
+        variantLabel: variant.label,
+        priceCents: variant.priceCents,
+        imageUrl: variant.imageUrl,
+      },
+      qty,
+    );
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1600);
+  }
+
+  return (
+    <div className="space-y-4">
+      {optionKeys.length > 0 && (
+        <div className="space-y-3">
+          {optionKeys.map((key) => {
+            const choices = Array.from(
+              new Set(
+                variants
+                  .map((v) => v.options?.[key])
+                  .filter((x): x is string => Boolean(x)),
+              ),
+            );
+            if (choices.length <= 1) return null;
+            return (
+              <div key={key}>
+                <p className="mb-1.5 text-sm font-semibold capitalize text-charcoal">
+                  {key}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {choices.map((choice) => {
+                    const matching = variants.find(
+                      (v) => v.options?.[key] === choice,
+                    );
+                    const active = variant?.options?.[key] === choice;
+                    return (
+                      <button
+                        key={choice}
+                        type="button"
+                        disabled={!matching}
+                        onClick={() => matching && setVariantId(matching.id)}
+                        className={`rounded-[var(--radius-control)] border px-3 py-1.5 text-sm font-medium transition ${
+                          active
+                            ? "border-primary bg-primary text-white"
+                            : "border-border bg-white hover:border-primary/40"
+                        } disabled:opacity-40`}
+                      >
+                        {choice}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {variants.length > 1 && optionKeys.length === 0 && (
+        <div>
+          <p className="mb-1.5 text-sm font-semibold text-charcoal">Options</p>
+          <div className="flex flex-wrap gap-2">
+            {variants.map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                onClick={() => setVariantId(v.id)}
+                className={`rounded-[var(--radius-control)] border px-3 py-1.5 text-sm font-medium transition ${
+                  variant?.id === v.id
+                    ? "border-primary bg-primary text-white"
+                    : "border-border bg-white hover:border-primary/40"
+                }`}
+              >
+                {v.label ?? v.id.slice(0, 8)}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="flex items-center gap-4">
+        <div className="flex items-center rounded-[var(--radius-control)] border border-border bg-white">
+          <button
+            type="button"
+            aria-label="Decrease quantity"
+            className="px-3 py-2 text-lg leading-none"
+            onClick={() => setQty((q) => Math.max(1, q - 1))}
+          >
+            −
+          </button>
+          <span className="w-8 text-center text-sm font-semibold">{qty}</span>
+          <button
+            type="button"
+            aria-label="Increase quantity"
+            className="px-3 py-2 text-lg leading-none"
+            onClick={() => setQty((q) => Math.min(10, q + 1))}
+          >
+            +
+          </button>
+        </div>
+
+        <p className="text-xl font-bold text-charcoal">
+          {variant ? formatPrice(variant.priceCents) : "—"}
+          {variant?.compareAtCents && variant.compareAtCents > variant.priceCents && (
+            <span className="ml-2 text-sm font-medium text-muted-foreground line-through">
+              {formatPrice(variant.compareAtCents)}
+            </span>
+          )}
+        </p>
+      </div>
+
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <Button
+          size="lg"
+          className="flex-1"
+          disabled={!variant || outOfStock}
+          onClick={handleAdd}
+        >
+          {outOfStock ? "Out of stock" : added ? "Added to cart ✓" : "Add to cart"}
+        </Button>
+        <Button
+          size="lg"
+          variant="honey"
+          className="flex-1"
+          disabled={!variant || outOfStock}
+          onClick={() => {
+            handleAdd();
+            router.push("/store/checkout");
+          }}
+        >
+          Buy now
+        </Button>
+      </div>
+      {!outOfStock && (
+        <p className="text-xs text-muted-foreground">
+          Ships in 7–12 days · Free shipping over $75 · 30-day returns
+        </p>
+      )}
+    </div>
+  );
+}
