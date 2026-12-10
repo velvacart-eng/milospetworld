@@ -192,3 +192,124 @@ export async function sendFollowUpEmail(to: string): Promise<boolean> {
     html: emailShell(inner),
   });
 }
+
+interface OrderItemRow {
+  name: string;
+  variant_label: string | null;
+  quantity: number;
+  unit_price_cents: number;
+  cj_vid?: string;
+}
+
+function fmtCents(c: number) {
+  return `$${(c / 100).toFixed(2)}`;
+}
+
+/** Order confirmation to the customer after successful payment. */
+export async function sendOrderConfirmationEmail(opts: {
+  to: string;
+  orderNumber: string;
+  customerName: string;
+  items: OrderItemRow[];
+  subtotalCents: number;
+  discountCents: number;
+  shippingCents: number;
+  totalCents: number;
+}): Promise<boolean> {
+  const rows = opts.items
+    .map(
+      (i) => `<tr>
+        <td style="padding:8px 0;border-bottom:1px solid #f5f5f4;font-family:Arial,sans-serif;font-size:14px;color:#44403c">
+          ${escapeHtml(i.name)}${i.variant_label ? `<br><span style="color:#a8a29e;font-size:12px">${escapeHtml(i.variant_label)}</span>` : ""}
+        </td>
+        <td style="padding:8px 0;border-bottom:1px solid #f5f5f4;text-align:center;font-family:Arial,sans-serif;font-size:14px">${i.quantity}</td>
+        <td style="padding:8px 0;border-bottom:1px solid #f5f5f4;text-align:right;font-family:Arial,sans-serif;font-size:14px">${fmtCents(i.unit_price_cents * i.quantity)}</td>
+      </tr>`,
+    )
+    .join("");
+
+  const inner = `
+      <h1 style="margin:0 0 8px;font-size:24px;color:#1c1917">Order confirmed — thank you, ${escapeHtml(opts.customerName.split(" ")[0] ?? "")}!</h1>
+      <p style="margin:0 0 20px;line-height:1.6;font-family:Arial,sans-serif;font-size:15px;color:#44403c">
+        Your payment was received and order <strong>${escapeHtml(opts.orderNumber)}</strong> is being prepared.
+        We'll email tracking details as soon as it ships.
+      </p>
+      <table style="width:100%;border-collapse:collapse;margin:0 0 16px">
+        ${rows}
+      </table>
+      <table style="width:100%;border-collapse:collapse;font-family:Arial,sans-serif;font-size:14px;color:#44403c">
+        <tr><td style="padding:3px 0">Subtotal</td><td style="text-align:right">${fmtCents(opts.subtotalCents)}</td></tr>
+        ${opts.discountCents > 0 ? `<tr><td style="padding:3px 0;color:#047857">Discounts</td><td style="text-align:right;color:#047857">−${fmtCents(opts.discountCents)}</td></tr>` : ""}
+        <tr><td style="padding:3px 0">Shipping</td><td style="text-align:right">${opts.shippingCents === 0 ? "Free" : fmtCents(opts.shippingCents)}</td></tr>
+        <tr><td style="padding:8px 0;font-weight:bold;font-size:16px;color:#1c1917">Total paid</td><td style="text-align:right;font-weight:bold;font-size:16px;color:#1c1917">${fmtCents(opts.totalCents)}</td></tr>
+      </table>
+      <p style="margin:24px 0 0;font-family:Arial,sans-serif;font-size:13px;color:#78716c">
+        Track your order anytime at
+        <a href="https://shop.milospetworld.com/store/track" style="color:#047857">shop.milospetworld.com/store/track</a>
+        with your order number and this email address.
+      </p>`;
+
+  return sendEmail({
+    to: opts.to,
+    subject: `Order ${opts.orderNumber} confirmed — Milo's Pet World`,
+    html: emailShell(inner),
+  });
+}
+
+/** New-order alert to the store owner(s) — includes CJ variant IDs for manual fulfilment. */
+export async function sendOrderNotificationEmail(opts: {
+  orderNumber: string;
+  customerName: string;
+  customerEmail: string;
+  items: OrderItemRow[];
+  totalCents: number;
+  shippingAddress: Record<string, string | undefined>;
+}): Promise<boolean> {
+  const a = opts.shippingAddress;
+  const addr = [a.address1, a.address2, a.city, a.province, a.zip, a.countryCode]
+    .filter(Boolean)
+    .join(", ");
+  const rows = opts.items
+    .map(
+      (i) => `<tr>
+        <td style="padding:6px 0;border-bottom:1px solid #f5f5f4;font-family:Arial,sans-serif;font-size:14px">${escapeHtml(i.name)}${i.variant_label ? ` — <em>${escapeHtml(i.variant_label)}</em>` : ""}</td>
+        <td style="padding:6px 0;border-bottom:1px solid #f5f5f4;text-align:center;font-family:Arial,sans-serif;font-size:14px">×${i.quantity}</td>
+        <td style="padding:6px 0;border-bottom:1px solid #f5f5f4;font-family:monospace;font-size:12px;color:#78716c">${escapeHtml(i.cj_vid ?? "")}</td>
+      </tr>`,
+    )
+    .join("");
+
+  const inner = `
+      <h1 style="margin:0 0 8px;font-size:22px;color:#1c1917">New paid order: ${escapeHtml(opts.orderNumber)}</h1>
+      <p style="margin:0 0 16px;font-family:Arial,sans-serif;font-size:15px;color:#44403c">
+        <strong>${fmtCents(opts.totalCents)}</strong> — payment captured via PayPal. Fulfil on CJ manually.
+      </p>
+      <table style="width:100%;border-collapse:collapse;margin:0 0 16px">
+        <tr><td style="font-family:Arial,sans-serif;font-size:12px;color:#78716c;padding-bottom:4px" colspan="3">ITEMS (CJ variant IDs on the right)</td></tr>
+        ${rows}
+      </table>
+      <p style="margin:0 0 6px;font-family:Arial,sans-serif;font-size:14px;color:#44403c">
+        <strong>Customer:</strong> ${escapeHtml(opts.customerName)} &lt;${escapeHtml(opts.customerEmail)}&gt;
+      </p>
+      <p style="margin:0 0 16px;font-family:Arial,sans-serif;font-size:14px;color:#44403c">
+        <strong>Ship to:</strong> ${escapeHtml(addr)}${a.phone ? ` · ${escapeHtml(a.phone)}` : ""}
+      </p>
+      <p style="margin:0;font-family:Arial,sans-serif;font-size:13px;color:#78716c">
+        Fulfilment steps: create the order in CJ Dropshipping with the variant IDs above, pay from your CJ balance, then add the tracking number in Supabase when CJ provides it.
+      </p>`;
+
+  // Notify both owner inboxes; succeed if either sends.
+  const results = await Promise.all([
+    sendEmail({
+      to: "contact@milospetworld.com",
+      subject: `[ORDER] ${opts.orderNumber} — ${fmtCents(opts.totalCents)} paid`,
+      html: emailShell(inner),
+    }),
+    sendEmail({
+      to: "vijay0262@gmail.com",
+      subject: `[ORDER] ${opts.orderNumber} — ${fmtCents(opts.totalCents)} paid`,
+      html: emailShell(inner),
+    }),
+  ]);
+  return results.some(Boolean);
+}

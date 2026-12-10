@@ -1,8 +1,12 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { z } from "zod";
 import { createStoreServiceClient } from "@/lib/store/db";
 import { isPayPalConfigured, paypalCaptureOrder } from "@/lib/store/paypal";
 import { fulfilStoreOrder } from "@/lib/store/fulfil";
+import {
+  sendOrderConfirmationEmail,
+  sendOrderNotificationEmail,
+} from "@/lib/email";
 import { isSupabaseConfigured } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
@@ -105,9 +109,48 @@ export async function POST(request: Request) {
       );
     }
 
-    // Fire-and-forget fulfilment — payment is already secured, fulfilment
-    // retries independently if CJ is slow or rate-limited.
-    fulfilStoreOrder(order.id).catch(() => undefined);
+    // Notifications + fulfilment — fire-and-forget, payment is already secured.
+    // Manual fulfilment mode (default): owner is emailed and fulfils on CJ by
+    // hand. Set STORE_AUTO_FULFIL=true to auto-create + pay CJ orders instead.
+    after(async () => {
+      const { data: full } = await db
+        .from("store_orders")
+        .select("*, store_order_items(*)")
+        .eq("id", order.id)
+        .single();
+      const items = (full?.store_order_items ?? []) as {
+        name: string;
+        variant_label: string | null;
+        quantity: number;
+        unit_price_cents: number;
+        cj_vid: string;
+      }[];
+      const shared = {
+        orderNumber: order.order_number,
+        items,
+        totalCents: order.total_cents,
+      };
+      await Promise.all([
+        sendOrderConfirmationEmail({
+          ...shared,
+          to: order.email,
+          customerName: full?.customer_name ?? "there",
+          subtotalCents: full?.subtotal_cents ?? order.total_cents,
+          discountCents: full?.discount_cents ?? 0,
+          shippingCents: full?.shipping_cents ?? 0,
+        }),
+        sendOrderNotificationEmail({
+          ...shared,
+          customerName: full?.customer_name ?? "Customer",
+          customerEmail: order.email,
+          shippingAddress: (full?.shipping_address ?? {}) as Record<string, string | undefined>,
+        }),
+      ]).catch(() => undefined);
+
+      if (process.env.STORE_AUTO_FULFIL === "true") {
+        fulfilStoreOrder(order.id).catch(() => undefined);
+      }
+    });
 
     return NextResponse.json({ ok: true, status: "paid" });
   } catch (e) {
