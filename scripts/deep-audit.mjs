@@ -29,11 +29,12 @@ async function auditPage(url){
   const h1s = [...html.matchAll(/<h1[\s>]/g)].length;
   if (h1s===0) issues.push(`NOH1 ${url}`);
   if (h1s>1) issues.push(`MULTI-H1(${h1s}) ${url}`);
-  const title = (html.match(/<title>([^<]*)<\/title>/)||[])[1]??"";
+  const decode = (s) => s.replace(/&#x27;|&#39;|&apos;/g, "'").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+  const title = decode((html.match(/<title>([^<]*)<\/title>/)||[])[1]??"");
   if (!title) issues.push(`NOTITLE ${url}`);
   else if (title.length>65) issues.push(`LONG-TITLE(${title.length}) ${url}`);
   else if (title.length<15) issues.push(`SHORT-TITLE(${title.length}) ${url}`);
-  const desc = (html.match(/name="description" content="([^"]*)"/)||[])[1]??"";
+  const desc = decode((html.match(/name="description" content="([^"]*)"/)||[])[1]??"");
   if (!desc) issues.push(`NODESC ${url}`);
   else if (desc.length>170) issues.push(`LONG-DESC(${desc.length}) ${url}`);
   else if (desc.length<40) issues.push(`THIN-DESC(${desc.length}) ${url}`);
@@ -105,13 +106,11 @@ console.log(`images checked: ${imgUrls.size}, bad: ${badImg}`);
 
 // ---- DB integrity ----
 console.log("DB checks...");
-const {data:sp} = await sb.from("store_products").select("slug,name,category_slug,status").eq("status","active");
+const {data:sp} = await sb.from("store_products").select("id,slug,name,category_slug,status,images").eq("status","active");
 const {data:sv} = await sb.from("store_variants").select("product_id,price_cents,image_url");
-const {data:si} = await sb.from("store_product_images").select("product_id");
 const {data:offers} = await sb.from("v_product_offers_public").select("product_id,url").limit(500).catch?.(()=>({data:null})) ?? {data:null};
 issues.push(`DB store_products active: ${sp?.length}`);
-const imgSet=new Set((si??[]).map(x=>x.product_id));
-console.log(`store products without images: ${sp?.filter(p=>!imgSet.has(p.id)).length??"?"}`);
+console.log(`store products without images: ${sp?.filter(p=>!Array.isArray(p.images)||p.images.length===0).length??"?"}`);
 
 console.log("\n=== ISSUES ("+issues.length+") ===");
 issues.forEach(i=>console.log(" "+i));

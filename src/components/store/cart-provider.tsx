@@ -23,6 +23,8 @@ interface CartContextValue {
   setQuantity: (variantId: string, quantity: number) => void;
   removeItem: (variantId: string) => void;
   clear: () => void;
+  /** Replace the whole cart — used by the abandoned-cart recovery link. */
+  restore: (lines: CartLine[]) => void;
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -111,14 +113,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const clear = useCallback(() => setItems([]), []);
 
+  const restore = useCallback((lines: CartLine[]) => setItems(lines), []);
+
   const value = useMemo<CartContextValue>(() => {
     const count = items.reduce((n, i) => n + i.quantity, 0);
     const subtotalCents = items.reduce(
       (n, i) => n + i.priceCents * i.quantity,
       0,
     );
-    return { items, count, subtotalCents, hydrated, addItem, addItems, setQuantity, removeItem, clear };
-  }, [items, hydrated, addItem, addItems, setQuantity, removeItem, clear]);
+    return { items, count, subtotalCents, hydrated, addItem, addItems, setQuantity, removeItem, clear, restore };
+  }, [items, hydrated, addItem, addItems, setQuantity, removeItem, clear, restore]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

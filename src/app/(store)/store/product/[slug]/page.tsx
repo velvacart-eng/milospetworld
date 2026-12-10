@@ -48,8 +48,8 @@ export async function generateMetadata({
     .slice(0, 158);
   const baseName = product.name.split(" — ")[0] ?? product.name;
   const titleName =
-    product.name.length > 38
-      ? product.name.slice(0, 38).replace(/\s+\S*$/, "")
+    product.name.length > 34
+      ? product.name.slice(0, 34).replace(/\s+\S*$/, "")
       : product.name;
   return {
     // `absolute` bypasses the layout's "%s | Milo's Pet World Store"
@@ -293,6 +293,7 @@ export default async function StoreProductPage({ params }: { params: Params }) {
                 productId={product.id}
                 productSlug={product.slug}
                 productName={product.name}
+                fallbackImageUrl={product.images?.[0] ?? null}
                 variants={product.variants.map((v) => ({
                   id: v.id,
                   cjVid: v.cj_vid,

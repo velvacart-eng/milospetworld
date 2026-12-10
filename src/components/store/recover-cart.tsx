@@ -11,7 +11,7 @@ type State = "loading" | "restoring" | "empty" | "error";
 /** Reads the recovery token, rebuilds the cart, sends the shopper to checkout. */
 export function RecoverCart({ token }: { token: string }) {
   const router = useRouter();
-  const { addItem, hydrated } = useCart();
+  const { restore, hydrated } = useCart();
   const [state, setState] = useState<State>("loading");
   const itemsRef = useRef<CartLine[]>([]);
   const ran = useRef(false);
@@ -30,12 +30,10 @@ export function RecoverCart({ token }: { token: string }) {
 
   useEffect(() => {
     if (state !== "restoring" || !hydrated) return;
-    for (const line of itemsRef.current) {
-      addItem(line, line.quantity);
-    }
+    restore(itemsRef.current);
     const t = setTimeout(() => router.replace("/store/checkout"), 600);
     return () => clearTimeout(t);
-  }, [state, hydrated, addItem, router]);
+  }, [state, hydrated, restore, router]);
 
   return (
     <div className="mx-auto max-w-md rounded-[var(--radius-card)] border border-border bg-white p-10 text-center">

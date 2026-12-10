@@ -22,11 +22,13 @@ export function AddToCart({
   productId,
   productSlug,
   productName,
+  fallbackImageUrl = null,
   variants,
 }: {
   productId: string;
   productSlug: string;
   productName: string;
+  fallbackImageUrl?: string | null;
   variants: VariantOption[];
 }) {
   const router = useRouter();
@@ -76,7 +78,7 @@ export function AddToCart({
         name: productName,
         variantLabel: variant.label,
         priceCents: variant.priceCents,
-        imageUrl: variant.imageUrl,
+        imageUrl: variant.imageUrl ?? fallbackImageUrl,
       },
       qty,
     );

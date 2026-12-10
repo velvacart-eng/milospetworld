@@ -68,7 +68,11 @@ export function BundleCard({
             >
               {img ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={img} alt="" className="h-full w-full object-cover" />
+                <img
+                  src={img}
+                  alt={i === 0 ? product.name : partner.name}
+                  className="h-full w-full object-cover"
+                />
               ) : null}
             </span>
           ))}
