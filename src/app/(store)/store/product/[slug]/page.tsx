@@ -43,12 +43,34 @@ export async function generateMetadata({
   const { slug } = await params;
   const product = await load(slug);
   if (!product) return {};
+  const desc = (product.description ?? "")
+    .replace(/\s+/g, " ")
+    .slice(0, 158);
+  const baseName = product.name.split(" — ")[0] ?? product.name;
   return {
-    title: product.name,
+    title: `${product.name} | Buy Online at Milo's Pet World`,
     description:
-      product.description?.slice(0, 160) ??
-      `Buy ${product.name} from Milo's Pet World store.`,
-    openGraph: { images: product.images?.[0] ? [product.images[0]] : undefined },
+      desc ||
+      `Shop ${baseName} online at Milo's Pet World. Free shipping over $75, 30-day returns, fast US delivery.`,
+    keywords: [
+      baseName,
+      `${baseName} for dogs`,
+      `${baseName} for cats`,
+      `buy ${baseName} online`,
+      product.category_slug
+        ? `${product.category_slug} pet supplies`
+        : "pet supplies",
+      "Milo's Pet World",
+    ],
+    alternates: {
+      canonical: `https://shop.milospetworld.com/product/${product.slug}`,
+    },
+    openGraph: {
+      title: product.name,
+      description: desc,
+      type: "website",
+      images: product.images?.[0] ? [product.images[0]] : undefined,
+    },
   };
 }
 

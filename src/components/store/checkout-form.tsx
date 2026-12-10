@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/store/format";
 import { useCart } from "./cart-provider";
 import { useBundleDiscount } from "./use-bundle-discount";
+import { PayPalButtons, paypalEnabled } from "./paypal-buttons";
 
 const FREE_SHIPPING_CENTS = 7500;
 const FLAT_SHIPPING_CENTS = 599;
@@ -28,6 +29,7 @@ const COUNTRIES = [
 interface OrderResult {
   orderNumber: string;
   totalCents: number;
+  paid: boolean;
 }
 
 export function CheckoutForm() {
@@ -48,6 +50,7 @@ export function CheckoutForm() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<OrderResult | null>(null);
   const [coupon, setCoupon] = useState("");
+  const processingRef = useRef(false);
 
   const payableCents = Math.max(0, subtotalCents - discountCents);
   const shippingCents =
@@ -70,45 +73,110 @@ export function CheckoutForm() {
     [hydrated, items.length, form],
   );
 
+  /** Creates the store order server-side; returns the order number. */
+  async function createStoreOrder(): Promise<{
+    orderNumber: string;
+    totalCents: number;
+  }> {
+    const res = await fetch("/api/store/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: form.email,
+        customerName: form.name,
+        shipping: {
+          address1: form.address1,
+          address2: form.address2 || undefined,
+          city: form.city,
+          province: form.province || undefined,
+          zip: form.zip || undefined,
+          countryCode: form.country,
+          phone: form.phone || undefined,
+        },
+        items: items.map((i) => ({
+          variantId: i.variantId,
+          quantity: i.quantity,
+        })),
+        discountCode: coupon.trim() || undefined,
+      }),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      throw new Error(json.error ?? "Could not place the order. Please try again.");
+    }
+    return { orderNumber: json.orderNumber, totalCents: json.totalCents };
+  }
+
+  /** Legacy no-payment flow (used only when PayPal is not configured). */
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!canSubmit || submitting) return;
+    if (!canSubmit || submitting || paypalEnabled) return;
     setSubmitting(true);
     setError(null);
     try {
-      const res = await fetch("/api/store/orders", {
+      const order = await createStoreOrder();
+      setResult({ ...order, paid: false });
+      clear();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Network error — please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  /** PayPal createOrder — store order first, then the paypal order. */
+  async function paypalCreateOrder(): Promise<string> {
+    if (processingRef.current) throw new Error("already processing");
+    if (!canSubmit) {
+      setError("Please complete your contact and shipping details first.");
+      throw new Error("form incomplete");
+    }
+    setError(null);
+    const order = await createStoreOrder();
+    orderRef.current = order;
+    const res = await fetch("/api/store/paypal/create-order", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ orderNumber: order.orderNumber }),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      throw new Error(json.error ?? "Could not start payment.");
+    }
+    return json.paypalOrderId as string;
+  }
+
+  const orderRef = useRef<{ orderNumber: string; totalCents: number } | null>(null);
+
+  async function paypalCapture(paypalOrderId: string) {
+    if (!orderRef.current) {
+      setError("Order reference lost — please contact support.");
+      return;
+    }
+    processingRef.current = true;
+    setSubmitting(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/store/paypal/capture-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          email: form.email,
-          customerName: form.name,
-          shipping: {
-            address1: form.address1,
-            address2: form.address2 || undefined,
-            city: form.city,
-            province: form.province || undefined,
-            zip: form.zip || undefined,
-            countryCode: form.country,
-            phone: form.phone || undefined,
-          },
-          items: items.map((i) => ({
-            variantId: i.variantId,
-            quantity: i.quantity,
-          })),
-          discountCode: coupon.trim() || undefined,
+          orderNumber: orderRef.current.orderNumber,
+          paypalOrderId,
         }),
       });
       const json = await res.json();
       if (!res.ok) {
-        setError(json.error ?? "Could not place the order. Please try again.");
+        setError(json.error ?? "Payment captured but confirmation failed — contact support with your order number.");
         return;
       }
-      setResult({ orderNumber: json.orderNumber, totalCents: json.totalCents });
+      setResult({ ...orderRef.current, paid: true });
       clear();
     } catch {
-      setError("Network error — please try again.");
+      setError("Network error confirming payment — if you were charged, contact support with your order number.");
     } finally {
       setSubmitting(false);
+      processingRef.current = false;
     }
   }
 
@@ -118,19 +186,24 @@ export function CheckoutForm() {
         <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary-soft text-2xl text-primary">
           ✓
         </div>
-        <h2 className="text-xl font-bold">Order {result.orderNumber} received</h2>
+        <h2 className="text-xl font-bold">
+          {result.paid ? "Payment received — thank you!" : `Order ${result.orderNumber} received`}
+        </h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Total: <strong>{formatPrice(result.totalCents)}</strong>. We&apos;ll email
-          you a confirmation and tracking details once your order ships.
+          Order <strong>{result.orderNumber}</strong> · Total:{" "}
+          <strong>{formatPrice(result.totalCents)}</strong>.
+          {result.paid
+            ? " Your payment is confirmed and your order is being prepared for shipment. We'll email tracking details as soon as it ships."
+            : " We'll email you a confirmation and tracking details once your order ships."}
         </p>
-        <p className="mt-4 text-xs text-muted-foreground">
-          Card payments activate at launch — this order is reserved and will be
-          fulfilled as soon as payment is enabled. Questions? Reply to your
-          confirmation email.
-        </p>
-        <Link href="/store" className="mt-6 inline-block">
-          <Button variant="outline">Continue shopping</Button>
+        <Link href="/store/track" className="mt-4 inline-block text-sm text-primary underline">
+          Track your order anytime →
         </Link>
+        <div>
+          <Link href="/store" className="mt-6 inline-block">
+            <Button variant="outline">Continue shopping</Button>
+          </Link>
+        </div>
       </div>
     );
   }
@@ -199,11 +272,19 @@ export function CheckoutForm() {
 
         <div className="rounded-[var(--radius-card)] border border-border bg-white p-5">
           <h2 className="mb-2 font-bold">Payment</h2>
-          <p className="rounded-lg bg-honey-light p-3 text-sm text-charcoal">
-            Card payments (Stripe + PayPal) go live at launch. Placing the order
-            now reserves your items and locks in pricing — no payment is
-            collected yet.
-          </p>
+          {paypalEnabled ? (
+            <p className="rounded-lg bg-primary-soft p-3 text-sm text-charcoal">
+              Secure payment via <strong>PayPal</strong> — pay with your PayPal
+              balance, bank account, or any major card. Your payment is protected
+              by PayPal Buyer Protection.
+            </p>
+          ) : (
+            <p className="rounded-lg bg-honey-light p-3 text-sm text-charcoal">
+              Card payments (Stripe + PayPal) go live at launch. Placing the order
+              now reserves your items and locks in pricing — no payment is
+              collected yet.
+            </p>
+          )}
         </div>
       </div>
 
@@ -241,30 +322,54 @@ export function CheckoutForm() {
           </div>
         </dl>
         {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
-        <Button type="submit" size="lg" className="mt-4 w-full" disabled={!canSubmit || submitting}>
-          {submitting ? "Placing order…" : "Place order"}
-        </Button>
+
+        {paypalEnabled ? (
+          <div className="mt-4">
+            {!canSubmit && (
+              <p className="mb-2 rounded-lg bg-muted p-2 text-center text-xs text-muted-foreground">
+                Fill in your details above to enable payment
+              </p>
+            )}
+            <PayPalButtons
+              disabled={!canSubmit}
+              createOrder={paypalCreateOrder}
+              onApproved={paypalCapture}
+              onError={(msg) => setError(msg)}
+            />
+            {submitting && (
+              <p className="mt-2 text-center text-sm text-muted-foreground">
+                Confirming your payment…
+              </p>
+            )}
+          </div>
+        ) : (
+          <Button type="submit" size="lg" className="mt-4 w-full" disabled={!canSubmit || submitting}>
+            {submitting ? "Placing order…" : "Place order"}
+          </Button>
+        )}
       </div>
     </form>
 
     {/* Sticky mobile place-order bar */}
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
-      <div className="mx-auto flex max-w-3xl items-center gap-3">
-        <div className="min-w-0 flex-1">
-          <p className="text-xs text-muted-foreground">Total</p>
-          <p className="text-base font-bold text-charcoal">{formatPrice(totalCents)}</p>
+    {!paypalEnabled && (
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
+        <div className="mx-auto flex max-w-3xl items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="text-xs text-muted-foreground">Total</p>
+            <p className="text-base font-bold text-charcoal">{formatPrice(totalCents)}</p>
+          </div>
+          <Button
+            type="submit"
+            form="checkout-form"
+            size="lg"
+            className="flex-1 sm:flex-none sm:px-8"
+            disabled={!canSubmit || submitting}
+          >
+            {submitting ? "Placing order…" : "Place order"}
+          </Button>
         </div>
-        <Button
-          type="submit"
-          form="checkout-form"
-          size="lg"
-          className="flex-1 sm:flex-none sm:px-8"
-          disabled={!canSubmit || submitting}
-        >
-          {submitting ? "Placing order…" : "Place order"}
-        </Button>
       </div>
-    </div>
+    )}
     </div>
   );
 }

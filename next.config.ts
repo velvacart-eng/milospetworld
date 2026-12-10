@@ -10,12 +10,14 @@ const isDev = process.env.NODE_ENV === "development";
 const csp = [
   "default-src 'self'",
   // Next.js injects inline bootstrap scripts; unsafe-eval only needed for dev tooling.
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' https://www.paypal.com https://www.sandbox.paypal.com${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://*.supabase.co https://*.cjdropshipping.com",
+  "img-src 'self' data: blob: https://*.supabase.co https://*.cjdropshipping.com https://www.paypalobjects.com https://www.paypal.com",
   "media-src 'self' https://*.supabase.co",
   "font-src 'self'",
-  `connect-src 'self' https://*.supabase.co wss://*.supabase.co${isDev ? " ws: http://localhost:*" : ""}`,
+  `connect-src 'self' https://*.supabase.co wss://*.supabase.co https://www.paypal.com https://www.sandbox.paypal.com https://www.paypalobjects.com${isDev ? " ws: http://localhost:*" : ""}`,
+  "frame-src 'self' https://www.paypal.com https://www.sandbox.paypal.com",
+  "child-src 'self' https://www.paypal.com https://www.sandbox.paypal.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -28,7 +30,7 @@ const securityHeaders = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {
     key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+    value: "camera=(), microphone=(), geolocation=(), payment=(self), usb=()",
   },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
