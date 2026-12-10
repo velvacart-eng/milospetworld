@@ -212,11 +212,11 @@ for(const p of ["/store/cart","/store/checkout"]){
 // ============ 9. AFFILIATE ============
 console.log("== 9. affiliate ==");
 {
-  const{data:offers}=await sb.from("v_product_offers_public").select("id,url").limit(500);
+  const{data:offers}=await sb.from("product_offers").select("id,url").limit(500);
   if(!offers?.length)issues.push("OFFERS-EMPTY public offers view returned 0");
   else console.log(`  ${offers.length} live offers`);
   // spot check 5 go-redirects resolve
-  const{data:sample}=await sb.from("v_product_offers_public").select("id").limit(5);
+  const{data:sample}=await sb.from("product_offers").select("id").limit(5);
   for(const o of sample??[]){
     const r=await fetchT(`${MAIN}/go/${o.id}`);
     if(r.status!==302)issues.push(`GO-BAD ${r.status} offer ${o.id}`);
