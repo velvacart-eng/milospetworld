@@ -4,6 +4,7 @@ import { TrustPage, trustMetadata } from "@/components/content/trust-page";
 export const metadata: Metadata = trustMetadata(
   "Privacy Policy",
   "How Milo's Pet World collects, uses and protects your data.",
+  "/privacy-policy",
 );
 
 export default function PrivacyPolicyPage() {

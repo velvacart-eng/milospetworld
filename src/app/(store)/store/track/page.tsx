@@ -5,6 +5,7 @@ import { Heading } from "@/components/ui/heading";
 import { TrackOrderForm } from "@/components/store/track-order-form";
 
 export const metadata: Metadata = {
+  alternates: { canonical: 'https://shop.milospetworld.com/track' },
   title: "Track Your Order",
   description: "Check the status and tracking details of your Milo's Pet World order.",
 };

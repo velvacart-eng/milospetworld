@@ -6,6 +6,7 @@ import { Mail, MessageCircle, PackageSearch } from "lucide-react";
 import Link from "next/link";
 
 export const metadata: Metadata = {
+  alternates: { canonical: 'https://shop.milospetworld.com/contact' },
   title: "Contact Us",
   description: "Get in touch with the Milo's Pet World store team.",
 };

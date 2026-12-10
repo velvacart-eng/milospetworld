@@ -6,6 +6,7 @@ import { AffiliateDisclosure } from "@/components/layout/affiliate-disclosure";
 export const metadata: Metadata = trustMetadata(
   "Affiliate Disclosure",
   "How Milo's Pet World earns money through affiliate partnerships — and why it doesn't change our recommendations.",
+  "/affiliate-disclosure",
 );
 
 export default function AffiliateDisclosurePage() {

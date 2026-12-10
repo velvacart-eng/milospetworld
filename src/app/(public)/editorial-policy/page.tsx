@@ -5,6 +5,7 @@ import { TrustPage, trustMetadata } from "@/components/content/trust-page";
 export const metadata: Metadata = trustMetadata(
   "Editorial Policy",
   "How Milo's Pet World creates, reviews and approves product assessments, comparisons and guides.",
+  "/editorial-policy",
 );
 
 export default function EditorialPolicyPage() {

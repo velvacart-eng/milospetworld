@@ -6,6 +6,7 @@ import { brandAssets } from "@/config/assets";
 export const metadata: Metadata = trustMetadata(
   "Meet Milo",
   "The story behind Milo, the golden retriever mascot of Milo's Pet World.",
+  "/meet-milo",
 );
 
 export default function MeetMiloPage() {

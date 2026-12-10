@@ -8,8 +8,12 @@ import { Badge } from "@/components/ui/badge";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { siteConfig } from "@/config/site";
 
-export function trustMetadata(title: string, description: string): Metadata {
-  return { title, description };
+export function trustMetadata(title: string, description: string, path?: string): Metadata {
+  return {
+    title,
+    description,
+    alternates: path ? { canonical: `${siteConfig.url}${path}` } : undefined,
+  };
 }
 
 export function TrustPage({

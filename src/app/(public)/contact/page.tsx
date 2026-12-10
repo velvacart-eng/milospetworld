@@ -7,6 +7,7 @@ import { siteConfig } from "@/config/site";
 export const metadata: Metadata = trustMetadata(
   "Contact",
   `Get in touch with the ${siteConfig.name} team — corrections, questions and feedback.`,
+  "/contact",
 );
 
 export default function ContactPage() {

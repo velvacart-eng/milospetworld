@@ -4,6 +4,7 @@ import { TrustPage, trustMetadata } from "@/components/content/trust-page";
 export const metadata: Metadata = trustMetadata(
   "Cookie Policy",
   "How Milo's Pet World uses cookies and similar technologies.",
+  "/cookie-policy",
 );
 
 export default function CookiePolicyPage() {

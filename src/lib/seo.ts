@@ -11,6 +11,20 @@ export function isIndexable(): boolean {
   return true;
 }
 
+/** SERP budgets: ~60 visible chars for titles, ~160 for descriptions.
+ *  Clamp at a word boundary; the layout adds " | <site name>" to titles. */
+export function clampTitle(title: string, max = 44): string {
+  const t = title.trim();
+  if (t.length <= max) return t;
+  return `${t.slice(0, max).replace(/\s+\S*$/, "")}`;
+}
+
+export function clampDesc(desc: string, max = 160): string {
+  const d = desc.replace(/\s+/g, " ").trim();
+  if (d.length <= max) return d;
+  return `${d.slice(0, max - 1).replace(/\s+\S*$/, "")}…`;
+}
+
 /** Builds page metadata with title template, canonical, OG and Twitter cards. */
 export function pageMetadata({
   title,
@@ -24,6 +38,8 @@ export function pageMetadata({
   noIndex?: boolean;
 }): Metadata {
   const indexable = isIndexable() && !noIndex;
+  title = clampTitle(title);
+  description = clampDesc(description);
   return {
     title,
     description,

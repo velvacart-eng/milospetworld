@@ -4,6 +4,7 @@ import { TrustPage, trustMetadata } from "@/components/content/trust-page";
 export const metadata: Metadata = trustMetadata(
   "Terms of Service",
   "The terms governing use of Milo's Pet World.",
+  "/terms",
 );
 
 export default function TermsPage() {

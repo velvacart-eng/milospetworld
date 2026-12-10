@@ -7,6 +7,7 @@ import { dogCategories, siteConfig } from "@/config/site";
 export const metadata: Metadata = trustMetadata(
   "About Us",
   `Learn about ${siteConfig.name} — an independent, evidence-based dog product discovery platform.`,
+  "/about",
 );
 
 export default function AboutPage() {

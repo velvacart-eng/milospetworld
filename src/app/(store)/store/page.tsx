@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
+  alternates: { canonical: 'https://shop.milospetworld.com/' },
   title: "Shop Dog Products",
   description:
     "Curated dog products shipped fast from Milo's Pet World — tested picks for happy, healthy pups.",

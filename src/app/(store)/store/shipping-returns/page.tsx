@@ -6,6 +6,7 @@ import { Heading } from "@/components/ui/heading";
 import { Truck, RotateCcw, ShieldCheck, PackageCheck } from "lucide-react";
 
 export const metadata: Metadata = {
+  alternates: { canonical: 'https://shop.milospetworld.com/shipping-returns' },
   title: "Shipping & Returns",
   description:
     "Milo's Pet World store shipping times, rates, and 30-day return policy.",

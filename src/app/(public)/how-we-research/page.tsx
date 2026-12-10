@@ -6,6 +6,7 @@ import { TrustPage, trustMetadata } from "@/components/content/trust-page";
 export const metadata: Metadata = trustMetadata(
   "How We Research",
   "The methodology behind Milo's Pet World's product assessments, comparisons and buying guides.",
+  "/how-we-research",
 );
 
 export default function HowWeResearchPage() {
