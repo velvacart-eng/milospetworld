@@ -1,12 +1,3 @@
 {
-  "crons": [
-    {
-      "path": "/api/cron/lead-followup",
-      "schedule": "0 15 * * *"
-    },
-    {
-      "path": "/api/cron/cart-recovery",
-      "schedule": "0 * * * *"
-    }
-  ]
+  "crons": []
 }

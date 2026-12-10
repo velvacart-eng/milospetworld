@@ -66,6 +66,9 @@ export function CartView() {
               {item.variantLabel && (
                 <p className="text-sm text-muted-foreground">{item.variantLabel}</p>
               )}
+              {item.isBump && (
+                <p className="text-xs font-semibold text-primary">Bump deal</p>
+              )}
               <div className="mt-2 flex items-center gap-3">
                 <div className="flex items-center rounded-[var(--radius-control)] border border-border">
                   <button

@@ -325,6 +325,11 @@ export function CheckoutForm() {
               <span className="text-muted-foreground">
                 {i.quantity}× {i.name}
                 {i.variantLabel ? ` (${i.variantLabel})` : ""}
+                {i.isBump && (
+                  <span className="ml-1 rounded bg-primary-soft px-1 py-0.5 text-[10px] font-bold text-primary">
+                    BUMP DEAL
+                  </span>
+                )}
               </span>
               <span className="font-medium">{formatPrice(i.priceCents * i.quantity)}</span>
             </li>

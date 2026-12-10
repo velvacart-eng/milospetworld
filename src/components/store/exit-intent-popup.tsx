@@ -1,17 +1,23 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { X, Mail, Tag } from "lucide-react";
 
 const KEY = "mpw-popup-shown";
 
+// Never interrupt a buyer mid-flow.
+const SUPPRESS_PATHS = ["/store/checkout", "/store/cart", "/store/recover"];
+
 /** Exit-intent / timed email capture. Shows once per session. */
 export function ExitIntentPopup() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "loading" | "done" | "error">("idle");
 
   useEffect(() => {
+    if (SUPPRESS_PATHS.some((p) => pathname.startsWith(p))) return;
     if (sessionStorage.getItem(KEY)) return;
 
     let shown = false;
@@ -43,7 +49,7 @@ export function ExitIntentPopup() {
       window.removeEventListener("scroll", onScroll);
       clearTimeout(timer);
     };
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     if (!open) return;

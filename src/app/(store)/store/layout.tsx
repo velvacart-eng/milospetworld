@@ -4,6 +4,7 @@ import { StoreNav } from "@/components/store/store-nav";
 import { StoreFooter } from "@/components/store/store-footer";
 import { ExitIntentPopup } from "@/components/store/exit-intent-popup";
 import { MetaPixel } from "@/components/store/meta-pixel";
+import { SweepPing } from "@/components/store/sweep-ping";
 import { listStoreCategories } from "@/lib/store/catalogue";
 
 export const metadata: Metadata = {
@@ -28,6 +29,7 @@ export default async function StoreLayout({
       <main className="flex-1">{children}</main>
       <StoreFooter categories={categories} />
       <ExitIntentPopup />
+      <SweepPing />
     </CartProvider>
   );
 }

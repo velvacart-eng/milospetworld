@@ -107,6 +107,9 @@ export function CartDrawer({
                       {item.variantLabel && (
                         <p className="text-xs text-muted-foreground">{item.variantLabel}</p>
                       )}
+                      {item.isBump && (
+                        <p className="text-xs font-semibold text-primary">Bump deal</p>
+                      )}
                       <div className="mt-1.5 flex items-center gap-2">
                         <div className="flex items-center rounded-[var(--radius-control)] border border-border">
                           <button

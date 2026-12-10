@@ -14,6 +14,7 @@ const cartLineSchema = z.object({
   priceCents: z.number().int().min(0).max(10_000_000),
   imageUrl: z.string().max(1000).nullable(),
   quantity: z.number().int().min(1).max(99),
+  isBump: z.boolean().optional(),
 });
 
 const bodySchema = z.object({
