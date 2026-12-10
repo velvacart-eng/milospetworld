@@ -12,7 +12,7 @@ export function StoreNav({ categories }: {
 }) {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-cream/95 backdrop-blur">
-      <Container className="flex h-16 items-center justify-between gap-3">
+      <Container className="flex items-center justify-between gap-3 py-2 lg:py-3">
         <StoreLogo />
 
         <div className="hidden flex-1 justify-center sm:flex">

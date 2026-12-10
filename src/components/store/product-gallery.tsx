@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Play } from "lucide-react";
 import { PawIcon as Paw } from "@/components/ui/paw-icon";
 
@@ -16,11 +16,33 @@ export function ProductGallery({
   name: string;
 }) {
   const [active, setActive] = useState(0);
-  const slides: Media[] = [
+  // Variant-specific image pushed by the buy box when options change.
+  const [variantImage, setVariantImage] = useState<string | null>(null);
+
+  useEffect(() => {
+    const onVariant = (e: Event) => {
+      const src = (e as CustomEvent<string | null>).detail;
+      setVariantImage(src || null);
+      if (src) {
+        const idx = [...images, ...videos].indexOf(src);
+        setActive(idx >= 0 ? idx : 0);
+      }
+    };
+    window.addEventListener("mpw-variant-image", onVariant);
+    return () => window.removeEventListener("mpw-variant-image", onVariant);
+    // images/videos identity is stable per page render
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const baseSlides: Media[] = [
     ...images.map((src) => ({ type: "image" as const, src })),
     ...videos.map((src) => ({ type: "video" as const, src })),
   ];
-  const current = slides[active];
+  const slides: Media[] =
+    variantImage && !images.includes(variantImage)
+      ? [{ type: "image", src: variantImage }, ...baseSlides]
+      : baseSlides;
+  const current = slides[active] ?? slides[0];
   const poster = images[0];
 
   if (slides.length === 0) {

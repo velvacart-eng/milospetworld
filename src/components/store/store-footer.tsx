@@ -31,7 +31,7 @@ export function StoreFooter({
 
       <Container className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <StoreLogo />
+          <StoreLogo imgClassName="h-12 lg:h-16" />
           <span className="ml-2 inline-flex rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-white align-middle">
             Store
           </span>

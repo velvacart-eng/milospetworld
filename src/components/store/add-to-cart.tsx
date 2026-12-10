@@ -30,9 +30,20 @@ export function AddToCart({
 }) {
   const router = useRouter();
   const { addItem } = useCart();
-  const [variantId, setVariantId] = useState(variants[0]?.id ?? "");
+  const [variantId, setVariantIdState] = useState(variants[0]?.id ?? "");
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
+
+  // Notify the gallery when the selected variant has its own image.
+  function setVariantId(id: string) {
+    setVariantIdState(id);
+    const v = variants.find((x) => x.id === id);
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(
+        new CustomEvent("mpw-variant-image", { detail: v?.imageUrl ?? null }),
+      );
+    }
+  }
 
   const variant = variants.find((v) => v.id === variantId) ?? variants[0];
   const outOfStock = variant ? (variant.stock ?? 1) <= 0 : true;

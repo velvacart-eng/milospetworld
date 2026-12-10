@@ -55,13 +55,35 @@ export default async function ShopPage({
 }) {
   const { category, q } = await searchParams;
   const query = q?.trim() || undefined;
-  const [categories, bestsellers, products] = await Promise.all([
+  const browsing = Boolean(query || category);
+  const [categories, allProducts] = await Promise.all([
     listStoreCategories(),
-    listStoreProducts({ sort: "popular", limit: 8 }),
-    listStoreProducts({ category, q: query, limit: 200 }),
+    browsing
+      ? listStoreProducts({ category, q: query, limit: 200 })
+      : listStoreProducts({ limit: 500 }),
   ]);
   const searching = Boolean(query);
-  const featured = searching || category ? [] : bestsellers;
+
+  // Group the full catalog into per-category sections for the homepage.
+  const PER_CATEGORY = 8;
+  const knownSlugs = new Set(categories.map((c) => c.slug));
+  const categorySections = categories
+    .map((c) => ({
+      category: c,
+      products: allProducts
+        .filter((p) => p.category_slug === c.slug)
+        .slice(0, PER_CATEGORY),
+    }))
+    .filter((s) => s.products.length > 0);
+  const leftovers = allProducts.filter((p) => !knownSlugs.has(p.category_slug));
+  if (!browsing && leftovers.length > 0) {
+    categorySections.push({
+      category: { slug: "more", name: "More products", count: leftovers.length },
+      products: leftovers.slice(0, PER_CATEGORY),
+    });
+  }
+
+  const activeCategoryName = categories.find((c) => c.slug === category)?.name;
 
   return (
     <>
@@ -151,86 +173,66 @@ export default async function ShopPage({
 
       <Section id="products" className={searching || category ? "pt-8" : ""}>
         <Container>
-          {!searching && <RecentlyViewed />}
-          {!searching && !category && featured.length > 0 && (
+          {!browsing && <RecentlyViewed />}
+
+          {browsing ? (
             <>
-              <div className="mb-6 flex items-end justify-between gap-4">
-                <div>
-                  <Heading level={2} variant="section">
-                    Bestsellers
-                  </Heading>
+              <div className="mb-6">
+                <Heading level={2} variant="section">
+                  {query
+                    ? `Results for "${query}"`
+                    : `Shop ${activeCategoryName ?? category?.replace(/-/g, " ") ?? "all products"}`}
+                </Heading>
+              </div>
+              {allProducts.length === 0 ? (
+                <div className="rounded-[var(--radius-card)] border border-dashed border-border bg-white p-10 text-center">
+                  <SearchX className="mx-auto h-8 w-8 text-muted-foreground/50" />
+                  <p className="mt-3 font-semibold text-charcoal">
+                    {query ? `No products match "${query}"` : "No products here yet"}
+                  </p>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Ranked by real order volume from our supplier network.
+                    {query
+                      ? "Try a different search — or browse a category above."
+                      : "Check back soon — new products drop regularly."}
                   </p>
                 </div>
-              </div>
-              <div className="mb-12 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-                {featured.map((p) => (
-                  <StoreProductCard key={p.id} product={p} />
-                ))}
-              </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+                  {allProducts.map((p) => (
+                    <StoreProductCard key={p.id} product={p} />
+                  ))}
+                </div>
+              )}
             </>
-          )}
-
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-            <Heading level={2} variant="section">
-              {query
-                ? `Results for "${query}"`
-                : category
-                  ? "Browse category"
-                  : "All products"}
-            </Heading>
-            {categories.length > 1 && (
-              <div className="flex flex-wrap gap-2">
-                <Link
-                  href="/store"
-                  className={`rounded-full border px-3 py-1.5 text-sm font-medium ${
-                    !category && !query
-                      ? "border-primary bg-primary text-white"
-                      : "border-border bg-white hover:border-primary/40"
-                  }`}
-                >
-                  All
-                </Link>
-                {categories.map((c) => (
-                  <Link
-                    key={c.slug}
-                    href={`/store/category/${c.slug}`}
-                    className={`rounded-full border px-3 py-1.5 text-sm font-medium capitalize ${
-                      category === c.slug
-                        ? "border-primary bg-primary text-white"
-                        : "border-border bg-white hover:border-primary/40"
-                    }`}
-                  >
-                    {c.name}
-                  </Link>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {products.length === 0 ? (
-            <div className="rounded-[var(--radius-card)] border border-dashed border-border bg-white p-10 text-center">
-              <SearchX className="mx-auto h-8 w-8 text-muted-foreground/50" />
-              <p className="mt-3 font-semibold text-charcoal">
-                {query ? `No products match "${query}"` : "No products here yet"}
-              </p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {query
-                  ? "Try a different search — or browse a category above."
-                  : "Check back soon — new products drop regularly."}
-              </p>
-            </div>
           ) : (
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-              {products
-                .filter(
-                  (p) =>
-                    searching || category || !featured.some((f) => f.id === p.id),
-                )
-                .map((p) => (
-                  <StoreProductCard key={p.id} product={p} />
-                ))}
+            <div className="space-y-14">
+              {categorySections.map(({ category: c, products: items }) => (
+                <section key={c.slug}>
+                  <div className="mb-5 flex items-end justify-between gap-4">
+                    <div>
+                      <Heading level={2} variant="section" className="capitalize">
+                        {c.name}
+                      </Heading>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        {items.length} product{items.length === 1 ? "" : "s"}
+                      </p>
+                    </div>
+                    {c.slug !== "more" && (
+                      <Link
+                        href={`/store/category/${c.slug}`}
+                        className="shrink-0 text-sm font-semibold text-primary hover:underline"
+                      >
+                        View all →
+                      </Link>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+                    {items.map((p) => (
+                      <StoreProductCard key={p.id} product={p} />
+                    ))}
+                  </div>
+                </section>
+              ))}
             </div>
           )}
         </Container>
