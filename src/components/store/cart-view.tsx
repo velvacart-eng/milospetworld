@@ -36,6 +36,7 @@ export function CartView() {
   const remaining = FREE_SHIPPING_CENTS - payableCents;
 
   return (
+    <div className="pb-24 lg:pb-0">
     <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
       <div className="space-y-3">
         {items.map((item) => (
@@ -140,6 +141,22 @@ export function CartView() {
           Secure checkout · Cards, Apple Pay &amp; more
         </p>
       </div>
+    </div>
+
+    {/* Sticky mobile checkout bar */}
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
+      <div className="mx-auto flex max-w-3xl items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-xs text-muted-foreground">Total</p>
+          <p className="text-base font-bold text-charcoal">
+            {formatPrice(payableCents + shippingCents)}
+          </p>
+        </div>
+        <Link href="/store/checkout" className={buttonClasses({ size: "lg", className: "flex-1 sm:flex-none sm:px-8" })}>
+          Checkout
+        </Link>
+      </div>
+    </div>
     </div>
   );
 }

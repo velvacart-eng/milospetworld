@@ -152,7 +152,8 @@ export function CheckoutForm() {
     "h-11 w-full rounded-[var(--radius-control)] border border-border bg-white px-3 text-sm outline-none focus:border-primary";
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-8 lg:grid-cols-[1fr_20rem]">
+    <div className="pb-24 lg:pb-0">
+    <form id="checkout-form" onSubmit={onSubmit} className="grid gap-8 lg:grid-cols-[1fr_20rem]">
       <div className="space-y-6">
         <div className="rounded-[var(--radius-card)] border border-border bg-white p-5">
           <h2 className="mb-4 font-bold">Contact</h2>
@@ -245,5 +246,25 @@ export function CheckoutForm() {
         </Button>
       </div>
     </form>
+
+    {/* Sticky mobile place-order bar */}
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
+      <div className="mx-auto flex max-w-3xl items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-xs text-muted-foreground">Total</p>
+          <p className="text-base font-bold text-charcoal">{formatPrice(totalCents)}</p>
+        </div>
+        <Button
+          type="submit"
+          form="checkout-form"
+          size="lg"
+          className="flex-1 sm:flex-none sm:px-8"
+          disabled={!canSubmit || submitting}
+        >
+          {submitting ? "Placing order…" : "Place order"}
+        </Button>
+      </div>
+    </div>
+    </div>
   );
 }

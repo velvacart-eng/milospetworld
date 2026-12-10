@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useCart } from "./cart-provider";
 import { formatPrice } from "@/lib/store/format";
-import { Button } from "@/components/ui/button";
+import { buttonClasses } from "@/components/ui/button";
 
 /** Sticky bottom buy bar — mobile only. Uses the default (first in-stock) variant. */
 export function MobileBuyBar({
@@ -33,24 +34,38 @@ export function MobileBuyBar({
           <p className="truncate text-sm font-bold text-charcoal">{productName}</p>
           <p className="text-sm font-semibold text-primary">{formatPrice(priceCents)}</p>
         </div>
-        <Button
-          className="shrink-0"
-          onClick={() => {
-            addItem({
-              variantId,
-              productId,
-              productSlug,
-              name: productName,
-              variantLabel,
-              priceCents,
-              imageUrl,
-            });
-            setAdded(true);
-            setTimeout(() => setAdded(false), 1600);
-          }}
-        >
-          {added ? "Added ✓" : "Add to cart"}
-        </Button>
+        {added ? (
+          <>
+            <span className="shrink-0 rounded-full bg-primary-soft px-3 py-1.5 text-sm font-bold text-primary">
+              Added ✓
+            </span>
+            <Link
+              href="/store/checkout"
+              className={buttonClasses({ size: "lg", className: "shrink-0" })}
+            >
+              Checkout
+            </Link>
+          </>
+        ) : (
+          <button
+            type="button"
+            className={buttonClasses({ size: "lg", className: "shrink-0" })}
+            onClick={() => {
+              addItem({
+                variantId,
+                productId,
+                productSlug,
+                name: productName,
+                variantLabel,
+                priceCents,
+                imageUrl,
+              });
+              setAdded(true);
+            }}
+          >
+            Add to cart
+          </button>
+        )}
       </div>
     </div>
   );
