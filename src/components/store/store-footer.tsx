@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
-import { PawIcon } from "@/components/ui/paw-icon";
 import { NewsletterForm } from "./newsletter-form";
+import { StoreLogo } from "./store-logo";
 import { Truck, ShieldCheck, RotateCcw } from "lucide-react";
 
 /** Branded store footer — replaces the affiliate site footer on shop.* hosts. */
@@ -31,17 +31,10 @@ export function StoreFooter({
 
       <Container className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-white">
-              <PawIcon className="h-5 w-5" />
-            </span>
-            <div className="leading-tight">
-              <p className="text-[15px] font-black text-white">Milo&apos;s Pet World</p>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-honey">
-                Store
-              </p>
-            </div>
-          </div>
+          <StoreLogo />
+          <span className="ml-2 inline-flex rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-white align-middle">
+            Store
+          </span>
           <p className="mt-4 text-sm leading-relaxed text-white/60">
             Research-backed dog products, curated by our editors and fulfilled
             fast. Every pick is tested before it makes the shelf.
