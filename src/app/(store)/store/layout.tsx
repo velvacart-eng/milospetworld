@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { CartProvider } from "@/components/store/cart-provider";
 import { StoreNav } from "@/components/store/store-nav";
 import { StoreFooter } from "@/components/store/store-footer";
-import { AnnouncementBar } from "@/components/store/announcement-bar";
 import { ExitIntentPopup } from "@/components/store/exit-intent-popup";
 import { MetaPixel } from "@/components/store/meta-pixel";
 import { listStoreCategories } from "@/lib/store/catalogue";
@@ -22,7 +21,6 @@ export default async function StoreLayout({
   return (
     <CartProvider>
       <MetaPixel />
-      <AnnouncementBar />
       <StoreNav categories={categories} />
       <main className="flex-1">{children}</main>
       <StoreFooter categories={categories} />
