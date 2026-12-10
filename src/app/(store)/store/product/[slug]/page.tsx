@@ -7,9 +7,15 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Badge } from "@/components/ui/badge";
 import { AddToCart } from "@/components/store/add-to-cart";
 import { ProductGallery } from "@/components/store/product-gallery";
-import { getStoreProductBySlug } from "@/lib/store/catalogue";
+import { getStoreProductBySlug, listStoreProducts } from "@/lib/store/catalogue";
 import { StoreProductCard } from "@/components/store/product-card";
-import { listStoreProducts } from "@/lib/store/catalogue";
+import {
+  Truck,
+  ShieldCheck,
+  RotateCcw,
+  Sparkles,
+  ChevronDown,
+} from "lucide-react";
 
 export const revalidate = 300;
 
@@ -36,6 +42,20 @@ export async function generateMetadata({
   };
 }
 
+function Accordion({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <details className="group border-b border-border last:border-0">
+      <summary className="flex cursor-pointer list-none items-center justify-between py-4 font-semibold text-charcoal [&::-webkit-details-marker]:hidden">
+        {title}
+        <ChevronDown className="h-4 w-4 text-muted-foreground transition group-open:rotate-180" />
+      </summary>
+      <div className="pb-5 text-sm leading-relaxed text-muted-foreground">
+        {children}
+      </div>
+    </details>
+  );
+}
+
 export default async function StoreProductPage({ params }: { params: Params }) {
   const { slug } = await params;
   const product = await load(slug);
@@ -44,6 +64,12 @@ export default async function StoreProductPage({ params }: { params: Params }) {
   const related = (await listStoreProducts({ category: product.category_slug, limit: 5 }))
     .filter((p) => p.id !== product.id)
     .slice(0, 4);
+
+  const descriptionParagraphs = (product.description ?? "")
+    .split(/\n+/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .slice(0, 6);
 
   return (
     <Section>
@@ -59,26 +85,35 @@ export default async function StoreProductPage({ params }: { params: Params }) {
           ]}
         />
 
-        <div className="mt-6 grid gap-8 lg:grid-cols-2">
+        <div className="mt-6 grid gap-10 lg:grid-cols-2">
+          {/* Gallery */}
           <ProductGallery images={product.images} name={product.name} />
 
-          <div>
+          {/* Buy box */}
+          <div className="lg:sticky lg:top-6 lg:self-start">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="soft">{product.category_slug.replace(/-/g, " ")}</Badge>
-              {product.tags?.slice(0, 3).map((t) => (
+              <Badge variant="honey">
+                <Sparkles className="h-3 w-3" /> Editor&apos;s pick
+              </Badge>
+              <Badge variant="soft" className="capitalize">
+                {product.category_slug.replace(/-/g, " ")}
+              </Badge>
+              {product.tags?.slice(0, 2).map((t) => (
                 <Badge key={t} variant="outline">
                   {t}
                 </Badge>
               ))}
             </div>
-            <Heading level={1} variant="title" className="mt-3">
+
+            <Heading level={1} variant="title" className="mt-4">
               {product.name}
             </Heading>
-            {product.description && (
-              <p className="mt-3 text-muted-foreground">{product.description}</p>
-            )}
 
-            <div className="mt-6">
+            <p className="mt-2 text-sm text-muted-foreground">
+              Sold and fulfilled by Milo&apos;s Pet World · Ships worldwide
+            </p>
+
+            <div className="mt-5">
               <AddToCart
                 productSlug={product.slug}
                 productName={product.name}
@@ -95,19 +130,52 @@ export default async function StoreProductPage({ params }: { params: Params }) {
               />
             </div>
 
-            <div className="mt-8 rounded-[var(--radius-card)] border border-border bg-white p-5 text-sm text-muted-foreground">
-              <p className="font-semibold text-charcoal">Shipping &amp; returns</p>
-              <ul className="mt-2 list-inside list-disc space-y-1">
-                <li>Fast international shipping — most orders arrive in 7–12 days.</li>
-                <li>Free shipping on orders over $75.</li>
-                <li>30-day easy returns on unused items.</li>
-              </ul>
+            {/* Trust row */}
+            <div className="mt-6 grid grid-cols-3 gap-3 rounded-[var(--radius-card)] border border-border bg-white p-4">
+              {[
+                { icon: Truck, label: "7–12 day shipping" },
+                { icon: ShieldCheck, label: "Secure checkout" },
+                { icon: RotateCcw, label: "30-day returns" },
+              ].map(({ icon: Icon, label }) => (
+                <div key={label} className="flex flex-col items-center gap-1.5 text-center">
+                  <Icon className="h-5 w-5 text-primary" />
+                  <span className="text-xs font-medium text-charcoal">{label}</span>
+                </div>
+              ))}
+            </div>
+
+            {/* Accordions */}
+            <div className="mt-6 rounded-[var(--radius-card)] border border-border bg-white px-5">
+              {descriptionParagraphs.length > 0 && (
+                <Accordion title="Description">
+                  <div className="space-y-3">
+                    {descriptionParagraphs.map((p, i) => (
+                      <p key={i}>{p}</p>
+                    ))}
+                  </div>
+                </Accordion>
+              )}
+              <Accordion title="Shipping & delivery">
+                <ul className="list-inside list-disc space-y-1.5">
+                  <li>Orders are dispatched within 24–48 hours.</li>
+                  <li>Delivery typically takes 7–12 business days worldwide.</li>
+                  <li>Free standard shipping on orders over $75.</li>
+                  <li>You&apos;ll receive tracking by email once your order ships.</li>
+                </ul>
+              </Accordion>
+              <Accordion title="Returns & warranty">
+                <ul className="list-inside list-disc space-y-1.5">
+                  <li>30-day returns on unused items in original packaging.</li>
+                  <li>Contact us first — we make returns easy.</li>
+                  <li>Defective or damaged items are replaced free of charge.</li>
+                </ul>
+              </Accordion>
             </div>
           </div>
         </div>
 
         {related.length > 0 && (
-          <div className="mt-14">
+          <div className="mt-16">
             <Heading level={2} variant="section" className="mb-6">
               You may also like
             </Heading>

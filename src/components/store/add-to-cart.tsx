@@ -147,14 +147,19 @@ export function AddToCart({
           </button>
         </div>
 
-        <p className="text-xl font-bold text-charcoal">
-          {variant ? formatPrice(variant.priceCents) : "—"}
+        <div>
+          <p className="text-2xl font-bold text-charcoal">
+            {variant ? formatPrice(variant.priceCents) : "—"}
+          </p>
           {variant?.compareAtCents && variant.compareAtCents > variant.priceCents && (
-            <span className="ml-2 text-sm font-medium text-muted-foreground line-through">
-              {formatPrice(variant.compareAtCents)}
-            </span>
+            <p className="text-sm text-muted-foreground">
+              <span className="line-through">{formatPrice(variant.compareAtCents)}</span>
+              <span className="ml-1.5 font-semibold text-honey">
+                Save {Math.round((1 - variant.priceCents / variant.compareAtCents) * 100)}%
+              </span>
+            </p>
           )}
-        </p>
+        </div>
       </div>
 
       <div className="flex flex-col gap-2 sm:flex-row">
@@ -180,9 +185,15 @@ export function AddToCart({
         </Button>
       </div>
       {!outOfStock && (
-        <p className="text-xs text-muted-foreground">
-          Ships in 7–12 days · Free shipping over $75 · 30-day returns
-        </p>
+        <div className="space-y-1">
+          <p className="flex items-center gap-1.5 text-xs font-medium text-primary">
+            <span className="inline-block h-2 w-2 rounded-full bg-primary" />
+            In stock — ready to ship
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Ships in 7–12 days · Free shipping over $75 · 30-day returns
+          </p>
+        </div>
       )}
     </div>
   );

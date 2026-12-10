@@ -12,7 +12,7 @@ const csp = [
   // Next.js injects inline bootstrap scripts; unsafe-eval only needed for dev tooling.
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://*.supabase.co",
+  "img-src 'self' data: blob: https://*.supabase.co https://*.cjdropshipping.com",
   "font-src 'self'",
   `connect-src 'self' https://*.supabase.co wss://*.supabase.co${isDev ? " ws: http://localhost:*" : ""}`,
   "frame-ancestors 'none'",
