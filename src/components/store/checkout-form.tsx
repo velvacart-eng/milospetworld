@@ -1,12 +1,14 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/store/format";
 import { useCart } from "./cart-provider";
 import { useBundleDiscount } from "./use-bundle-discount";
 import { PayPalButtons, paypalEnabled } from "./paypal-buttons";
+import { OrderBump } from "./order-bump";
+import { PostPurchase } from "./post-purchase";
 
 const FREE_SHIPPING_CENTS = 7500;
 const FLAT_SHIPPING_CENTS = 599;
@@ -30,6 +32,7 @@ interface OrderResult {
   orderNumber: string;
   totalCents: number;
   paid: boolean;
+  productIds: string[];
 }
 
 export function CheckoutForm() {
@@ -60,6 +63,24 @@ export function CheckoutForm() {
   const set = (k: keyof typeof form) => (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
   ) => setForm((f) => ({ ...f, [k]: e.target.value }));
+
+  // Abandoned-cart capture — snapshot the cart once a valid email exists.
+  // Debounced; the API upserts by email so repeated calls are cheap.
+  const snapshotTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    if (!hydrated || items.length === 0 || !form.email.includes("@")) return;
+    if (snapshotTimer.current) clearTimeout(snapshotTimer.current);
+    snapshotTimer.current = setTimeout(() => {
+      void fetch("/api/store/carts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: form.email, items, subtotalCents }),
+      }).catch(() => undefined);
+    }, 1500);
+    return () => {
+      if (snapshotTimer.current) clearTimeout(snapshotTimer.current);
+    };
+  }, [form.email, items, subtotalCents, hydrated]);
 
   const canSubmit = useMemo(
     () =>
@@ -96,6 +117,7 @@ export function CheckoutForm() {
         items: items.map((i) => ({
           variantId: i.variantId,
           quantity: i.quantity,
+          bump: i.isBump === true,
         })),
         discountCode: coupon.trim() || undefined,
       }),
@@ -115,7 +137,7 @@ export function CheckoutForm() {
     setError(null);
     try {
       const order = await createStoreOrder();
-      setResult({ ...order, paid: false });
+      setResult({ ...order, paid: false, productIds: items.map((i) => i.productId) });
       clear();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Network error — please try again.");
@@ -170,7 +192,11 @@ export function CheckoutForm() {
         setError(json.error ?? "Payment captured but confirmation failed — contact support with your order number.");
         return;
       }
-      setResult({ ...orderRef.current, paid: true });
+      setResult({
+        ...orderRef.current,
+        paid: true,
+        productIds: items.map((i) => i.productId),
+      });
       clear();
     } catch {
       setError("Network error confirming payment — if you were charged, contact support with your order number.");
@@ -199,6 +225,7 @@ export function CheckoutForm() {
         <Link href="/store/track" className="mt-4 inline-block text-sm text-primary underline">
           Track your order anytime →
         </Link>
+        <PostPurchase purchasedProductIds={result.productIds} />
         <div>
           <Link href="/store" className="mt-6 inline-block">
             <Button variant="outline">Continue shopping</Button>
@@ -256,6 +283,8 @@ export function CheckoutForm() {
             <input className={input} placeholder="Phone (optional)" value={form.phone} onChange={set("phone")} />
           </div>
         </div>
+
+        <OrderBump />
 
         <div className="rounded-[var(--radius-card)] border border-border bg-white p-5">
           <h2 className="mb-2 font-bold">Discount code</h2>

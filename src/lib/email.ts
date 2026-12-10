@@ -193,6 +193,91 @@ export async function sendFollowUpEmail(to: string): Promise<boolean> {
   });
 }
 
+interface CartItemRow {
+  name: string;
+  variantLabel: string | null;
+  quantity: number;
+  priceCents: number;
+  imageUrl: string | null;
+}
+
+function cartItemsHtml(items: CartItemRow[]): string {
+  return items
+    .map(
+      (i) => `<tr>
+        <td style="padding:8px 0;border-bottom:1px solid #f5f5f4;width:56px">
+          ${i.imageUrl ? `<img src="${escapeHtml(i.imageUrl)}" alt="" width="48" height="48" style="border-radius:8px;object-fit:cover">` : ""}
+        </td>
+        <td style="padding:8px 8px;border-bottom:1px solid #f5f5f4;font-family:Arial,sans-serif;font-size:14px;color:#44403c">
+          ${escapeHtml(i.name)}${i.variantLabel ? `<br><span style="color:#a8a29e;font-size:12px">${escapeHtml(i.variantLabel)}</span>` : ""}
+        </td>
+        <td style="padding:8px 0;border-bottom:1px solid #f5f5f4;text-align:right;font-family:Arial,sans-serif;font-size:14px;white-space:nowrap">
+          ${i.quantity > 1 ? `${i.quantity} × ` : ""}${fmtCents(i.priceCents)}
+        </td>
+      </tr>`,
+    )
+    .join("");
+}
+
+function recoveryCta(token: string): string {
+  const url = `https://shop.milospetworld.com/store/recover?t=${token}`;
+  return `<p style="margin:24px 0 0;font-family:Arial,sans-serif;font-size:15px">
+        <a href="${url}" style="display:inline-block;background:#047857;color:#fff;text-decoration:none;padding:13px 28px;border-radius:8px;font-weight:bold">Return to my cart</a>
+      </p>
+      <p style="margin:10px 0 0;font-family:Arial,sans-serif;font-size:12px;color:#a8a29e">
+        Your items are saved — the button picks up right where you left off.
+      </p>`;
+}
+
+/** Abandoned cart email 1 (~1h after abandonment): gentle reminder. */
+export async function sendCartRecoveryEmail1(opts: {
+  to: string;
+  items: CartItemRow[];
+  recoveryToken: string;
+}): Promise<boolean> {
+  const inner = `
+      <h1 style="margin:0 0 8px;font-size:24px;color:#1c1917">You left something behind</h1>
+      <p style="margin:0 0 20px;line-height:1.6;font-family:Arial,sans-serif;font-size:15px;color:#44403c">
+        These items are still waiting in your cart at Milo's Pet World — nothing's
+        charged, and they won't stay in stock forever.
+      </p>
+      <table style="width:100%;border-collapse:collapse;margin:0 0 8px">
+        ${cartItemsHtml(opts.items)}
+      </table>
+      ${recoveryCta(opts.recoveryToken)}`;
+
+  return sendEmail({
+    to: opts.to,
+    subject: "Forgot something? Your cart is waiting — Milo's Pet World",
+    html: emailShell(inner),
+  });
+}
+
+/** Abandoned cart email 2 (~24h later): reminder + WELCOME10 incentive. */
+export async function sendCartRecoveryEmail2(opts: {
+  to: string;
+  items: CartItemRow[];
+  recoveryToken: string;
+}): Promise<boolean> {
+  const inner = `
+      <h1 style="margin:0 0 8px;font-size:24px;color:#1c1917">Still thinking it over? Take 10% off</h1>
+      <p style="margin:0 0 20px;line-height:1.6;font-family:Arial,sans-serif;font-size:15px;color:#44403c">
+        Your cart is about to expire — use code
+        <strong style="letter-spacing:.08em;background:#fef3c7;padding:2px 8px;border-radius:6px">WELCOME10</strong>
+        at checkout for 10% off. It stacks with bundle deals.
+      </p>
+      <table style="width:100%;border-collapse:collapse;margin:0 0 8px">
+        ${cartItemsHtml(opts.items)}
+      </table>
+      ${recoveryCta(opts.recoveryToken)}`;
+
+  return sendEmail({
+    to: opts.to,
+    subject: "10% off your cart before it's gone — Milo's Pet World",
+    html: emailShell(inner),
+  });
+}
+
 interface OrderItemRow {
   name: string;
   variant_label: string | null;

@@ -147,6 +147,13 @@ export async function POST(request: Request) {
         }),
       ]).catch(() => undefined);
 
+      // Payment captured — stop any abandoned-cart recovery for this email.
+      await db
+        .from("store_abandoned_carts")
+        .update({ recovered_at: now })
+        .eq("email", order.email)
+        .is("recovered_at", null);
+
       if (process.env.STORE_AUTO_FULFIL === "true") {
         fulfilStoreOrder(order.id).catch(() => undefined);
       }

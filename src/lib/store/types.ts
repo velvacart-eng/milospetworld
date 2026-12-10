@@ -133,4 +133,6 @@ export interface CartLine {
   priceCents: number;
   imageUrl: string | null;
   quantity: number;
+  /** Order-bump line — special price, excluded from bundle/coupon discounts. */
+  isBump?: boolean;
 }

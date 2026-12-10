@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/store/format";
 import { useCart } from "./cart-provider";
 import { useBundleDiscount } from "./use-bundle-discount";
+import { CartUpsell } from "./cart-upsell";
 
 const FREE_SHIPPING_CENTS = 7500;
 const FLAT_SHIPPING_CENTS = 599;
@@ -81,6 +82,7 @@ export function CartDrawer({
                   Add {formatPrice(remaining)} more for free shipping
                 </p>
               )}
+              <CartUpsell />
               <ul className="space-y-4">
                 {items.map((item) => (
                   <li key={item.variantId} className="flex gap-3">

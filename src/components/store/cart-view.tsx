@@ -5,6 +5,7 @@ import { buttonClasses } from "@/components/ui/button";
 import { formatPrice } from "@/lib/store/format";
 import { useCart } from "./cart-provider";
 import { useBundleDiscount } from "./use-bundle-discount";
+import { CartUpsell } from "./cart-upsell";
 
 const FREE_SHIPPING_CENTS = 7500;
 const FLAT_SHIPPING_CENTS = 599;
@@ -39,6 +40,7 @@ export function CartView() {
     <div className="pb-24 lg:pb-0">
     <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
       <div className="space-y-3">
+        <CartUpsell />
         {items.map((item) => (
           <div
             key={item.variantId}

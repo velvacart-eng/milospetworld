@@ -26,6 +26,7 @@ const bodySchema = z.object({
       z.object({
         variantId: z.uuid(),
         quantity: z.number().int().min(1).max(MAX_QTY),
+        bump: z.boolean().optional(),
       }),
     )
     .min(1)
@@ -88,8 +89,10 @@ export async function POST(request: Request) {
     cj_vid: string;
     quantity: number;
     unit_price_cents: number;
+    is_bump: boolean;
   }[] = [];
   let subtotal = 0;
+  let bumpSubtotal = 0;
 
   for (const item of items) {
     const v = byId.get(item.variantId) as
@@ -98,6 +101,7 @@ export async function POST(request: Request) {
           cj_vid: string;
           label: string | null;
           price_cents: number;
+          bump_price_cents: number | null;
           store_products: { id: string; name: string; status: string };
         }
       | undefined;
@@ -107,7 +111,14 @@ export async function POST(request: Request) {
         { status: 409 },
       );
     }
-    if (v.price_cents <= 0) {
+    // Order bump: honoured only when the variant actually has a bump price;
+    // otherwise the request was forged and falls back to list price.
+    const isBump =
+      item.bump === true &&
+      typeof v.bump_price_cents === "number" &&
+      v.bump_price_cents > 0;
+    const unitPrice = isBump ? (v.bump_price_cents as number) : v.price_cents;
+    if (unitPrice <= 0) {
       return NextResponse.json(
         { error: "Pricing error — please refresh and try again." },
         { status: 500 },
@@ -120,16 +131,25 @@ export async function POST(request: Request) {
       variant_label: v.label,
       cj_vid: v.cj_vid,
       quantity: item.quantity,
-      unit_price_cents: v.price_cents,
+      unit_price_cents: unitPrice,
+      is_bump: isBump,
     });
-    subtotal += v.price_cents * item.quantity;
+    if (isBump) bumpSubtotal += unitPrice * item.quantity;
+    else subtotal += unitPrice * item.quantity;
   }
+
+  // Discountable subtotal excludes bump-priced items (they're already
+  // specially priced) — bump lines still count toward the order total.
+  const discountable = subtotal;
 
   // Bundle discounts: when both products of an active bundle are in the
   // order, discount_pct applies once to the pair's combined unit prices.
-  const productIdsInOrder = [...new Set(orderItems.map((i) => i.product_id))];
+  const productIdsInOrder = [
+    ...new Set(orderItems.filter((i) => !i.is_bump).map((i) => i.product_id)),
+  ];
   const priceByProduct = new Map<string, number>();
   for (const i of orderItems) {
+    if (i.is_bump) continue;
     if (!priceByProduct.has(i.product_id)) {
       priceByProduct.set(i.product_id, i.unit_price_cents);
     }
@@ -148,7 +168,7 @@ export async function POST(request: Request) {
       if (pa == null || pb == null) continue;
       discountCents += Math.round(((pa + pb) * b.discount_pct) / 100);
     }
-    discountCents = Math.min(discountCents, subtotal);
+    discountCents = Math.min(discountCents, discountable);
   }
 
   // Coupon codes — currently WELCOME10 (newsletter signup) = 10% off the
@@ -156,13 +176,14 @@ export async function POST(request: Request) {
   let couponCode: string | null = null;
   if (discountCode?.trim().toUpperCase() === "WELCOME10") {
     couponCode = "WELCOME10";
-    discountCents += Math.round(((subtotal - discountCents) * 10) / 100);
+    discountCents += Math.round(((discountable - discountCents) * 10) / 100);
   }
-  discountCents = Math.min(discountCents, subtotal);
+  discountCents = Math.min(discountCents, discountable);
 
+  const merchandiseCents = discountable - discountCents + bumpSubtotal;
   const shippingCents =
-    subtotal - discountCents >= FREE_SHIPPING_CENTS ? 0 : FLAT_SHIPPING_CENTS;
-  const totalCents = subtotal - discountCents + shippingCents;
+    merchandiseCents >= FREE_SHIPPING_CENTS ? 0 : FLAT_SHIPPING_CENTS;
+  const totalCents = merchandiseCents + shippingCents;
 
   // Order number from the DB sequence keeps numbers gap-safe under retries.
   const { data: orderNumber, error: seqErr } = await db.rpc(
@@ -183,7 +204,7 @@ export async function POST(request: Request) {
       email: email.toLowerCase(),
       customer_name: customerName,
       shipping_address: shipping,
-      subtotal_cents: subtotal,
+      subtotal_cents: subtotal + bumpSubtotal,
       discount_cents: discountCents,
       coupon_code: couponCode,
       shipping_cents: shippingCents,
