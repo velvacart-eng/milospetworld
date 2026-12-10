@@ -1,22 +1,32 @@
 "use client";
 
 import { useState } from "react";
-import { PawIcon } from "@/components/ui/paw-icon";
+import { Play } from "lucide-react";
+import { PawIcon as Paw } from "@/components/ui/paw-icon";
+
+type Media = { type: "image" | "video"; src: string };
 
 export function ProductGallery({
   images,
+  videos = [],
   name,
 }: {
   images: string[];
+  videos?: string[];
   name: string;
 }) {
   const [active, setActive] = useState(0);
-  const list = images.length ? images : [];
+  const slides: Media[] = [
+    ...images.map((src) => ({ type: "image" as const, src })),
+    ...videos.map((src) => ({ type: "video" as const, src })),
+  ];
+  const current = slides[active];
+  const poster = images[0];
 
-  if (list.length === 0) {
+  if (slides.length === 0) {
     return (
       <div className="flex aspect-square items-center justify-center rounded-[var(--radius-card)] border border-border bg-soft-green">
-        <PawIcon className="h-16 w-16 text-primary/30" />
+        <Paw className="h-16 w-16 text-primary/30" />
       </div>
     );
   }
@@ -24,27 +34,47 @@ export function ProductGallery({
   return (
     <div className="space-y-3">
       <div className="relative aspect-square overflow-hidden rounded-[var(--radius-card)] border border-border bg-white">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={list[active]}
-          alt={name}
-          className="h-full w-full object-cover"
-        />
+        {current?.type === "video" ? (
+          <video
+            key={current.src}
+            src={current.src}
+            poster={poster}
+            controls
+            playsInline
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={current?.src}
+            alt={name}
+            className="h-full w-full object-cover"
+          />
+        )}
       </div>
-      {list.length > 1 && (
+      {slides.length > 1 && (
         <div className="flex gap-2 overflow-x-auto pb-1">
-          {list.map((src, i) => (
+          {slides.map((m, i) => (
             <button
-              key={src + i}
+              key={m.src + i}
               type="button"
               onClick={() => setActive(i)}
               className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 ${
                 i === active ? "border-primary" : "border-border"
               }`}
-              aria-label={`View image ${i + 1}`}
+              aria-label={m.type === "video" ? `Play video ${i + 1}` : `View image ${i + 1}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={src} alt="" className="h-full w-full object-cover" />
+              <img
+                src={m.type === "video" ? poster ?? "" : m.src}
+                alt=""
+                className="h-full w-full object-cover"
+              />
+              {m.type === "video" && (
+                <span className="absolute inset-0 flex items-center justify-center bg-black/25">
+                  <Play className="h-5 w-5 fill-white text-white" />
+                </span>
+              )}
             </button>
           ))}
         </div>

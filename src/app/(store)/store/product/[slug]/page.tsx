@@ -100,7 +100,11 @@ export default async function StoreProductPage({ params }: { params: Params }) {
 
         <div className="mt-6 grid gap-10 lg:grid-cols-2">
           {/* Gallery */}
-          <ProductGallery images={product.images} name={product.name} />
+          <ProductGallery
+            images={product.images}
+            videos={product.videos}
+            name={product.name}
+          />
 
           {/* Buy box */}
           <div className="lg:sticky lg:top-6 lg:self-start">

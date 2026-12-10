@@ -15,6 +15,7 @@ export interface StoreProduct {
   weight_g: number | null;
   rating_avg: number | null;
   rating_count: number;
+  videos: string[];
   created_at: string;
   updated_at: string;
 }
