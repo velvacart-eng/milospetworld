@@ -46,7 +46,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const host = (await headers()).get("host") ?? "";
   if (/^(shop|store)\./.test(host)) {
     const base = `https://${host.split(":")[0]}`;
-    const storeRoutes: string[] = ["", "/cart", "/checkout"];
+    const storeRoutes: string[] = ["", "/track", "/contact", "/shipping-returns"];
     try {
       const { createStoreAnonClient } = await import("@/lib/store/db");
       const db = createStoreAnonClient();

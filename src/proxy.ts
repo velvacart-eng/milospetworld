@@ -5,7 +5,14 @@ const STORE_HOST_PREFIXES = ["shop.", "store."];
 const MAIN_DOMAIN = "milospetworld.com";
 
 /** Store URL prefixes served on the shop subdomain (rewritten to /store/*). */
-const STORE_PATHS = new Set(["/", "/cart", "/checkout"]);
+const STORE_PATHS = new Set([
+  "/",
+  "/cart",
+  "/checkout",
+  "/track",
+  "/contact",
+  "/shipping-returns",
+]);
 const STORE_PREFIXES = ["/product/", "/category/"];
 
 function isStoreHost(host: string): boolean {

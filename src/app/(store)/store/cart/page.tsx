@@ -4,7 +4,7 @@ import { Section } from "@/components/ui/section";
 import { Heading } from "@/components/ui/heading";
 import { CartView } from "@/components/store/cart-view";
 
-export const metadata: Metadata = { title: "Your Cart" };
+export const metadata: Metadata = { title: "Your Cart", robots: { index: false } };
 
 export default function CartPage() {
   return (
