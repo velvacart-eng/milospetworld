@@ -36,6 +36,11 @@ export async function proxy(request: NextRequest) {
       return NextResponse.next();
     }
 
+    // Internal /store/* links stay on the shop subdomain untouched.
+    if (pathname === "/store" || pathname.startsWith("/store/")) {
+      return NextResponse.next();
+    }
+
     if (isStorePath(pathname)) {
       const url = request.nextUrl.clone();
       url.pathname = pathname === "/" ? "/store" : `/store${pathname}`;
@@ -52,6 +57,19 @@ export async function proxy(request: NextRequest) {
   }
 
   // ---- Main domain ------------------------------------------------------
+  // Keep the two sites separate: store URLs on the apex domain bounce to
+  // the shop subdomain instead of rendering the store inline.
+  if (pathname === "/store" || pathname.startsWith("/store/")) {
+    const url = request.nextUrl.clone();
+    url.hostname = `shop.${MAIN_DOMAIN}`;
+    url.host = `shop.${MAIN_DOMAIN}`;
+    url.port = "";
+    url.protocol = "https:";
+    const rest = pathname === "/store" ? "/" : pathname.slice("/store".length);
+    url.pathname = rest === "" ? "/" : rest;
+    return NextResponse.redirect(url, 308);
+  }
+
   const isAdminPath =
     pathname.startsWith("/admin") || pathname.startsWith("/api/admin");
   if (!isAdminPath) return NextResponse.next();
