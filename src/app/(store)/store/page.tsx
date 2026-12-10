@@ -6,6 +6,7 @@ import { Heading } from "@/components/ui/heading";
 import { PawIcon } from "@/components/ui/paw-icon";
 import { StoreProductCard } from "@/components/store/product-card";
 import { NewsletterForm } from "@/components/store/newsletter-form";
+import { RecentlyViewed } from "@/components/store/recently-viewed";
 import { listStoreProducts, listStoreCategories } from "@/lib/store/catalogue";
 import {
   Truck,
@@ -150,6 +151,7 @@ export default async function ShopPage({
 
       <Section id="products" className={searching || category ? "pt-8" : ""}>
         <Container>
+          {!searching && <RecentlyViewed />}
           {!searching && !category && featured.length > 0 && (
             <>
               <div className="mb-6 flex items-end justify-between gap-4">

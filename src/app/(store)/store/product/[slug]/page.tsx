@@ -11,6 +11,7 @@ import { ReviewsSection } from "@/components/store/reviews-section";
 import { BundleCard } from "@/components/store/bundle-card";
 import { StarRating } from "@/components/store/star-rating";
 import { MobileBuyBar } from "@/components/store/mobile-buy-bar";
+import { TrackRecentView } from "@/components/store/track-recent-view";
 import { PawIcon } from "@/components/ui/paw-icon";
 import {
   getStoreProductBySlug,
@@ -161,6 +162,14 @@ export default async function StoreProductPage({ params }: { params: Params }) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <TrackRecentView
+        product={{
+          slug: product.slug,
+          name: product.name,
+          imageUrl: product.images?.[0] ?? null,
+          priceCents: minVariant?.price_cents ?? 0,
+        }}
       />
       <Container>
         <Breadcrumb

@@ -69,10 +69,11 @@ export function StoreFooter({
             Help
           </h3>
           <ul className="mt-4 space-y-2.5 text-sm">
-            <li><Link href="/store" className="hover:text-white">Shipping &amp; delivery</Link></li>
-            <li><Link href="/store" className="hover:text-white">Returns &amp; refunds</Link></li>
+            <li><Link href="/store/shipping-returns" className="hover:text-white">Shipping &amp; delivery</Link></li>
+            <li><Link href="/store/shipping-returns" className="hover:text-white">Returns &amp; refunds</Link></li>
+            <li><Link href="/store/track" className="hover:text-white">Track your order</Link></li>
+            <li><Link href="/store/contact" className="hover:text-white">Contact us</Link></li>
             <li><Link href="/store/cart" className="hover:text-white">Your cart</Link></li>
-            <li><Link href="/store/checkout" className="hover:text-white">Checkout</Link></li>
           </ul>
         </div>
 
