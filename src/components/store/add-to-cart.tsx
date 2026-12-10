@@ -73,6 +73,43 @@ export function AddToCart({
               ),
             );
             if (choices.length <= 1) return null;
+
+            // Many options → dropdown; few → buttons
+            if (choices.length > 4) {
+              return (
+                <div key={key}>
+                  <label
+                    htmlFor={`opt-${key}`}
+                    className="mb-1.5 block text-sm font-semibold capitalize text-charcoal"
+                  >
+                    {key}
+                  </label>
+                  <select
+                    id={`opt-${key}`}
+                    value={variant?.options?.[key] ?? ""}
+                    onChange={(e) => {
+                      const match = variants.find(
+                        (v) => v.options?.[key] === e.target.value,
+                      );
+                      if (match) setVariantId(match.id);
+                    }}
+                    className="h-11 w-full rounded-[var(--radius-control)] border border-border bg-white px-3 text-sm font-medium text-charcoal outline-none focus:border-primary"
+                  >
+                    {choices.map((choice) => {
+                      const available = variants.some(
+                        (v) => v.options?.[key] === choice,
+                      );
+                      return (
+                        <option key={choice} value={choice} disabled={!available}>
+                          {choice}
+                        </option>
+                      );
+                    })}
+                  </select>
+                </div>
+              );
+            }
+
             return (
               <div key={key}>
                 <p className="mb-1.5 text-sm font-semibold capitalize text-charcoal">
@@ -107,27 +144,50 @@ export function AddToCart({
         </div>
       )}
 
-      {variants.length > 1 && optionKeys.length === 0 && (
-        <div>
-          <p className="mb-1.5 text-sm font-semibold text-charcoal">Options</p>
-          <div className="flex flex-wrap gap-2">
-            {variants.map((v) => (
-              <button
-                key={v.id}
-                type="button"
-                onClick={() => setVariantId(v.id)}
-                className={`rounded-[var(--radius-control)] border px-3 py-1.5 text-sm font-medium transition ${
-                  variant?.id === v.id
-                    ? "border-primary bg-primary text-white"
-                    : "border-border bg-white hover:border-primary/40"
-                }`}
-              >
-                {v.label ?? v.id.slice(0, 8)}
-              </button>
-            ))}
+      {variants.length > 1 && optionKeys.length === 0 &&
+        (variants.length > 4 ? (
+          <div>
+            <label
+              htmlFor="variant-select"
+              className="mb-1.5 block text-sm font-semibold text-charcoal"
+            >
+              Options
+            </label>
+            <select
+              id="variant-select"
+              value={variant?.id ?? ""}
+              onChange={(e) => setVariantId(e.target.value)}
+              className="h-11 w-full rounded-[var(--radius-control)] border border-border bg-white px-3 text-sm font-medium text-charcoal outline-none focus:border-primary"
+            >
+              {variants.map((v) => (
+                <option key={v.id} value={v.id} disabled={(v.stock ?? 1) <= 0}>
+                  {v.label ?? v.id.slice(0, 8)}
+                  {(v.stock ?? 1) <= 0 ? " — out of stock" : ""}
+                </option>
+              ))}
+            </select>
           </div>
-        </div>
-      )}
+        ) : (
+          <div>
+            <p className="mb-1.5 text-sm font-semibold text-charcoal">Options</p>
+            <div className="flex flex-wrap gap-2">
+              {variants.map((v) => (
+                <button
+                  key={v.id}
+                  type="button"
+                  onClick={() => setVariantId(v.id)}
+                  className={`rounded-[var(--radius-control)] border px-3 py-1.5 text-sm font-medium transition ${
+                    variant?.id === v.id
+                      ? "border-primary bg-primary text-white"
+                      : "border-border bg-white hover:border-primary/40"
+                  }`}
+                >
+                  {v.label ?? v.id.slice(0, 8)}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <div className="flex items-center rounded-[var(--radius-control)] border border-border bg-white">

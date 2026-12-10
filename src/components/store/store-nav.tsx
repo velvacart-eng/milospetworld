@@ -4,6 +4,7 @@ import { CartBadge } from "./cart-badge";
 import { StoreSearch } from "./store-search";
 import { StoreLogo } from "./store-logo";
 import { StoreMobileMenu } from "./store-mobile-menu";
+import { CategoryRail } from "./category-rail";
 
 /** Branded store header: logo, search, categories, cart + mobile menu. */
 export function StoreNav({ categories }: {
@@ -32,26 +33,10 @@ export function StoreNav({ categories }: {
         </div>
       </Container>
 
-      {/* Category rail — horizontally scrollable on all sizes */}
+      {/* Category rail — active state aware, scrollable on all sizes */}
       <div className="border-t border-border/60 bg-white/60">
         <Container>
-          <nav className="flex items-center gap-1 overflow-x-auto py-1.5 text-[13px] font-semibold text-charcoal [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <Link
-              href="/store"
-              className="whitespace-nowrap rounded-full px-3 py-1.5 transition hover:bg-soft-green"
-            >
-              All products
-            </Link>
-            {categories.map((c) => (
-              <Link
-                key={c.slug}
-                href={`/store/category/${c.slug}`}
-                className="whitespace-nowrap rounded-full px-3 py-1.5 capitalize transition hover:bg-soft-green"
-              >
-                {c.name}
-              </Link>
-            ))}
-          </nav>
+          <CategoryRail categories={categories} />
         </Container>
       </div>
     </header>

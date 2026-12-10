@@ -25,7 +25,6 @@ import {
   ShieldCheck,
   RotateCcw,
   Sparkles,
-  ChevronDown,
 } from "lucide-react";
 
 export const revalidate = 300;
@@ -51,20 +50,6 @@ export async function generateMetadata({
       `Buy ${product.name} from Milo's Pet World store.`,
     openGraph: { images: product.images?.[0] ? [product.images[0]] : undefined },
   };
-}
-
-function Accordion({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <details className="group border-b border-border last:border-0">
-      <summary className="flex cursor-pointer list-none items-center justify-between py-4 font-semibold text-charcoal [&::-webkit-details-marker]:hidden">
-        {title}
-        <ChevronDown className="h-4 w-4 text-muted-foreground transition group-open:rotate-180" />
-      </summary>
-      <div className="pb-5 text-sm leading-relaxed text-muted-foreground">
-        {children}
-      </div>
-    </details>
-  );
 }
 
 export default async function StoreProductPage({ params }: { params: Params }) {
@@ -224,7 +209,8 @@ export default async function StoreProductPage({ params }: { params: Params }) {
               </a>
             )}
 
-            <div className="mt-5">
+            {/* Buy box — card-wrapped so right-column sections align */}
+            <div className="mt-5 rounded-[var(--radius-card)] border border-border bg-white p-5">
               <AddToCart
                 productId={product.id}
                 productSlug={product.slug}
@@ -288,39 +274,52 @@ export default async function StoreProductPage({ params }: { params: Params }) {
               ))}
             </div>
 
-            {/* Accordions */}
-            <div className="mt-6 rounded-[var(--radius-card)] border border-border bg-white px-5">
-              {descriptionParagraphs.length > 0 && (
-                <Accordion title="Description">
-                  <div className="space-y-3">
-                    {descriptionParagraphs.map((p, i) => (
-                      <p key={i}>{p}</p>
-                    ))}
-                  </div>
-                </Accordion>
-              )}
-              <Accordion title="Shipping & delivery">
-                <ul className="list-inside list-disc space-y-1.5">
-                  <li>Orders are dispatched within 24–48 hours.</li>
-                  <li>Delivery typically takes 7–12 business days worldwide.</li>
-                  <li>Free standard shipping on orders over $75.</li>
-                  <li>You&apos;ll receive tracking by email once your order ships.</li>
-                </ul>
-              </Accordion>
-              <Accordion title="Returns & warranty">
-                <ul className="list-inside list-disc space-y-1.5">
-                  <li>30-day returns on unused items in original packaging.</li>
-                  <li>Contact us first — we make returns easy.</li>
-                  <li>Defective or damaged items are replaced free of charge.</li>
-                </ul>
-              </Accordion>
-              {faqs.map((f) => (
-                <Accordion key={f.q} title={f.q}>
-                  {f.a}
-                </Accordion>
-              ))}
-            </div>
           </div>
+        </div>
+
+        {/* Detail sections — 2-col grid, equal-height cards, no accordions */}
+        <div className="mt-12 grid gap-4 sm:grid-cols-2">
+          {descriptionParagraphs.length > 0 && (
+            <section className="rounded-[var(--radius-card)] border border-border bg-white p-6">
+              <h2 className="text-base font-bold text-charcoal">Description</h2>
+              <div className="mt-3 space-y-3 text-sm leading-relaxed text-muted-foreground">
+                {descriptionParagraphs.map((p, i) => (
+                  <p key={i}>{p}</p>
+                ))}
+              </div>
+            </section>
+          )}
+
+          <section className="rounded-[var(--radius-card)] border border-border bg-white p-6">
+            <h2 className="text-base font-bold text-charcoal">Shipping &amp; delivery</h2>
+            <ul className="mt-3 list-inside list-disc space-y-1.5 text-sm leading-relaxed text-muted-foreground">
+              <li>Orders are dispatched within 24–48 hours.</li>
+              <li>Delivery typically takes 7–12 business days worldwide.</li>
+              <li>Free standard shipping on orders over $75.</li>
+              <li>You&apos;ll receive tracking by email once your order ships.</li>
+            </ul>
+          </section>
+
+          <section className="rounded-[var(--radius-card)] border border-border bg-white p-6">
+            <h2 className="text-base font-bold text-charcoal">Returns &amp; warranty</h2>
+            <ul className="mt-3 list-inside list-disc space-y-1.5 text-sm leading-relaxed text-muted-foreground">
+              <li>30-day returns on unused items in original packaging.</li>
+              <li>Contact us first — we make returns easy.</li>
+              <li>Defective or damaged items are replaced free of charge.</li>
+            </ul>
+          </section>
+
+          {faqs.map((f) => (
+            <section
+              key={f.q}
+              className="rounded-[var(--radius-card)] border border-border bg-white p-6"
+            >
+              <h2 className="text-base font-bold text-charcoal">{f.q}</h2>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                {f.a}
+              </p>
+            </section>
+          ))}
         </div>
 
         {/* Reviews */}
