@@ -48,11 +48,13 @@ export async function generateMetadata({
     .slice(0, 158);
   const baseName = product.name.split(" — ")[0] ?? product.name;
   const titleName =
-    product.name.length > 55
-      ? product.name.slice(0, 55).replace(/\s+\S*$/, "")
+    product.name.length > 38
+      ? product.name.slice(0, 38).replace(/\s+\S*$/, "")
       : product.name;
   return {
-    title: `${titleName} | Buy Online at Milo's Pet World`,
+    // `absolute` bypasses the layout's "%s | Milo's Pet World Store"
+    // template so long CJ names can't double-suffix past the SERP budget.
+    title: { absolute: `${titleName} | Milo's Pet World Store` },
     description:
       desc ||
       `Shop ${baseName} online at Milo's Pet World. Free shipping over $75, 30-day returns, fast US delivery.`,
