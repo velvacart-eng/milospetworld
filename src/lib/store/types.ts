@@ -13,8 +13,55 @@ export interface StoreProduct {
   cj_sku: string | null;
   cost_cents: number | null;
   weight_g: number | null;
+  rating_avg: number | null;
+  rating_count: number;
   created_at: string;
   updated_at: string;
+}
+
+export interface StoreReview {
+  id: string;
+  product_id: string;
+  source: "cj" | "customer";
+  author_name: string | null;
+  rating: number | null;
+  title: string | null;
+  body: string | null;
+  country: string | null;
+  images: string[];
+  created_at: string;
+}
+
+export interface StoreBundle {
+  id: string;
+  name: string;
+  product_a_id: string;
+  product_b_id: string;
+  discount_pct: number;
+  product_a?: StoreProduct;
+  product_b?: StoreProduct;
+}
+
+export interface StoreProductWithVariants extends StoreProduct {
+  variants: StoreVariant[];
+  from_price_cents: number;
+}
+
+export interface StoreReviewRow {
+  id: string;
+  author_name: string | null;
+  rating: number | null;
+  title: string | null;
+  body: string | null;
+  country: string | null;
+  created_at: string;
+}
+
+export interface StoreBundleWithProducts {
+  id: string;
+  name: string;
+  discount_pct: number;
+  partner: StoreProductWithVariants;
 }
 
 export interface StoreVariant {
@@ -78,6 +125,7 @@ export interface StoreOrderItem {
 
 export interface CartLine {
   variantId: string;
+  productId: string;
   productSlug: string;
   name: string;
   variantLabel: string | null;

@@ -1,11 +1,18 @@
 import "server-only";
 import { createStoreAnonClient } from "./db";
-import type { StoreProduct, StoreVariant } from "./types";
+import type {
+  StoreProduct,
+  StoreVariant,
+  StoreProductWithVariants,
+  StoreReviewRow,
+  StoreBundleWithProducts,
+} from "./types";
 
-export interface StoreProductWithVariants extends StoreProduct {
-  variants: StoreVariant[];
-  from_price_cents: number;
-}
+export type {
+  StoreProductWithVariants,
+  StoreReviewRow,
+  StoreBundleWithProducts,
+} from "./types";
 
 export async function listStoreProducts(opts?: {
   category?: string;
@@ -53,6 +60,72 @@ export async function getStoreProductBySlug(
   const prices = variants.map((v) => v.price_cents).filter(Boolean);
   const { store_variants: _v2, ...product } = row;
   void _v2;
+  return {
+    ...(product as unknown as StoreProduct),
+    variants: variants.sort((a, b) => a.price_cents - b.price_cents),
+    from_price_cents: prices.length ? Math.min(...prices) : 0,
+  };
+}
+
+export async function listStoreReviews(
+  productId: string,
+  limit = 12,
+): Promise<StoreReviewRow[]> {
+  const db = createStoreAnonClient();
+  if (!db) return [];
+  const { data, error } = await db
+    .from("store_reviews")
+    .select("id, author_name, rating, title, body, country, created_at")
+    .eq("product_id", productId)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return (data ?? []) as StoreReviewRow[];
+}
+
+/** Active bundle containing this product (either side), with partner loaded. */
+export async function getBundleForProduct(
+  product: StoreProductWithVariants,
+): Promise<StoreBundleWithProducts | null> {
+  const db = createStoreAnonClient();
+  if (!db) return null;
+  const { data, error } = await db
+    .from("store_bundles")
+    .select("id, name, product_a_id, product_b_id, discount_pct")
+    .eq("active", true)
+    .or(`product_a_id.eq.${product.id},product_b_id.eq.${product.id}`)
+    .limit(1)
+    .maybeSingle();
+  if (error || !data) return null;
+  const partnerId =
+    data.product_a_id === product.id ? data.product_b_id : data.product_a_id;
+  const partner = await getStoreProductBySlugOrId(partnerId);
+  if (!partner) return null;
+  return {
+    id: data.id,
+    name: data.name,
+    discount_pct: data.discount_pct,
+    partner,
+  };
+}
+
+async function getStoreProductBySlugOrId(
+  id: string,
+): Promise<StoreProductWithVariants | null> {
+  const db = createStoreAnonClient();
+  if (!db) return null;
+  const { data, error } = await db
+    .from("store_products")
+    .select("*, store_variants(*)")
+    .eq("id", id)
+    .eq("status", "active")
+    .maybeSingle();
+  if (error || !data) return null;
+  const row = data as Record<string, unknown>;
+  const variants = (row.store_variants as StoreVariant[] | null) ?? [];
+  const prices = variants.map((v) => v.price_cents).filter(Boolean);
+  const { store_variants: _v, ...product } = row;
+  void _v;
   return {
     ...(product as unknown as StoreProduct),
     variants: variants.sort((a, b) => a.price_cents - b.price_cents),

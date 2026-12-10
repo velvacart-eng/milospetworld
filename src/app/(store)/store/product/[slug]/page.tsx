@@ -7,7 +7,15 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Badge } from "@/components/ui/badge";
 import { AddToCart } from "@/components/store/add-to-cart";
 import { ProductGallery } from "@/components/store/product-gallery";
-import { getStoreProductBySlug, listStoreProducts } from "@/lib/store/catalogue";
+import { ReviewsSection } from "@/components/store/reviews-section";
+import { BundleCard } from "@/components/store/bundle-card";
+import { StarRating } from "@/components/store/star-rating";
+import {
+  getStoreProductBySlug,
+  listStoreProducts,
+  listStoreReviews,
+  getBundleForProduct,
+} from "@/lib/store/catalogue";
 import { StoreProductCard } from "@/components/store/product-card";
 import {
   Truck,
@@ -61,7 +69,12 @@ export default async function StoreProductPage({ params }: { params: Params }) {
   const product = await load(slug);
   if (!product) notFound();
 
-  const related = (await listStoreProducts({ category: product.category_slug, limit: 5 }))
+  const [related, reviews, bundle] = await Promise.all([
+    listStoreProducts({ category: product.category_slug, limit: 5 }),
+    listStoreReviews(product.id),
+    getBundleForProduct(product),
+  ]);
+  const relatedProducts = related
     .filter((p) => p.id !== product.id)
     .slice(0, 4);
 
@@ -113,8 +126,18 @@ export default async function StoreProductPage({ params }: { params: Params }) {
               Sold and fulfilled by Milo&apos;s Pet World · Ships worldwide
             </p>
 
+            {product.rating_count > 0 && product.rating_avg != null && (
+              <a href="#reviews" className="mt-3 inline-flex items-center gap-2">
+                <StarRating value={Number(product.rating_avg)} size="md" showValue />
+                <span className="text-sm text-muted-foreground underline-offset-2 hover:underline">
+                  {product.rating_count} review{product.rating_count === 1 ? "" : "s"}
+                </span>
+              </a>
+            )}
+
             <div className="mt-5">
               <AddToCart
+                productId={product.id}
                 productSlug={product.slug}
                 productName={product.name}
                 variants={product.variants.map((v) => ({
@@ -129,6 +152,18 @@ export default async function StoreProductPage({ params }: { params: Params }) {
                 }))}
               />
             </div>
+
+            {/* Bundle offer */}
+            {bundle && (
+              <div className="mt-5">
+                <BundleCard
+                  product={product}
+                  partner={bundle.partner}
+                  bundleName={bundle.name}
+                  discountPct={bundle.discount_pct}
+                />
+              </div>
+            )}
 
             {/* Trust row */}
             <div className="mt-6 grid grid-cols-3 gap-3 rounded-[var(--radius-card)] border border-border bg-white p-4">
@@ -174,13 +209,22 @@ export default async function StoreProductPage({ params }: { params: Params }) {
           </div>
         </div>
 
-        {related.length > 0 && (
+        {/* Reviews */}
+        <div id="reviews">
+          <ReviewsSection
+            reviews={reviews}
+            ratingAvg={product.rating_avg != null ? Number(product.rating_avg) : null}
+            ratingCount={product.rating_count}
+          />
+        </div>
+
+        {relatedProducts.length > 0 && (
           <div className="mt-16">
             <Heading level={2} variant="section" className="mb-6">
               You may also like
             </Heading>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-              {related.map((p) => (
+              {relatedProducts.map((p) => (
                 <StoreProductCard key={p.id} product={p} />
               ))}
             </div>

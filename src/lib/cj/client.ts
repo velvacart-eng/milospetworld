@@ -201,6 +201,18 @@ export async function cjProductVariants(pid: string): Promise<CjVariant[]> {
   return cjFetch<CjVariant[]>(`/product/variant/query?pid=${encodeURIComponent(pid)}`);
 }
 
+export async function cjProductComments(
+  pid: string,
+  opts?: { pageNum?: number; pageSize?: number },
+): Promise<unknown> {
+  const q = new URLSearchParams({
+    pid,
+    pageNum: String(opts?.pageNum ?? 1),
+    pageSize: String(opts?.pageSize ?? 20),
+  });
+  return cjFetch<unknown>(`/product/productComments?${q.toString()}`);
+}
+
 export async function cjInventoryByPid(pid: string): Promise<CjInventory[]> {
   return cjFetch<CjInventory[]>(
     `/product/stock/getInventoryByPid?pid=${encodeURIComponent(pid)}`,

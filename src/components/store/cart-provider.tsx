@@ -19,6 +19,7 @@ interface CartContextValue {
   subtotalCents: number;
   hydrated: boolean;
   addItem: (line: Omit<CartLine, "quantity">, quantity?: number) => void;
+  addItems: (lines: Omit<CartLine, "quantity">[], quantity?: number) => void;
   setQuantity: (variantId: string, quantity: number) => void;
   removeItem: (variantId: string) => void;
   clear: () => void;
@@ -75,6 +76,27 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const addItems = useCallback(
+    (lines: Omit<CartLine, "quantity">[], quantity = 1) => {
+      setItems((prev) => {
+        const next = [...prev];
+        for (const line of lines) {
+          const idx = next.findIndex((i) => i.variantId === line.variantId);
+          if (idx >= 0) {
+            const existing = next[idx];
+            if (existing) {
+              next[idx] = { ...existing, quantity: existing.quantity + quantity };
+            }
+          } else {
+            next.push({ ...line, quantity });
+          }
+        }
+        return next;
+      });
+    },
+    [],
+  );
+
   const setQuantity = useCallback((variantId: string, quantity: number) => {
     setItems((prev) =>
       quantity <= 0
@@ -95,8 +117,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       (n, i) => n + i.priceCents * i.quantity,
       0,
     );
-    return { items, count, subtotalCents, hydrated, addItem, setQuantity, removeItem, clear };
-  }, [items, hydrated, addItem, setQuantity, removeItem, clear]);
+    return { items, count, subtotalCents, hydrated, addItem, addItems, setQuantity, removeItem, clear };
+  }, [items, hydrated, addItem, addItems, setQuantity, removeItem, clear]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

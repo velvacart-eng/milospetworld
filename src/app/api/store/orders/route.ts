@@ -124,8 +124,35 @@ export async function POST(request: Request) {
     subtotal += v.price_cents * item.quantity;
   }
 
-  const shippingCents = subtotal >= FREE_SHIPPING_CENTS ? 0 : FLAT_SHIPPING_CENTS;
-  const totalCents = subtotal + shippingCents;
+  // Bundle discounts: when both products of an active bundle are in the
+  // order, discount_pct applies once to the pair's combined unit prices.
+  const productIdsInOrder = [...new Set(orderItems.map((i) => i.product_id))];
+  const priceByProduct = new Map<string, number>();
+  for (const i of orderItems) {
+    if (!priceByProduct.has(i.product_id)) {
+      priceByProduct.set(i.product_id, i.unit_price_cents);
+    }
+  }
+  let discountCents = 0;
+  if (productIdsInOrder.length > 1) {
+    const { data: bundles } = await db
+      .from("store_bundles")
+      .select("product_a_id, product_b_id, discount_pct")
+      .eq("active", true)
+      .in("product_a_id", productIdsInOrder)
+      .in("product_b_id", productIdsInOrder);
+    for (const b of bundles ?? []) {
+      const pa = priceByProduct.get(b.product_a_id);
+      const pb = priceByProduct.get(b.product_b_id);
+      if (pa == null || pb == null) continue;
+      discountCents += Math.round(((pa + pb) * b.discount_pct) / 100);
+    }
+    discountCents = Math.min(discountCents, subtotal);
+  }
+
+  const shippingCents =
+    subtotal - discountCents >= FREE_SHIPPING_CENTS ? 0 : FLAT_SHIPPING_CENTS;
+  const totalCents = subtotal - discountCents + shippingCents;
 
   // Order number from the DB sequence keeps numbers gap-safe under retries.
   const { data: orderNumber, error: seqErr } = await db.rpc(
@@ -147,6 +174,7 @@ export async function POST(request: Request) {
       customer_name: customerName,
       shipping_address: shipping,
       subtotal_cents: subtotal,
+      discount_cents: discountCents,
       shipping_cents: shippingCents,
       total_cents: totalCents,
       currency: "USD",

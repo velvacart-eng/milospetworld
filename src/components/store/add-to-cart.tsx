@@ -18,10 +18,12 @@ interface VariantOption {
 }
 
 export function AddToCart({
+  productId,
   productSlug,
   productName,
   variants,
 }: {
+  productId: string;
   productSlug: string;
   productName: string;
   variants: VariantOption[];
@@ -45,6 +47,7 @@ export function AddToCart({
     addItem(
       {
         variantId: variant.id,
+        productId,
         productSlug,
         name: productName,
         variantLabel: variant.label,

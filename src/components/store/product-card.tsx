@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { PawIcon } from "@/components/ui/paw-icon";
+import { StarRating } from "./star-rating";
 import { formatPrice, type StoreProductWithVariants } from "@/lib/store/catalogue";
 
 export function StoreProductCard({
@@ -34,6 +35,14 @@ export function StoreProductCard({
           <h3 className="line-clamp-2 text-sm font-bold leading-snug text-charcoal">
             {product.name}
           </h3>
+          {product.rating_count > 0 && product.rating_avg != null && (
+            <div className="mt-1">
+              <StarRating value={Number(product.rating_avg)} />
+              <span className="ml-1 text-[11px] text-muted-foreground">
+                ({product.rating_count})
+              </span>
+            </div>
+          )}
           <div className="mt-auto pt-2">
             {product.from_price_cents > 0 ? (
               <p className="text-base font-bold text-primary">
