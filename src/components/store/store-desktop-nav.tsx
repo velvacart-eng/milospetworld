@@ -14,13 +14,13 @@ export function StoreDesktopNav({
 
   const linkCls = (active: boolean) =>
     cn(
-      "inline-flex items-center rounded-md px-1.5 py-2 text-sm font-bold text-[#101614] transition-colors hover:bg-[#faead5]",
+      "inline-flex items-center rounded-md px-2.5 py-2 text-sm font-bold text-[#101614] transition-colors hover:bg-[#faead5]",
       active && "bg-[#faead5]",
     );
 
   return (
     <nav aria-label="Store">
-      <ul className="flex items-center gap-1">
+      <ul className="flex items-center gap-3 lg:gap-5">
         <li>
           <Link href="/store" className={linkCls(pathname === "/store")}>
             Shop

@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { User } from "lucide-react";
 import { CartBadge } from "./cart-badge";
 import { StoreDesktopNav } from "./store-desktop-nav";
 import { StoreMobileMenu } from "./store-mobile-menu";
+import { StoreSearchToggle } from "./store-search-toggle";
 import { AnnouncementBar } from "./announcement-bar";
 
 /**
@@ -37,7 +39,16 @@ export function StoreNav({ categories }: {
           <StoreDesktopNav categories={categories} />
         </div>
 
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto flex items-center gap-2 sm:gap-3">
+          <StoreSearchToggle />
+          <Link
+            href="/store/track"
+            aria-label="My account — track your order"
+            className="hidden h-10 items-center gap-1.5 rounded-full border border-border bg-white px-3 text-sm font-semibold text-charcoal transition hover:border-primary/40 md:inline-flex"
+          >
+            <User className="h-4 w-4" />
+            My account
+          </Link>
           <CartBadge />
           <div className="lg:hidden">
             <StoreMobileMenu categories={categories} />
