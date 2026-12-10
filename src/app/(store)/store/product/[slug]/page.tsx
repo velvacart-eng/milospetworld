@@ -10,6 +10,8 @@ import { ProductGallery } from "@/components/store/product-gallery";
 import { ReviewsSection } from "@/components/store/reviews-section";
 import { BundleCard } from "@/components/store/bundle-card";
 import { StarRating } from "@/components/store/star-rating";
+import { MobileBuyBar } from "@/components/store/mobile-buy-bar";
+import { PawIcon } from "@/components/ui/paw-icon";
 import {
   getStoreProductBySlug,
   listStoreProducts,
@@ -84,8 +86,82 @@ export default async function StoreProductPage({ params }: { params: Params }) {
     .filter(Boolean)
     .slice(0, 6);
 
+  const minVariant =
+    product.variants.find((v) => (v.stock ?? 1) > 0) ?? product.variants[0];
+  const inStock = product.variants.some((v) => (v.stock ?? 1) > 0);
+  const canonical = `https://shop.milospetworld.com/product/${product.slug}`;
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description:
+      product.description?.replace(/\s+/g, " ").slice(0, 300) ??
+      `${product.name} from Milo's Pet World store.`,
+    image: product.images?.[0] ? [product.images[0]] : undefined,
+    sku: product.cj_sku ?? product.slug,
+    brand: { "@type": "Brand", name: "Milo's Pet World" },
+    offers: {
+      "@type": "Offer",
+      url: canonical,
+      priceCurrency: "USD",
+      price: minVariant ? (minVariant.price_cents / 100).toFixed(2) : undefined,
+      availability: inStock
+        ? "https://schema.org/InStock"
+        : "https://schema.org/OutOfStock",
+      itemCondition: "https://schema.org/NewCondition",
+    },
+    ...(product.rating_count > 0 && product.rating_avg != null
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: Number(product.rating_avg).toFixed(1),
+            reviewCount: product.rating_count,
+            bestRating: 5,
+            worstRating: 1,
+          },
+        }
+      : {}),
+    ...(reviews.length
+      ? {
+          review: reviews.slice(0, 5).map((r) => ({
+            "@type": "Review",
+            author: { "@type": "Person", name: r.author_name ?? "Customer" },
+            reviewBody: r.body ?? undefined,
+            reviewRating: r.rating
+              ? { "@type": "Rating", ratingValue: r.rating, bestRating: 5 }
+              : undefined,
+            datePublished: r.created_at?.slice(0, 10),
+          })),
+        }
+      : {}),
+  };
+
+  const faqs = [
+    {
+      q: "How long does shipping take?",
+      a: "Orders dispatch within 24–48 hours and typically arrive in 7–12 business days. Tracking is emailed once your order ships.",
+    },
+    {
+      q: "What is your return policy?",
+      a: "30-day returns on unused items in original packaging. Contact us first and we'll make it easy — defective or damaged items are replaced free.",
+    },
+    {
+      q: "Do bundle discounts apply automatically?",
+      a: "Yes — when two bundled products are in your cart together, the discount is applied automatically at checkout. No code needed.",
+    },
+    {
+      q: "Is this product right for my pet?",
+      a: "Check the description and variant options for sizing and compatibility. If unsure, message us before ordering — we're happy to help.",
+    },
+  ];
+
   return (
-    <Section>
+    <Section className="pb-24 lg:pb-0">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <Container>
         <Breadcrumb
           items={[
@@ -157,6 +233,26 @@ export default async function StoreProductPage({ params }: { params: Params }) {
               />
             </div>
 
+            {/* Milo's verdict */}
+            <div className="mt-5 flex gap-3 rounded-[var(--radius-card)] border border-primary/20 bg-primary-soft/50 p-4">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-white">
+                <PawIcon className="h-5 w-5" />
+              </span>
+              <div>
+                <p className="text-sm font-bold text-charcoal">Milo&apos;s verdict</p>
+                <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">
+                  {descriptionParagraphs[0] ??
+                    "A vetted pick from our research team — tested for quality, safety, and real-world pet use."}
+                </p>
+                {product.rating_count > 0 && product.rating_avg != null && (
+                  <p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <StarRating value={Number(product.rating_avg)} />
+                    {product.rating_count} verified review{product.rating_count === 1 ? "" : "s"}
+                  </p>
+                )}
+              </div>
+            </div>
+
             {/* Bundle offer */}
             {bundle && (
               <div className="mt-5">
@@ -209,6 +305,11 @@ export default async function StoreProductPage({ params }: { params: Params }) {
                   <li>Defective or damaged items are replaced free of charge.</li>
                 </ul>
               </Accordion>
+              {faqs.map((f) => (
+                <Accordion key={f.q} title={f.q}>
+                  {f.a}
+                </Accordion>
+              ))}
             </div>
           </div>
         </div>
@@ -221,6 +322,18 @@ export default async function StoreProductPage({ params }: { params: Params }) {
             ratingCount={product.rating_count}
           />
         </div>
+
+        {minVariant && (
+          <MobileBuyBar
+            productId={product.id}
+            productSlug={product.slug}
+            productName={product.name}
+            variantId={minVariant.id}
+            variantLabel={minVariant.label}
+            priceCents={minVariant.price_cents}
+            imageUrl={product.images?.[0] ?? minVariant.image_url ?? null}
+          />
+        )}
 
         {relatedProducts.length > 0 && (
           <div className="mt-16">

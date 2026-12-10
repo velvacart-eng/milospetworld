@@ -59,6 +59,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-US" className={`${roboto.variable} ${robotoCondensed.variable}`}>
       <body className="flex min-h-dvh flex-col font-body">
+        {/* On the shop subdomain the affiliate chrome is hidden — the store
+            renders its own branded header/footer instead. Runs synchronously
+            before paint so there's no flash of the wrong chrome. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `if(/^(shop|store)\\./.test(location.hostname))document.documentElement.classList.add("store-host")`,
+          }}
+        />
         <Script id="impact-radius" strategy="afterInteractive">
           {`(function(i,m,p,a,c,t){c.ire_o=p;c[p]=c[p]||function(){(c[p].a=c[p].a||[]).push(arguments)};t=a.createElement(m);var z=a.getElementsByTagName(m)[0];t.async=1;t.src=i;z.parentNode.insertBefore(t,z)})('https://utt.impactcdn.com/P-A8348038-0c1d-4e84-9457-07b53084d4221.js','script','impactStat',document,window);impactStat('transformLinks');impactStat('trackImpression');`}
         </Script>

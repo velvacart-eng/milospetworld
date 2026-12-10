@@ -4,11 +4,14 @@ import Link from "next/link";
 import { buttonClasses } from "@/components/ui/button";
 import { formatPrice } from "@/lib/store/format";
 import { useCart } from "./cart-provider";
+import { useBundleDiscount } from "./use-bundle-discount";
 
 const FREE_SHIPPING_CENTS = 7500;
+const FLAT_SHIPPING_CENTS = 599;
 
 export function CartView() {
   const { items, subtotalCents, setQuantity, removeItem, hydrated } = useCart();
+  const discountCents = useBundleDiscount(items);
 
   if (!hydrated) {
     return <p className="text-muted-foreground">Loading cart…</p>;
@@ -28,8 +31,9 @@ export function CartView() {
     );
   }
 
-  const shippingCents = subtotalCents >= FREE_SHIPPING_CENTS ? 0 : 599;
-  const remaining = FREE_SHIPPING_CENTS - subtotalCents;
+  const payableCents = Math.max(0, subtotalCents - discountCents);
+  const shippingCents = payableCents >= FREE_SHIPPING_CENTS ? 0 : FLAT_SHIPPING_CENTS;
+  const remaining = FREE_SHIPPING_CENTS - payableCents;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
@@ -109,6 +113,12 @@ export function CartView() {
             <dt className="text-muted-foreground">Subtotal</dt>
             <dd className="font-medium">{formatPrice(subtotalCents)}</dd>
           </div>
+          {discountCents > 0 && (
+            <div className="flex justify-between text-primary">
+              <dt className="font-medium">Bundle savings</dt>
+              <dd className="font-semibold">−{formatPrice(discountCents)}</dd>
+            </div>
+          )}
           <div className="flex justify-between">
             <dt className="text-muted-foreground">Shipping</dt>
             <dd className="font-medium">
@@ -117,7 +127,7 @@ export function CartView() {
           </div>
           <div className="flex justify-between border-t border-border pt-2 text-base font-bold">
             <dt>Total</dt>
-            <dd>{formatPrice(subtotalCents + shippingCents)}</dd>
+            <dd>{formatPrice(payableCents + shippingCents)}</dd>
           </div>
         </dl>
         <Link

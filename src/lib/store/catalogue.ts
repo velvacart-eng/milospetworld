@@ -16,6 +16,8 @@ export type {
 
 export async function listStoreProducts(opts?: {
   category?: string;
+  q?: string;
+  sort?: "popular" | "newest" | "price-asc" | "price-desc";
   limit?: number;
 }): Promise<StoreProductWithVariants[]> {
   const db = createStoreAnonClient();
@@ -24,12 +26,23 @@ export async function listStoreProducts(opts?: {
     .from("store_products")
     .select("*, store_variants(*)")
     .eq("status", "active")
-    .order("created_at", { ascending: false })
     .limit(opts?.limit ?? 100);
   if (opts?.category) q = q.eq("category_slug", opts.category);
+  if (opts?.q) q = q.ilike("name", `%${opts.q}%`);
+  switch (opts?.sort) {
+    case "popular":
+      q = q.order("cj_listed_num", { ascending: false, nullsFirst: false });
+      break;
+    case "price-asc":
+    case "price-desc":
+      // from_price_cents is computed post-fetch — handled below.
+      break;
+    default:
+      q = q.order("created_at", { ascending: false });
+  }
   const { data, error } = await q;
   if (error) throw error;
-  return (data ?? []).map((row: Record<string, unknown>) => {
+  const mapped = (data ?? []).map((row: Record<string, unknown>) => {
     const variants = (row.store_variants as StoreVariant[] | null) ?? [];
     const prices = variants.map((v) => v.price_cents).filter(Boolean);
     const { store_variants: _v1, ...product } = row;
@@ -40,6 +53,11 @@ export async function listStoreProducts(opts?: {
       from_price_cents: prices.length ? Math.min(...prices) : 0,
     };
   });
+  if (opts?.sort === "price-asc" || opts?.sort === "price-desc") {
+    const dir = opts.sort === "price-asc" ? 1 : -1;
+    mapped.sort((a, b) => dir * (a.from_price_cents - b.from_price_cents));
+  }
+  return mapped;
 }
 
 export async function getStoreProductBySlug(

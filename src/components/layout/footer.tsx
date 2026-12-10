@@ -8,7 +8,7 @@ import { SearchButton } from "./search-button";
 
 export function Header() {
   return (
-    <header className="sticky top-0 z-50 bg-[#faf5ed]">
+    <header className="site-header sticky top-0 z-50 bg-[#faf5ed]">
       {/* Announcement bar — v3 reference: 45px, dark green */}
       <div className="bg-[#124d2c] text-white">
         <p className="flex h-[45px] items-center justify-center px-4 text-center text-sm font-semibold">
@@ -45,7 +45,7 @@ export function Header() {
 export function Footer() {
   const year = new Date().getFullYear();
   return (
-    <footer className="mt-auto border-t border-border bg-charcoal text-white/80">
+    <footer className="site-footer mt-auto border-t border-border bg-charcoal text-white/80">
       <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div className="lg:col-span-1">
           {/* eslint-disable-next-line @next/next/no-img-element -- local brand asset */}

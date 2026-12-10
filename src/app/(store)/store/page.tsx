@@ -5,8 +5,21 @@ import { Section } from "@/components/ui/section";
 import { Heading } from "@/components/ui/heading";
 import { PawIcon } from "@/components/ui/paw-icon";
 import { StoreProductCard } from "@/components/store/product-card";
+import { NewsletterForm } from "@/components/store/newsletter-form";
 import { listStoreProducts, listStoreCategories } from "@/lib/store/catalogue";
-import { Truck, ShieldCheck, RotateCcw, BadgeCheck } from "lucide-react";
+import {
+  Truck,
+  ShieldCheck,
+  RotateCcw,
+  BadgeCheck,
+  UtensilsCrossed,
+  Scissors,
+  Puzzle,
+  Bone,
+  Footprints,
+  Cpu,
+  SearchX,
+} from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Shop Dog Products",
@@ -16,7 +29,7 @@ export const metadata: Metadata = {
 
 export const revalidate = 300;
 
-type SearchParams = Promise<{ category?: string }>;
+type SearchParams = Promise<{ category?: string; q?: string }>;
 
 const TRUST = [
   { icon: Truck, title: "Fast shipping", text: "7–12 days worldwide" },
@@ -25,17 +38,29 @@ const TRUST = [
   { icon: BadgeCheck, title: "Vetted picks", text: "Researched by our editors" },
 ];
 
+const CATEGORY_ICONS: Record<string, typeof Cpu> = {
+  feeding: UtensilsCrossed,
+  grooming: Scissors,
+  toys: Puzzle,
+  training: Bone,
+  walking: Footprints,
+  tech: Cpu,
+};
+
 export default async function ShopPage({
   searchParams,
 }: {
   searchParams: SearchParams;
 }) {
-  const { category } = await searchParams;
-  const [products, categories] = await Promise.all([
-    listStoreProducts({ category, limit: 200 }),
+  const { category, q } = await searchParams;
+  const query = q?.trim() || undefined;
+  const [categories, bestsellers, products] = await Promise.all([
     listStoreCategories(),
+    listStoreProducts({ sort: "popular", limit: 8 }),
+    listStoreProducts({ category, q: query, limit: 200 }),
   ]);
-  const featured = products.slice(0, 8);
+  const searching = Boolean(query);
+  const featured = searching || category ? [] : bestsellers;
 
   return (
     <>
@@ -61,7 +86,7 @@ export default async function ShopPage({
                 Shop bestsellers
               </a>
               <Link
-                href="/guides"
+                href="https://milospetworld.com/guides"
                 className="inline-flex h-12 items-center rounded-[var(--radius-control)] border border-border bg-white px-6 font-semibold text-charcoal transition hover:border-primary/40"
               >
                 Read our guides
@@ -90,13 +115,53 @@ export default async function ShopPage({
         </Container>
       </div>
 
-      <Section id="products">
+      {/* Category tiles */}
+      {!searching && !category && categories.length > 0 && (
+        <Section className="pb-4">
+          <Container>
+            <Heading level={2} variant="section" className="mb-6">
+              Shop by category
+            </Heading>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+              {categories.map((c) => {
+                const Icon = CATEGORY_ICONS[c.slug] ?? PawIcon;
+                return (
+                  <Link
+                    key={c.slug}
+                    href={`/store/category/${c.slug}`}
+                    className="group flex flex-col items-center gap-2 rounded-[var(--radius-card)] border border-border bg-white p-5 text-center transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-[var(--shadow-popover)]"
+                  >
+                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary-soft text-primary transition group-hover:bg-primary group-hover:text-white">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <span className="text-sm font-bold capitalize text-charcoal">
+                      {c.name}
+                    </span>
+                    <span className="text-xs text-muted-foreground">
+                      {c.count} product{c.count === 1 ? "" : "s"}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </Container>
+        </Section>
+      )}
+
+      <Section id="products" className={searching || category ? "pt-8" : ""}>
         <Container>
-          {!category && featured.length > 0 && (
+          {!searching && !category && featured.length > 0 && (
             <>
-              <Heading level={2} variant="section" className="mb-6">
-                Featured products
-              </Heading>
+              <div className="mb-6 flex items-end justify-between gap-4">
+                <div>
+                  <Heading level={2} variant="section">
+                    Bestsellers
+                  </Heading>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Ranked by real order volume from our supplier network.
+                  </p>
+                </div>
+              </div>
               <div className="mb-12 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
                 {featured.map((p) => (
                   <StoreProductCard key={p.id} product={p} />
@@ -107,14 +172,18 @@ export default async function ShopPage({
 
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <Heading level={2} variant="section">
-              {category ? "Browse category" : "All products"}
+              {query
+                ? `Results for "${query}"`
+                : category
+                  ? "Browse category"
+                  : "All products"}
             </Heading>
             {categories.length > 1 && (
               <div className="flex flex-wrap gap-2">
                 <Link
                   href="/store"
                   className={`rounded-full border px-3 py-1.5 text-sm font-medium ${
-                    !category
+                    !category && !query
                       ? "border-primary bg-primary text-white"
                       : "border-border bg-white hover:border-primary/40"
                   }`}
@@ -124,7 +193,7 @@ export default async function ShopPage({
                 {categories.map((c) => (
                   <Link
                     key={c.slug}
-                    href={`/store?category=${c.slug}`}
+                    href={`/store/category/${c.slug}`}
                     className={`rounded-full border px-3 py-1.5 text-sm font-medium capitalize ${
                       category === c.slug
                         ? "border-primary bg-primary text-white"
@@ -139,18 +208,46 @@ export default async function ShopPage({
           </div>
 
           {products.length === 0 ? (
-            <div className="rounded-[var(--radius-card)] border border-border bg-white p-10 text-center text-muted-foreground">
-              No products in this category yet — check back soon.
+            <div className="rounded-[var(--radius-card)] border border-dashed border-border bg-white p-10 text-center">
+              <SearchX className="mx-auto h-8 w-8 text-muted-foreground/50" />
+              <p className="mt-3 font-semibold text-charcoal">
+                {query ? `No products match "${query}"` : "No products here yet"}
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {query
+                  ? "Try a different search — or browse a category above."
+                  : "Check back soon — new products drop regularly."}
+              </p>
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
               {products
-                .filter((p) => category || !featured.slice(0, 8).some((f) => f.id === p.id))
+                .filter(
+                  (p) =>
+                    searching || category || !featured.some((f) => f.id === p.id),
+                )
                 .map((p) => (
                   <StoreProductCard key={p.id} product={p} />
                 ))}
             </div>
           )}
+        </Container>
+      </Section>
+
+      {/* Newsletter strip */}
+      <Section className="bg-primary-soft/50">
+        <Container>
+          <div className="mx-auto max-w-xl text-center">
+            <Heading level={2} variant="section">
+              Never miss a drop
+            </Heading>
+            <p className="mt-2 text-muted-foreground">
+              New products, restocks and member-only deals — straight to your inbox.
+            </p>
+            <div className="mx-auto mt-5 max-w-md">
+              <NewsletterForm />
+            </div>
+          </div>
         </Container>
       </Section>
     </>

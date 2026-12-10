@@ -30,6 +30,7 @@ const bodySchema = z.object({
     )
     .min(1)
     .max(50),
+  discountCode: z.string().max(40).optional(),
 });
 
 /**
@@ -58,7 +59,7 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   }
-  const { email, customerName, shipping, items } = parsed.data;
+  const { email, customerName, shipping, items, discountCode } = parsed.data;
 
   const db = createStoreServiceClient();
 
@@ -150,6 +151,15 @@ export async function POST(request: Request) {
     discountCents = Math.min(discountCents, subtotal);
   }
 
+  // Coupon codes — currently WELCOME10 (newsletter signup) = 10% off the
+  // post-bundle subtotal. Case-insensitive; unknown codes are ignored.
+  let couponCode: string | null = null;
+  if (discountCode?.trim().toUpperCase() === "WELCOME10") {
+    couponCode = "WELCOME10";
+    discountCents += Math.round(((subtotal - discountCents) * 10) / 100);
+  }
+  discountCents = Math.min(discountCents, subtotal);
+
   const shippingCents =
     subtotal - discountCents >= FREE_SHIPPING_CENTS ? 0 : FLAT_SHIPPING_CENTS;
   const totalCents = subtotal - discountCents + shippingCents;
@@ -175,6 +185,7 @@ export async function POST(request: Request) {
       shipping_address: shipping,
       subtotal_cents: subtotal,
       discount_cents: discountCents,
+      coupon_code: couponCode,
       shipping_cents: shippingCents,
       total_cents: totalCents,
       currency: "USD",

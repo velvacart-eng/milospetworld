@@ -74,3 +74,9 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Shop subdomain: hide affiliate site chrome — the store has its own. */
+.store-host .site-header,
+.store-host .site-footer {
+  display: none;
+}

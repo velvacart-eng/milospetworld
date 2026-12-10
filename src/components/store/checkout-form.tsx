@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/store/format";
 import { useCart } from "./cart-provider";
+import { useBundleDiscount } from "./use-bundle-discount";
 
 const FREE_SHIPPING_CENTS = 7500;
 const FLAT_SHIPPING_CENTS = 599;
@@ -31,6 +32,7 @@ interface OrderResult {
 
 export function CheckoutForm() {
   const { items, subtotalCents, clear, hydrated } = useCart();
+  const discountCents = useBundleDiscount(items);
   const [form, setForm] = useState({
     email: "",
     name: "",
@@ -45,10 +47,12 @@ export function CheckoutForm() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<OrderResult | null>(null);
+  const [coupon, setCoupon] = useState("");
 
+  const payableCents = Math.max(0, subtotalCents - discountCents);
   const shippingCents =
-    subtotalCents >= FREE_SHIPPING_CENTS ? 0 : FLAT_SHIPPING_CENTS;
-  const totalCents = subtotalCents + shippingCents;
+    payableCents >= FREE_SHIPPING_CENTS ? 0 : FLAT_SHIPPING_CENTS;
+  const totalCents = payableCents + shippingCents;
 
   const set = (k: keyof typeof form) => (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
@@ -91,6 +95,7 @@ export function CheckoutForm() {
             variantId: i.variantId,
             quantity: i.quantity,
           })),
+          discountCode: coupon.trim() || undefined,
         }),
       });
       const json = await res.json();
@@ -179,6 +184,19 @@ export function CheckoutForm() {
         </div>
 
         <div className="rounded-[var(--radius-card)] border border-border bg-white p-5">
+          <h2 className="mb-2 font-bold">Discount code</h2>
+          <input
+            className={input}
+            placeholder="e.g. WELCOME10"
+            value={coupon}
+            onChange={(e) => setCoupon(e.target.value.toUpperCase())}
+          />
+          <p className="mt-1.5 text-xs text-muted-foreground">
+            Subscribers get 10% off with WELCOME10 — stacks with bundle deals.
+          </p>
+        </div>
+
+        <div className="rounded-[var(--radius-card)] border border-border bg-white p-5">
           <h2 className="mb-2 font-bold">Payment</h2>
           <p className="rounded-lg bg-honey-light p-3 text-sm text-charcoal">
             Card payments (Stripe + PayPal) go live at launch. Placing the order
@@ -206,6 +224,12 @@ export function CheckoutForm() {
             <dt className="text-muted-foreground">Subtotal</dt>
             <dd>{formatPrice(subtotalCents)}</dd>
           </div>
+          {discountCents > 0 && (
+            <div className="flex justify-between text-primary">
+              <dt className="font-medium">Bundle savings</dt>
+              <dd className="font-semibold">−{formatPrice(discountCents)}</dd>
+            </div>
+          )}
           <div className="flex justify-between">
             <dt className="text-muted-foreground">Shipping</dt>
             <dd>{shippingCents === 0 ? "Free" : formatPrice(shippingCents)}</dd>

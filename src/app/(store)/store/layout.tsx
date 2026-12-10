@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { CartProvider } from "@/components/store/cart-provider";
 import { StoreNav } from "@/components/store/store-nav";
+import { StoreFooter } from "@/components/store/store-footer";
+import { AnnouncementBar } from "@/components/store/announcement-bar";
 import { listStoreCategories } from "@/lib/store/catalogue";
 
 export const metadata: Metadata = {
-  title: { default: "Milo's Store", template: "%s | Milo's Store" },
+  title: { default: "Milo's Pet World Store", template: "%s | Milo's Pet World Store" },
 };
 
 export const revalidate = 300;
@@ -17,8 +19,10 @@ export default async function StoreLayout({
   const categories = await listStoreCategories();
   return (
     <CartProvider>
+      <AnnouncementBar />
       <StoreNav categories={categories} />
-      {children}
+      <main className="flex-1">{children}</main>
+      <StoreFooter categories={categories} />
     </CartProvider>
   );
 }

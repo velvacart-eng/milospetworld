@@ -145,6 +145,29 @@ export async function sendGuideEmail({ to, magnetSlug }: SendGuideEmailParams): 
   });
 }
 
+/** Store newsletter welcome email with the WELCOME10 discount code. */
+export async function sendStoreWelcomeEmail(to: string): Promise<boolean> {
+  const storeUrl = `https://shop.${new URL(siteConfig.url).hostname}`;
+  const inner = `
+      <h1 style="margin:0 0 8px;font-size:24px;color:#1c1917">Welcome to the Milo's pack!</h1>
+      <p style="margin:0 0 14px;line-height:1.6;font-family:Arial,sans-serif;font-size:15px;color:#44403c">
+        Thanks for joining — here's <strong>10% off your first store order</strong>.
+      </p>
+      <p style="margin:0 0 20px;font-family:Arial,sans-serif;font-size:15px;color:#44403c">
+        Use code <strong style="letter-spacing:.08em;background:#fef3c7;padding:2px 8px;border-radius:6px">WELCOME10</strong>
+        at checkout. It stacks with bundle deals.
+      </p>
+      <p style="margin:0;font-family:Arial,sans-serif;font-size:15px">
+        <a href="${storeUrl}" style="display:inline-block;background:#047857;color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:bold">Shop bestsellers</a>
+      </p>`;
+
+  return sendEmail({
+    to,
+    subject: "Your 10% off code is inside — Milo's Pet World Store",
+    html: emailShell(inner),
+  });
+}
+
 /** Day-3 follow-up: points subscribers at the remaining free guides + tools. */
 export async function sendFollowUpEmail(to: string): Promise<boolean> {
   const freeUrl = `${siteConfig.url}/free`;

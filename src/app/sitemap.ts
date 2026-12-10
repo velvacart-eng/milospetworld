@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { headers } from "next/headers";
 import { dogCategories, siteConfig } from "@/config/site";
 import { breedSlugs } from "@/config/breeds";
 import { createPublicDbClient } from "@/lib/db/client";
@@ -41,6 +42,37 @@ const staticRoutes = [
  * public projection views so unpublished/blocked records never appear.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Shop subdomain gets its own sitemap: store home, categories, products.
+  const host = (await headers()).get("host") ?? "";
+  if (/^(shop|store)\./.test(host)) {
+    const base = `https://${host.split(":")[0]}`;
+    const storeRoutes: string[] = ["", "/cart", "/checkout"];
+    try {
+      const { createStoreAnonClient } = await import("@/lib/store/db");
+      const db = createStoreAnonClient();
+      if (db) {
+        const { data: products } = await db
+          .from("store_products")
+          .select("slug, category_slug")
+          .eq("status", "active");
+        const cats = new Set<string>();
+        for (const p of products ?? []) {
+          storeRoutes.push(`/product/${p.slug}`);
+          if (p.category_slug) cats.add(p.category_slug);
+        }
+        for (const c of cats) storeRoutes.push(`/category/${c}`);
+      }
+    } catch {
+      // fall through with static routes only
+    }
+    return [...new Set(storeRoutes)].map((path) => ({
+      url: `${base}${path === "" ? "/" : path}`,
+      lastModified: new Date(),
+      changeFrequency: "weekly" as const,
+      priority: path === "" ? 1 : path.startsWith("/product/") ? 0.8 : 0.5,
+    }));
+  }
+
   const routes: string[] = [
     ...staticRoutes,
     ...dogCategories.map((c) => c.href),
