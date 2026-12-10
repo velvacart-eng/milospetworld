@@ -14,9 +14,9 @@ export interface ResolvedOutbound {
 
 /**
  * Resolves an affiliate offer to its validated HTTPS destination.
- * Shared by /go/[offerId] (click tracking + redirect) and /out/[offerId]
- * (pre-click interstitial). Returns null for any inactive, expired,
- * unpublished or non-allowlisted offer — callers must not redirect.
+ * Used by /go/[offerId] (click tracking + redirect). Returns null for
+ * any inactive, expired, unpublished or non-allowlisted offer —
+ * callers must not redirect.
  */
 export async function resolveOutboundOffer(offerId: string): Promise<ResolvedOutbound | null> {
   const db = createPublicDbClient();

@@ -6,12 +6,10 @@ export const dynamic = "force-dynamic";
 
 /**
  * Affiliate outbound redirect (SPEC 07C.2).
- * GET /go/<offer_id>?src=<internal path>&cta=<placement>&direct=1
+ * GET /go/<offer_id>?src=<internal path>&cta=<placement>
  *
- * Default behaviour: redirects to the /out/<offerId> interstitial, which
- * shows the visitor a thank-you page with free lead-magnet guides before
- * they continue to the merchant. The interstitial's continue button hits
- * this route with direct=1, which performs the tracked redirect.
+ * Records the click and redirects straight to the merchant product page —
+ * the /out lead-magnet interstitial was removed (fewer hops, higher CTR).
  *
  * - Destination URL is resolved server-side and validated (HTTPS +
  *   merchant/network host allowlist). Callers can NEVER supply a
@@ -38,14 +36,6 @@ export async function GET(
       : null;
   const cta = req.nextUrl.searchParams.get("cta");
   const campaign = cta && /^[a-z0-9_-]{1,40}$/i.test(cta) ? cta : null;
-
-  // Without direct=1, send the visitor through the /out interstitial first.
-  if (req.nextUrl.searchParams.get("direct") !== "1") {
-    const out = new URL(`/out/${offerId}`, req.url);
-    if (sourcePage) out.searchParams.set("src", sourcePage);
-    if (campaign) out.searchParams.set("cta", campaign);
-    return NextResponse.redirect(out, 302);
-  }
 
   const country = req.headers.get("x-vercel-ip-country")?.slice(0, 2) ?? null;
 

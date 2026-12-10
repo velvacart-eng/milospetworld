@@ -30,7 +30,12 @@ export type ProductCardData = {
 export function ProductCard({ product }: { product: ProductCardData }) {
   return (
     <Card className="flex h-full flex-col overflow-hidden">
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-soft-green">
+      <Link
+        href={`/products/${product.slug}`}
+        className="relative block aspect-[4/3] w-full overflow-hidden bg-soft-green"
+        aria-label={`View ${product.name}`}
+        tabIndex={-1}
+      >
         <ProductArtwork
           product={product}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
@@ -40,7 +45,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
             {Number(product.editorialScore).toFixed(1)}/10 editorial score
           </Badge>
         )}
-      </div>
+      </Link>
       <CardHeader>
         <div className="flex flex-wrap items-center gap-2">
           {product.category && <Badge variant="outline">{product.category}</Badge>}
