@@ -169,12 +169,24 @@ export default async function StoreProductPage({ params }: { params: Params }) {
         />
 
         <div className="mt-6 grid gap-10 lg:grid-cols-2">
-          {/* Gallery */}
-          <ProductGallery
-            images={product.images}
-            videos={product.videos}
-            name={product.name}
-          />
+          {/* Gallery + description stacked in the left column */}
+          <div>
+            <ProductGallery
+              images={product.images}
+              videos={product.videos}
+              name={product.name}
+            />
+            {descriptionParagraphs.length > 0 && (
+              <section className="mt-6 rounded-[var(--radius-card)] border border-border bg-white p-6">
+                <h2 className="text-base font-bold text-charcoal">Description</h2>
+                <div className="mt-3 space-y-3 text-sm leading-relaxed text-muted-foreground">
+                  {descriptionParagraphs.map((p, i) => (
+                    <p key={i}>{p}</p>
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
 
           {/* Buy box */}
           <div className="lg:sticky lg:top-6 lg:self-start">
@@ -279,17 +291,6 @@ export default async function StoreProductPage({ params }: { params: Params }) {
 
         {/* Detail sections — 2-col grid, equal-height cards, no accordions */}
         <div className="mt-12 grid gap-4 sm:grid-cols-2">
-          {descriptionParagraphs.length > 0 && (
-            <section className="rounded-[var(--radius-card)] border border-border bg-white p-6">
-              <h2 className="text-base font-bold text-charcoal">Description</h2>
-              <div className="mt-3 space-y-3 text-sm leading-relaxed text-muted-foreground">
-                {descriptionParagraphs.map((p, i) => (
-                  <p key={i}>{p}</p>
-                ))}
-              </div>
-            </section>
-          )}
-
           <section className="rounded-[var(--radius-card)] border border-border bg-white p-6">
             <h2 className="text-base font-bold text-charcoal">Shipping &amp; delivery</h2>
             <ul className="mt-3 list-inside list-disc space-y-1.5 text-sm leading-relaxed text-muted-foreground">

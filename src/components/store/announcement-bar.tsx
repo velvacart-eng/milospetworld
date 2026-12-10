@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Truck, ShieldCheck, RotateCcw } from "lucide-react";
+import { PawIcon } from "@/components/ui/paw-icon";
 
 const ITEMS = [
-  { icon: Truck, text: "Free shipping on orders over $75" },
-  { icon: ShieldCheck, text: "Secure checkout — cards, Apple Pay & PayPal" },
-  { icon: RotateCcw, text: "30-day hassle-free returns" },
+  "Free shipping on orders over $75",
+  "Secure checkout — cards, Apple Pay & PayPal",
+  "30-day hassle-free returns",
 ];
 
-/** Rotating single-line announcement — fits mobile without horizontal scroll. */
+/** Announcement bar styled like the main site's dark-green bar. */
 export function AnnouncementBar() {
   const [i, setI] = useState(0);
 
@@ -18,27 +18,17 @@ export function AnnouncementBar() {
     return () => clearInterval(t);
   }, []);
 
-  const item = ITEMS[i] ?? ITEMS[0];
-  if (!item) return null;
-  const { icon: Icon, text } = item;
+  const text = ITEMS[i] ?? ITEMS[0];
+  if (!text) return null;
 
   return (
-    <div className="bg-primary text-white">
-      <div className="mx-auto flex max-w-6xl items-center justify-center gap-6 px-4 py-2 text-xs font-semibold sm:text-sm">
-        <span key={text} className="flex items-center gap-1.5 animate-in fade-in duration-500 lg:hidden">
-          <Icon className="h-3.5 w-3.5 shrink-0 text-honey" />
-          <span className="truncate">{text}</span>
+    <div className="bg-[#124d2c] text-white">
+      <p className="flex h-[45px] items-center justify-center gap-1.5 px-4 text-center text-sm font-semibold">
+        <PawIcon className="h-[1em] w-[1.1em] shrink-0 text-[#e7a936]" />
+        <span key={text} className="animate-in fade-in duration-500">
+          {text}
         </span>
-        {/* Desktop: show all three statically */}
-        <span className="hidden items-center gap-6 lg:flex">
-          {ITEMS.map(({ icon: I2, text: t2 }) => (
-            <span key={t2} className="flex items-center gap-1.5">
-              <I2 className="h-3.5 w-3.5 text-honey" />
-              {t2}
-            </span>
-          ))}
-        </span>
-      </div>
+      </p>
     </div>
   );
 }
