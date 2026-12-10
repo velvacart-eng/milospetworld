@@ -29,3 +29,5 @@ milo-artwork-implementation.zip
 # Generated graphics handoff package
 milo-graphics-package.zip
 scripts/amazon-enrichment/
+.tmp-export/
+.env.pulled
