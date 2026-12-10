@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const name = slug.replace(/-/g, " ");
   const title = name.replace(/\b\w/g, (c) => c.toUpperCase());
   return {
-    title: `${title} | Milo's Pet World Store`,
+    title: `Buy ${title} Online`,
     description: `Shop ${name} from Milo's Pet World — curated, fast-shipping picks.`,
     alternates: {
       canonical: `https://shop.milospetworld.com/category/${slug}`,

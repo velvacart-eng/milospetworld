@@ -31,11 +31,21 @@ export async function proxy(request: NextRequest) {
 
   // ---- Store subdomain: shop.milospetworld.com -------------------------
   if (isStoreHost(host)) {
-    // Static assets, APIs and admin/auth routes pass through untouched.
+    // Admin lives on the apex domain only — bounce it there so the shop
+    // subdomain never serves panel chrome under a different cookie scope.
+    if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+      const url = request.nextUrl.clone();
+      url.hostname = MAIN_DOMAIN;
+      url.host = MAIN_DOMAIN;
+      url.port = "";
+      url.protocol = "https:";
+      return NextResponse.redirect(url, 308);
+    }
+
+    // Static assets, APIs and auth routes pass through untouched.
     if (
       pathname.startsWith("/_next") ||
       pathname.startsWith("/api/") ||
-      pathname.startsWith("/admin") ||
       pathname === "/favicon.ico" ||
       pathname === "/robots.txt" ||
       pathname === "/sitemap.xml"

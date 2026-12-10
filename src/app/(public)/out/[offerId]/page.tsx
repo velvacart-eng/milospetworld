@@ -15,6 +15,7 @@ export const metadata = pageMetadata({
   title: "Your free dog care guides",
   description: "Thanks for clicking through — grab your free Milo's Pet World care guides before you continue.",
   path: "/out",
+  noIndex: true,
 });
 
 /**

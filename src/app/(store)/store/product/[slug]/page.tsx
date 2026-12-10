@@ -47,8 +47,12 @@ export async function generateMetadata({
     .replace(/\s+/g, " ")
     .slice(0, 158);
   const baseName = product.name.split(" — ")[0] ?? product.name;
+  const titleName =
+    product.name.length > 55
+      ? product.name.slice(0, 55).replace(/\s+\S*$/, "")
+      : product.name;
   return {
-    title: `${product.name} | Buy Online at Milo's Pet World`,
+    title: `${titleName} | Buy Online at Milo's Pet World`,
     description:
       desc ||
       `Shop ${baseName} online at Milo's Pet World. Free shipping over $75, 30-day returns, fast US delivery.`,
