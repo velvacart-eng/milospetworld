@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/store/format";
@@ -33,6 +34,7 @@ export function AddToCart({
   const [variantId, setVariantIdState] = useState(variants[0]?.id ?? "");
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
+  const [showAddedModal, setShowAddedModal] = useState(false);
 
   // Notify the gallery when the selected variant has its own image.
   function setVariantId(id: string) {
@@ -48,12 +50,23 @@ export function AddToCart({
   const variant = variants.find((v) => v.id === variantId) ?? variants[0];
   const outOfStock = variant ? (variant.stock ?? 1) <= 0 : true;
 
+  useEffect(() => {
+    if (!showAddedModal) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setShowAddedModal(false);
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [showAddedModal]);
+
   // Group options into selectable dimensions when variants expose them.
   const optionKeys = Array.from(
     new Set(variants.flatMap((v) => Object.keys(v.options ?? {}))),
   );
 
-  function handleAdd() {
+  function doAdd() {
     if (!variant || outOfStock) return;
     addItem(
       {
@@ -67,7 +80,12 @@ export function AddToCart({
       },
       qty,
     );
+  }
+
+  function handleAdd() {
+    doAdd();
     setAdded(true);
+    setShowAddedModal(true);
     setTimeout(() => setAdded(false), 1600);
   }
 
@@ -251,7 +269,7 @@ export function AddToCart({
           className="flex-1"
           disabled={!variant || outOfStock}
           onClick={() => {
-            handleAdd();
+            doAdd();
             router.push("/store/checkout");
           }}
         >
@@ -267,6 +285,64 @@ export function AddToCart({
           <p className="text-xs text-muted-foreground">
             Ships in 7–12 days · Free shipping over $75 · 30-day returns
           </p>
+        </div>
+      )}
+
+      {/* Post-add modal — continue shopping or checkout */}
+      {showAddedModal && variant && (
+        <div
+          className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Added to cart"
+        >
+          <button
+            type="button"
+            aria-label="Close"
+            className="absolute inset-0 bg-charcoal/50 backdrop-blur-[2px]"
+            onClick={() => setShowAddedModal(false)}
+          />
+          <div className="relative w-full max-w-sm rounded-t-3xl bg-white p-6 shadow-2xl sm:rounded-3xl">
+            <div className="flex items-center gap-3">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xl text-primary">
+                ✓
+              </span>
+              <div className="min-w-0">
+                <p className="font-bold text-charcoal">Added to cart</p>
+                <p className="truncate text-sm text-muted-foreground">
+                  {qty}× {productName}
+                  {variant.label ? ` — ${variant.label}` : ""}
+                </p>
+              </div>
+            </div>
+            <div className="mt-5 grid gap-2">
+              <Button
+                size="lg"
+                className="w-full"
+                onClick={() => {
+                  setShowAddedModal(false);
+                  router.push("/store/checkout");
+                }}
+              >
+                Proceed to checkout
+              </Button>
+              <Button
+                size="lg"
+                variant="outline"
+                className="w-full"
+                onClick={() => setShowAddedModal(false)}
+              >
+                Continue shopping
+              </Button>
+            </div>
+            <Link
+              href="/store/cart"
+              onClick={() => setShowAddedModal(false)}
+              className="mt-3 block w-full text-center text-xs font-medium text-muted-foreground underline-offset-2 hover:text-charcoal hover:underline"
+            >
+              View cart
+            </Link>
+          </div>
         </div>
       )}
     </div>
