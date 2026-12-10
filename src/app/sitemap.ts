@@ -47,17 +47,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (/^(shop|store)\./.test(host)) {
     const base = `https://${host.split(":")[0]}`;
     const storeRoutes: string[] = ["", "/track", "/contact", "/shipping-returns"];
+    const lastmod = new Map<string, Date>();
     try {
       const { createStoreAnonClient } = await import("@/lib/store/db");
       const db = createStoreAnonClient();
       if (db) {
         const { data: products } = await db
           .from("store_products")
-          .select("slug, category_slug")
+          .select("slug, category_slug, updated_at")
           .eq("status", "active");
         const cats = new Set<string>();
         for (const p of products ?? []) {
           storeRoutes.push(`/product/${p.slug}`);
+          if (p.updated_at) lastmod.set(`/product/${p.slug}`, new Date(p.updated_at));
           if (p.category_slug) cats.add(p.category_slug);
         }
         for (const c of cats) storeRoutes.push(`/category/${c}`);
@@ -65,9 +67,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     } catch {
       // fall through with static routes only
     }
+    const now = new Date();
     return [...new Set(storeRoutes)].map((path) => ({
       url: `${base}${path === "" ? "/" : path}`,
-      lastModified: new Date(),
+      lastModified: lastmod.get(path) ?? now,
       changeFrequency: "weekly" as const,
       priority: path === "" ? 1 : path.startsWith("/product/") ? 0.8 : 0.5,
     }));
@@ -80,20 +83,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...breedSlugs().map((s) => `/dog-breeds/${s}`),
     ...LEAD_MAGNETS.map((m) => `/free/${m.slug}`),
   ];
+  const lastmod = new Map<string, Date>();
 
   if (isSupabaseConfigured()) {
     try {
       const db = await createPublicDbClient();
       if (db) {
         const [products, needs, brands, content, comparisons] = await Promise.all([
-          db.from("public_product_catalog").select("slug").not("slug", "is", null),
+          db.from("public_product_catalog").select("slug,last_reviewed_at").not("slug", "is", null),
           db.from("customer_needs").select("slug").eq("is_active", true),
           db.from("public_brands").select("slug").not("slug", "is", null),
-          db.from("public_content").select("kind,slug"),
+          db.from("public_content").select("kind,slug,last_substantive_update_at"),
           db.from("public_comparisons").select("slug").not("slug", "is", null),
         ]);
         for (const p of products.data ?? []) {
-          if (p.slug) routes.push(`/products/${p.slug}`);
+          if (p.slug) {
+            routes.push(`/products/${p.slug}`);
+            if (p.last_reviewed_at) {
+              lastmod.set(`/products/${p.slug}`, new Date(p.last_reviewed_at));
+            }
+          }
         }
         for (const n of needs.data ?? []) {
           if (n.slug) routes.push(`/shop-by-need/${n.slug}`);
@@ -103,7 +112,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         }
         for (const c of content.data ?? []) {
           const href = contentHref(c.kind, c.slug);
-          if (href) routes.push(href);
+          if (href) {
+            routes.push(href);
+            if (c.last_substantive_update_at) {
+              lastmod.set(href, new Date(c.last_substantive_update_at));
+            }
+          }
         }
         for (const c of comparisons.data ?? []) {
           if (c.slug) routes.push(`/compare/${c.slug}`);
@@ -117,7 +131,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   return [...new Set(routes)].map((path) => ({
     url: `${siteConfig.url}${path}`,
-    lastModified: now,
+    lastModified: lastmod.get(path) ?? now,
     changeFrequency: path === "" ? "weekly" : "monthly",
     priority: path === "" ? 1 : path.startsWith("/products/") ? 0.8 : 0.6,
   }));

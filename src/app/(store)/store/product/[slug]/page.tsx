@@ -145,6 +145,26 @@ export default async function StoreProductPage({ params }: { params: Params }) {
       : {}),
   };
 
+  const breadcrumbLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Store",
+        item: "https://shop.milospetworld.com",
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: product.category_slug.replace(/-/g, " "),
+        item: `https://shop.milospetworld.com/category/${product.category_slug}`,
+      },
+      { "@type": "ListItem", position: 3, name: product.name },
+    ],
+  };
+
   const faqs = [
     {
       q: "How long does shipping take?",
@@ -164,11 +184,29 @@ export default async function StoreProductPage({ params }: { params: Params }) {
     },
   ];
 
+  const faqLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  };
+
   return (
     <Section className="pb-24 lg:pb-0">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }}
       />
       <TrackRecentView
         product={{

@@ -61,7 +61,9 @@ export function PayPalButtons({
 
   // Keep latest callbacks in refs so the buttons never go stale.
   const cb = useRef({ createOrder, onApproved, onError });
-  cb.current = { createOrder, onApproved, onError };
+  useEffect(() => {
+    cb.current = { createOrder, onApproved, onError };
+  }, [createOrder, onApproved, onError]);
 
   useEffect(() => {
     if (!CLIENT_ID || disabled || rendered.current) return;
@@ -97,7 +99,6 @@ export function PayPalButtons({
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [disabled]);
 
   if (!CLIENT_ID) return null;

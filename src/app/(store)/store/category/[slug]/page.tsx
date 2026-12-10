@@ -14,9 +14,13 @@ type Params = Promise<{ slug: string }>;
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug } = await params;
   const name = slug.replace(/-/g, " ");
+  const title = name.replace(/\b\w/g, (c) => c.toUpperCase());
   return {
-    title: name.replace(/\b\w/g, (c) => c.toUpperCase()),
+    title: `${title} | Milo's Pet World Store`,
     description: `Shop ${name} from Milo's Pet World — curated, fast-shipping picks.`,
+    alternates: {
+      canonical: `https://shop.milospetworld.com/category/${slug}`,
+    },
   };
 }
 
@@ -29,8 +33,41 @@ export default async function StoreCategoryPage({ params }: { params: Params }) 
   const category = categories.find((c) => c.slug === slug);
   if (!category && products.length === 0) notFound();
 
+  const catName = category?.name ?? slug.replace(/-/g, " ");
+  const breadcrumbLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Store",
+        item: "https://shop.milospetworld.com",
+      },
+      { "@type": "ListItem", position: 2, name: catName },
+    ],
+  };
+  const itemListLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: products.slice(0, 30).map((p, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      url: `https://shop.milospetworld.com/product/${p.slug}`,
+      name: p.name,
+    })),
+  };
+
   return (
     <Section>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListLd) }}
+      />
       <Container>
         <Breadcrumb
           items={[
@@ -39,7 +76,7 @@ export default async function StoreCategoryPage({ params }: { params: Params }) 
           ]}
         />
         <Heading level={1} variant="title" className="mb-6 mt-4 capitalize">
-          {category?.name ?? slug.replace(/-/g, " ")}
+          {catName}
         </Heading>
         {products.length === 0 ? (
           <p className="text-muted-foreground">No products here yet.</p>

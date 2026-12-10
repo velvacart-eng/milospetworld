@@ -70,6 +70,8 @@ export function ProductGallery({
           <img
             src={current?.src}
             alt={name}
+            fetchPriority="high"
+            decoding="async"
             className="h-full w-full object-cover"
           />
         )}
@@ -90,6 +92,8 @@ export function ProductGallery({
               <img
                 src={m.type === "video" ? poster ?? "" : m.src}
                 alt=""
+                loading="lazy"
+                decoding="async"
                 className="h-full w-full object-cover"
               />
               {m.type === "video" && (

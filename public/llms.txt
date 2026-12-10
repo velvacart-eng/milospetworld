@@ -19,3 +19,11 @@
 - Prices are only shown when verified with the merchant and dated; treat undated or absent prices as unknown.
 - Editorial scores are criterion-based and evidence-labeled; products without sufficient evidence have pending scores, not fabricated ones.
 - Product imagery is editorial illustration unless a real product photo with usage rights is published.
+
+## Store — shop.milospetworld.com
+
+- [Store home](https://shop.milospetworld.com): curated dropshipped pet products — toys, grooming, walking gear, feeders, beds
+- [Product pages](https://shop.milospetworld.com/product/interactive-rc-cat-car-toy): prices in USD, real customer reviews imported from supplier, 30-day returns
+- [Shipping policy](https://shop.milospetworld.com/shipping-returns): dispatch 24–48h, delivery typically 7–12 business days with tracking
+- [Order tracking](https://shop.milospetworld.com/track): lookup by order number + email
+- Payments processed by PayPal (cards accepted without a PayPal account). The store is operated by the same team as milospetworld.com.

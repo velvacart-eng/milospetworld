@@ -228,7 +228,29 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
           name: product.name,
           ...(product.short_description ? { description: product.short_description } : {}),
           ...(product.brand_name ? { brand: { "@type": "Brand", name: product.brand_name } } : {}),
+          ...(heroImageUrl ? { image: [heroImageUrl] } : {}),
           url: absoluteUrl(`/products/${slug}`),
+          ...(editorialScore !== null
+            ? {
+                review: {
+                  "@type": "Review",
+                  author: {
+                    "@type": "Organization",
+                    name: "Milo's Pet World",
+                    url: absoluteUrl("/"),
+                  },
+                  ...(product.last_reviewed_at
+                    ? { datePublished: product.last_reviewed_at.slice(0, 10) }
+                    : {}),
+                  reviewRating: {
+                    "@type": "Rating",
+                    ratingValue: editorialScore,
+                    bestRating: 10,
+                    worstRating: 0,
+                  },
+                },
+              }
+            : {}),
         }) }}
       />
       <script

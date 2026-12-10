@@ -69,7 +69,7 @@ export function Hero() {
             </svg>
           </h1>
           <p className="mt-4 text-[17px] leading-[1.3] text-[#101714] sm:text-[19px] lg:mt-3 lg:text-[23px]">
-            Trusted dog products, honest advice
+            Trusted dog products, honest advice{" "}
             <br className="hidden sm:inline" />
             and helpful care guides — all in one place.
           </p>

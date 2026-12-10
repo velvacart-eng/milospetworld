@@ -11,7 +11,12 @@ export function StoreSearchToggle() {
   const rootRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
 
-  useEffect(() => setOpen(false), [pathname]);
+  // Close the panel on navigation — derived-state reset during render.
+  const [prevPath, setPrevPath] = useState(pathname);
+  if (prevPath !== pathname) {
+    setPrevPath(pathname);
+    setOpen(false);
+  }
 
   useEffect(() => {
     if (!open) return;

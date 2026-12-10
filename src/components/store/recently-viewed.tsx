@@ -1,25 +1,37 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { PawIcon } from "@/components/ui/paw-icon";
 import { formatPrice } from "@/lib/store/format";
 import type { RecentProduct } from "./track-recent-view";
 
 const KEY = "mpw-recent-products";
+const EMPTY: RecentProduct[] = [];
+
+let lastRaw: string | null = null;
+let lastParsed: RecentProduct[] = EMPTY;
+
+function readRecent(): RecentProduct[] {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw === lastRaw) return lastParsed;
+    lastRaw = raw;
+    lastParsed = raw ? (JSON.parse(raw) as RecentProduct[]).slice(0, 8) : EMPTY;
+    return lastParsed;
+  } catch {
+    return EMPTY;
+  }
+}
+
+function subscribe(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  return () => window.removeEventListener("storage", onChange);
+}
 
 /** Horizontal "Recently viewed" rail — renders nothing if empty. */
 export function RecentlyViewed() {
-  const [items, setItems] = useState<RecentProduct[]>([]);
-
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(KEY);
-      if (raw) setItems(JSON.parse(raw).slice(0, 8));
-    } catch {
-      // ignore
-    }
-  }, []);
+  const items = useSyncExternalStore(subscribe, readRecent, () => EMPTY);
 
   if (items.length === 0) return null;
 

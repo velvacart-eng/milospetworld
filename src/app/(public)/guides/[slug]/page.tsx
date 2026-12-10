@@ -135,6 +135,20 @@ export default async function GuidePage({ params }: { params: Params }) {
               "@type": "Article",
               headline: content.title,
               ...(content.excerpt ? { description: content.excerpt } : {}),
+              author: {
+                "@type": "Organization",
+                name: "Milo's Pet World",
+                url: absoluteUrl("/"),
+              },
+              publisher: {
+                "@type": "Organization",
+                name: "Milo's Pet World",
+                url: absoluteUrl("/"),
+              },
+              datePublished:
+                content.first_published_at ??
+                content.last_substantive_update_at ??
+                undefined,
               dateModified: content.last_substantive_update_at ?? undefined,
               mainEntityOfPage: absoluteUrl(`/guides/${slug}`),
             }),

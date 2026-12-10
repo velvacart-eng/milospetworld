@@ -20,6 +20,9 @@ export default async function StoreLayout({
   const categories = await listStoreCategories();
   return (
     <CartProvider>
+      {/* CJ CDN hosts all product imagery — warm the connection early. */}
+      <link rel="preconnect" href="https://cf.cjdropshipping.com" crossOrigin="anonymous" />
+      <link rel="dns-prefetch" href="https://cf.cjdropshipping.com" />
       <MetaPixel />
       <StoreNav categories={categories} />
       <main className="flex-1">{children}</main>
