@@ -13,7 +13,7 @@ export function StoreNav({ categories }: {
   categories: { slug: string; name: string }[];
 }) {
   return (
-    <header className="site-header sticky top-0 z-50 bg-[#faf5ed]">
+    <header className="sticky top-0 z-50 border-b border-border/60 bg-[#faf5ed]">
       {/* Announcement bar — rotating store messages */}
       <AnnouncementBar />
 
