@@ -20,7 +20,9 @@ export function StoreNav({ categories }: {
       {/* Nav row — logo overlaps the bars, same as the main site */}
       <div className="relative mx-auto flex h-[60px] w-full max-w-[var(--container-content)] items-center gap-4 px-4 sm:px-6 lg:h-[60px] lg:gap-8 lg:px-8">
         {/* eslint-disable-next-line @next/next/no-img-element -- local brand asset */}
-        <Link href="/store" aria-label="Milo's Pet World Store — home" className="relative z-[5] shrink-0">
+        {/* Link stays static so the img's lg:absolute positions against the
+            row (like the main site), not the link box. */}
+        <Link href="/store" aria-label="Milo's Pet World Store — home" className="z-[5] shrink-0">
           <img
             src="/graphics/v3/header-logo-v3.webp"
             alt="Milo's Pet World"
