@@ -234,7 +234,7 @@ export default async function StoreProductPage({ params }: { params: Params }) {
           ]}
         />
 
-        <div className="mt-6 grid gap-10 lg:grid-cols-2">
+        <div className="mt-6 grid grid-cols-1 gap-10 lg:grid-cols-2">
           {/* Gallery + description stacked in the left column */}
           <div>
             <ProductGallery
@@ -357,7 +357,7 @@ export default async function StoreProductPage({ params }: { params: Params }) {
         </div>
 
         {/* Detail sections — 2-col grid, equal-height cards, no accordions */}
-        <div className="mt-12 grid gap-4 sm:grid-cols-2">
+        <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <section className="rounded-[var(--radius-card)] border border-border bg-white p-6">
             <h2 className="text-base font-bold text-charcoal">Shipping &amp; delivery</h2>
             <ul className="mt-3 list-inside list-disc space-y-1.5 text-sm leading-relaxed text-muted-foreground">
