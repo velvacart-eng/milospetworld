@@ -20,21 +20,41 @@ const CLIENT_ID = process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID;
 function loadSdk(): Promise<void> {
   return new Promise((resolve, reject) => {
     if (window.paypal) return resolve();
-    const existing = document.querySelector<HTMLScriptElement>(
+
+    // App-Router client-side navigation keeps injected scripts in the DOM.
+    // A tag that already errored can never fire "load" again — drop it so a
+    // retry actually re-requests the SDK instead of hanging forever.
+    let s = document.querySelector<HTMLScriptElement>(
       'script[data-paypal-sdk="true"]',
     );
-    if (existing) {
-      existing.addEventListener("load", () => resolve());
-      existing.addEventListener("error", () => reject(new Error("sdk load")));
-      return;
+    if (s?.dataset.paypalFailed === "true") {
+      s.remove();
+      s = null;
     }
-    const s = document.createElement("script");
-    s.src = `https://www.paypal.com/sdk/js?client-id=${CLIENT_ID}&currency=USD&intent=capture`;
-    s.async = true;
-    s.dataset.paypalSdk = "true";
-    s.onload = () => resolve();
-    s.onerror = () => reject(new Error("sdk load"));
-    document.body.appendChild(s);
+    if (!s) {
+      const el = document.createElement("script");
+      el.src = `https://www.paypal.com/sdk/js?client-id=${CLIENT_ID}&currency=USD&intent=capture`;
+      el.async = true;
+      el.dataset.paypalSdk = "true";
+      el.dataset.paypalFailed = "pending";
+      el.onload = () => { el.dataset.paypalFailed = "false"; };
+      el.onerror = () => { el.dataset.paypalFailed = "true"; };
+      document.body.appendChild(el);
+      s = el;
+    }
+
+    // Poll for window.paypal — a tag injected by an earlier mount may have
+    // finished (or failed) before this mount ran, so events alone can miss it.
+    const started = Date.now();
+    const poll = setInterval(() => {
+      if (window.paypal) {
+        clearInterval(poll);
+        resolve();
+      } else if (s.dataset.paypalFailed === "true" || Date.now() - started > 15000) {
+        clearInterval(poll);
+        reject(new Error("sdk load"));
+      }
+    }, 150);
   });
 }
 
@@ -72,8 +92,9 @@ export function PayPalButtons({
       .then(() => {
         if (cancelled || !ref.current || rendered.current) return;
         rendered.current = true;
-        window.paypal!
-          .Buttons({
+        try {
+          window.paypal!
+            .Buttons({
             style: {
               layout: "vertical",
               color: "gold",
@@ -85,12 +106,18 @@ export function PayPalButtons({
             onApprove: async (data) => {
               await cb.current.onApproved(data.orderID);
             },
-            onError: () =>
-              cb.current.onError(
-                "PayPal checkout failed — please try again.",
-              ),
-          })
-          .render(ref.current);
+              onError: () =>
+                cb.current.onError(
+                  "PayPal checkout failed — please try again.",
+                ),
+            })
+            .render(ref.current!);
+        } catch {
+          // Allow a later effect pass (e.g. form becomes valid again) to retry.
+          rendered.current = false;
+          cb.current.onError("PayPal buttons could not render — please refresh.");
+          return;
+        }
         setReady(true);
       })
       .catch(() =>
