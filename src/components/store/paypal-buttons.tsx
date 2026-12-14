@@ -133,8 +133,10 @@ export function PayPalButtons({
   return (
     <div className={disabled ? "pointer-events-none opacity-50" : ""}>
       {!ready && (
-        <div className="flex h-11 items-center justify-center rounded-lg bg-muted text-sm text-muted-foreground">
-          Loading PayPal…
+        <div className="flex h-11 items-center justify-center rounded-lg bg-muted px-3 text-center text-sm text-muted-foreground">
+          {disabled
+            ? "Payment options appear once your details are complete"
+            : "Loading PayPal…"}
         </div>
       )}
       <div ref={ref} />
