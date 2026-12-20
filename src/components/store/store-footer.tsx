@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BUSINESS } from "@/config/business";
 import { Container } from "@/components/ui/container";
 import { NewsletterForm } from "./newsletter-form";
 import { StoreLogo } from "./store-logo";
@@ -68,6 +69,14 @@ export function StoreFooter({
             <li><Link href="/store/contact" className="hover:text-white">Contact us</Link></li>
             <li><Link href="/store/cart" className="hover:text-white">Your cart</Link></li>
           </ul>
+          <h3 className="mt-6 text-sm font-bold uppercase tracking-wider text-white">
+            Legal
+          </h3>
+          <ul className="mt-4 space-y-2.5 text-sm">
+            <li><Link href="/privacy-policy" className="hover:text-white">Privacy policy</Link></li>
+            <li><Link href="/terms" className="hover:text-white">Terms of service</Link></li>
+            <li><Link href="/cookie-policy" className="hover:text-white">Cookie policy</Link></li>
+          </ul>
         </div>
 
         <div>
@@ -91,7 +100,16 @@ export function StoreFooter({
 
       <div className="border-t border-white/10">
         <Container className="flex flex-col items-center justify-between gap-3 py-6 text-xs text-white/50 sm:flex-row">
-          <p>© {new Date().getFullYear()} Milo&apos;s Pet World. All rights reserved.</p>
+          <p>
+            © {new Date().getFullYear()} {BUSINESS.name}. All rights reserved.
+            {BUSINESS.addressLines.length > 0 && (
+              <span className="block sm:inline">
+                {" "}
+                · {BUSINESS.addressLines.join(", ")}
+                {BUSINESS.addressCountry ? `, ${BUSINESS.addressCountry}` : ""}
+              </span>
+            )}
+          </p>
           <p>
             Part of{" "}
             <a

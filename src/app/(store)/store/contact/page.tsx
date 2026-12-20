@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
 import { Heading } from "@/components/ui/heading";
-import { Mail, MessageCircle, PackageSearch } from "lucide-react";
+import { Mail, MessageCircle, PackageSearch, MapPin } from "lucide-react";
 import Link from "next/link";
+import { BUSINESS } from "@/config/business";
 
 export const metadata: Metadata = {
   alternates: { canonical: 'https://shop.milospetworld.com/contact' },
@@ -48,6 +49,29 @@ export default function ContactPage() {
             </p>
           </Link>
         </div>
+        {(BUSINESS.phone || BUSINESS.addressLines.length > 0) && (
+          <div className="mt-6 rounded-[var(--radius-card)] border border-border bg-white p-6">
+            <h2 className="flex items-center gap-2.5 font-bold text-charcoal">
+              <MapPin className="h-5 w-5 text-primary" />
+              Business details
+            </h2>
+            <address className="mt-3 space-y-1 text-sm not-italic text-muted-foreground">
+              <p className="font-semibold text-charcoal">{BUSINESS.name}</p>
+              {BUSINESS.addressLines.map((l) => (
+                <p key={l}>{l}</p>
+              ))}
+              {BUSINESS.addressCountry && <p>{BUSINESS.addressCountry}</p>}
+              {BUSINESS.phone && (
+                <p>
+                  Phone:{" "}
+                  <a href={`tel:${BUSINESS.phone.replace(/\s/g, "")}`} className="text-primary hover:underline">
+                    {BUSINESS.phone}
+                  </a>
+                </p>
+              )}
+            </address>
+          </div>
+        )}
         <div className="mt-6 rounded-[var(--radius-card)] border border-border bg-white p-6">
           <h2 className="flex items-center gap-2.5 font-bold text-charcoal">
             <MessageCircle className="h-5 w-5 text-primary" />

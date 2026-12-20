@@ -15,6 +15,9 @@ import { absoluteUrl, breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 import { createPublicDbClient } from "@/lib/db/client";
 import { isSupabaseConfigured } from "@/lib/env";
 import type { CatalogProduct } from "@/lib/db/catalogue";
+import { listStoreProducts } from "@/lib/store/catalogue";
+import { formatPrice } from "@/lib/store/format";
+import type { StoreProductWithVariants } from "@/lib/store/types";
 import { ArrowRight, BookOpen, HelpCircle, PawPrint } from "lucide-react";
 
 export const revalidate = 3600;
@@ -24,6 +27,34 @@ export function generateStaticParams() {
 }
 
 type Params = Promise<{ slug: string }>;
+
+/** Affiliate catalogue categories → Milo's Store category slugs. */
+const STORE_CATEGORY: Record<string, string> = {
+  "toys-enrichment": "toys",
+  feeding: "feeding",
+  "walking-travel": "walking",
+  training: "training",
+  grooming: "grooming",
+  "beds-comfort": "comfort",
+};
+
+/** Up to 4 store products across the breed's relevant store categories. */
+async function loadStorePicks(breed: BreedProfile) {
+  if (!isSupabaseConfigured()) return [] as StoreProductWithVariants[];
+  const cats = breed.productCategories
+    .map((c) => STORE_CATEGORY[c])
+    .filter((c): c is string => Boolean(c));
+  const picks: StoreProductWithVariants[] = [];
+  for (const c of cats) {
+    if (picks.length >= 4) break;
+    const ps = await listStoreProducts({ category: c, sort: "popular", limit: 4 });
+    for (const p of ps) {
+      if (picks.length >= 4) break;
+      if (!picks.some((x) => x.id === p.id)) picks.push(p);
+    }
+  }
+  return picks;
+}
 
 async function loadBreedProducts(breed: BreedProfile) {
   if (!isSupabaseConfigured()) return { products: [] as CatalogProduct[], guides: [] as { slug: string; title: string; kind: string }[] };
@@ -81,6 +112,7 @@ export default async function BreedPage({ params }: { params: Params }) {
   if (!breed) notFound();
 
   const { products, guides } = await loadBreedProducts(breed);
+  const storePicks = await loadStorePicks(breed);
   const categories = breed.productCategories
     .map((s) => dogCategories.find((c) => c.slug === s))
     .filter((c): c is NonNullable<typeof c> => Boolean(c));
@@ -230,6 +262,46 @@ export default async function BreedPage({ params }: { params: Params }) {
             </div>
             <div className="mt-6">
               <ButtonLink href="/products" variant="secondary">Browse the full catalogue</ButtonLink>
+            </div>
+          </Container>
+        </Section>
+      )}
+
+      {/* Milo's Store picks — shop-side products suited to this breed */}
+      {storePicks.length > 0 && (
+        <Section className="bg-cream/60">
+          <Container>
+            <Heading level={2}>Shop picks for {breed.name}s</Heading>
+            <p className="mt-2 max-w-2xl text-muted-foreground">
+              From our own store — the gear we&apos;d actually buy for a {breed.name}. Free
+              shipping over $75, 30-day returns.
+            </p>
+            <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
+              {storePicks.map((p) => (
+                <a
+                  key={p.id}
+                  href={`https://shop.milospetworld.com/product/${p.slug}`}
+                  className="group rounded-[var(--radius-card)] border border-border bg-white p-4 transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-popover)]"
+                >
+                  {p.images?.[0] && (
+                    <img
+                      src={p.images[0]}
+                      alt={p.name}
+                      className="aspect-square w-full rounded-md object-cover"
+                      loading="lazy"
+                    />
+                  )}
+                  <h3 className="mt-3 line-clamp-2 text-sm font-bold text-charcoal group-hover:text-primary">
+                    {p.name}
+                  </h3>
+                  <p className="mt-1 text-sm font-semibold text-primary">
+                    {formatPrice(p.from_price_cents)}
+                  </p>
+                  <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary">
+                    Shop now <ArrowRight className="size-3" aria-hidden />
+                  </span>
+                </a>
+              ))}
             </div>
           </Container>
         </Section>
