@@ -18,7 +18,7 @@ import {
   listCatalogueProducts,
   catalogueQueryString,
 } from "@/lib/db/catalogue";
-import { pageMetadata } from "@/lib/seo";
+import { pageMetadata, absoluteUrl } from "@/lib/seo";
 import { isSupabaseConfigured } from "@/lib/env";
 import { PackageSearch } from "lucide-react";
 
@@ -81,9 +81,29 @@ export default async function ProductsPage({
   const hrefFor = (page: number) =>
     `/products${catalogueQueryString(filters, attrs, { page })}`;
 
+  // ItemList markup — tells crawlers this is a catalogue page, not a thin
+  // links dump; positions reflect the real pagination offset
+  const itemListLd = result && result.page.items.length
+    ? {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        name: "Product Catalogue",
+        numberOfItems: result.page.total,
+        itemListElement: result.page.items.slice(0, 24).map((p, i) => ({
+          "@type": "ListItem",
+          position: (result.page.page - 1) * result.page.perPage + i + 1,
+          name: p.name,
+          url: absoluteUrl(`/products/${p.slug}`),
+        })),
+      }
+    : null;
+
   return (
     <Section className="pt-10 sm:pt-14">
       <Container>
+        {itemListLd && (
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListLd) }} />
+        )}
         <Breadcrumb
           items={[
             { label: "Home", href: "/" },

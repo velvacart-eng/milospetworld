@@ -63,7 +63,7 @@ export function FeaturedComparisons({
               <div className="relative aspect-[16/9] bg-soft-green">
                 <Image
                   src={comparisonIllustration(c.slug) ?? pageArtwork.compare}
-                  alt=""
+                  alt={c.title}
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   className="object-cover"

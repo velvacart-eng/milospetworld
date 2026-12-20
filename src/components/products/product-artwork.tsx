@@ -37,7 +37,7 @@ export function ProductArtwork({
         src={productArt}
         srcSet={`${thumbnail} 640w, ${productArt} 2508w`}
         sizes={sizes}
-        alt=""
+        alt={product.name ? `${product.name} — artwork` : ""}
         loading="lazy"
         decoding="async"
         className="absolute inset-0 size-full object-cover"

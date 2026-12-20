@@ -89,6 +89,14 @@ export function organizationJsonLd() {
     name: siteConfig.name,
     url: siteConfig.url,
     slogan: siteConfig.tagline,
+    logo: `${siteConfig.url}/brand/favicon.svg`,
+    // public contact — matches the /contact page so the entity resolves
+    // consistently across citations (sameAs stays empty until real socials exist)
+    contactPoint: {
+      "@type": "ContactPoint",
+      email: "hello@milospetworld.com",
+      contactType: "customer service",
+    },
   };
 }
 

@@ -27,7 +27,7 @@ export function CategoryCard({
           {imageUrl ? (
             <Image
               src={imageUrl}
-              alt=""
+              alt={`${name} category`}
               fill
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
               className="object-cover"
@@ -80,7 +80,7 @@ export function CategoryTile({
       {imageUrl ? (
         <Image
           src={imageUrl}
-          alt=""
+          alt={`${name} category`}
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
           className="object-cover transition-transform duration-300 group-hover:scale-105"

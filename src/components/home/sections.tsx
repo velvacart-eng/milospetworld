@@ -420,7 +420,7 @@ export function ShopByNeedTiles() {
               <div className="relative h-[110px] w-full">
                 <Image
                   src={tile.image}
-                  alt=""
+                  alt={tile.name}
                   fill
                   sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 16vw"
                   className="object-cover"

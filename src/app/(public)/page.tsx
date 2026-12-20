@@ -4,6 +4,7 @@ import { Section } from "@/components/ui/section";
 import { AffiliateDisclosure } from "@/components/layout/affiliate-disclosure";
 import { siteConfig } from "@/config/site";
 import { pageMetadata } from "@/lib/seo";
+import { HomeFaq, HOME_FAQ } from "@/components/home/faq";
 import { Hero } from "@/components/home/hero";
 import {
   AboutStrip,
@@ -25,7 +26,8 @@ import { getHomeArticles, getHomeComparisons, getHomeGuides, getHomePicks } from
 export const revalidate = 300;
 
 export const metadata: Metadata = pageMetadata({
-  title: siteConfig.tagline,
+  // matches the hero H1 — title/H1 keyword alignment (audit fix)
+  title: "Find the Best for Your Best Friend",
   description: siteConfig.description,
   path: "/",
 });
@@ -42,8 +44,18 @@ export default async function HomePage() {
     getHomeArticles(),
     getHomeComparisons(),
   ]);
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: HOME_FAQ.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  };
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
       <Hero />
       <TrustBar />
       <ShopByNeedTiles />
@@ -73,6 +85,7 @@ export default async function HomePage() {
         </Container>
       </Section>
 
+      <HomeFaq />
       <AboutStrip />
       <PhotoCredits />
     </>

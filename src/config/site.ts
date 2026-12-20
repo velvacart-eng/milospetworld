@@ -2,7 +2,7 @@ export const siteConfig = {
   name: "Milo's Pet World",
   tagline: "Better Choices. Happier Pets.",
   description:
-    "Evidence-based product discovery, comparisons and buying guides for dogs — researched by humans, powered by technology.",
+    "Evidence-based product discovery, comparisons and buying guides for dogs — researched by humans, powered by technology. Honest picks for happier pets.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://milospetworld.com",
   locale: "en-US",
   defaultRegion: "US",
