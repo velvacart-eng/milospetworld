@@ -34,6 +34,7 @@ interface OrderResult {
   totalCents: number;
   paid: boolean;
   productIds: string[];
+  lines: { itemId: string; name: string; priceCents: number; quantity: number }[];
 }
 
 export function CheckoutForm() {
@@ -138,7 +139,17 @@ export function CheckoutForm() {
     setError(null);
     try {
       const order = await createStoreOrder();
-      setResult({ ...order, paid: false, productIds: items.map((i) => i.productId) });
+      setResult({
+        ...order,
+        paid: false,
+        productIds: items.map((i) => i.productId),
+        lines: items.map((i) => ({
+          itemId: i.productSlug,
+          name: i.name,
+          priceCents: i.priceCents,
+          quantity: i.quantity,
+        })),
+      });
       clear();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Network error — please try again.");
@@ -197,6 +208,12 @@ export function CheckoutForm() {
         ...orderRef.current,
         paid: true,
         productIds: items.map((i) => i.productId),
+        lines: items.map((i) => ({
+          itemId: i.productSlug,
+          name: i.name,
+          priceCents: i.priceCents,
+          quantity: i.quantity,
+        })),
       });
       clear();
     } catch {
@@ -230,6 +247,7 @@ export function CheckoutForm() {
         <PurchaseTracker
           orderNumber={result.orderNumber}
           totalCents={result.totalCents}
+          items={result.lines}
         />
         <div>
           <Link href="/store" className="mt-6 inline-block">

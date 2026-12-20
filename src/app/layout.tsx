@@ -59,6 +59,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-US" className={`${roboto.variable} ${robotoCondensed.variable}`}>
       <body className="flex min-h-dvh flex-col font-body">
+        <noscript>
+          <iframe
+            src="https://www.googletagmanager.com/ns.html?id=GTM-P3CLN9R6"
+            height="0"
+            width="0"
+            style={{ display: "none", visibility: "hidden" }}
+          />
+        </noscript>
         {/* On the shop subdomain the affiliate chrome is hidden — the store
             renders its own branded header/footer instead. Runs synchronously
             before paint so there's no flash of the wrong chrome. */}
@@ -67,6 +75,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             __html: `if(/^(shop|store)\\./.test(location.hostname))document.documentElement.classList.add("store-host")`,
           }}
         />
+        <Script id="gtm" strategy="beforeInteractive">
+          {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-P3CLN9R6');`}
+        </Script>
         {(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ??
           process.env.NEXT_PUBLIC_GOOGLE_ADS_ID) && (
           <>
