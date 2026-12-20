@@ -67,6 +67,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             __html: `if(/^(shop|store)\\./.test(location.hostname))document.documentElement.classList.add("store-host")`,
           }}
         />
+        {(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ??
+          process.env.NEXT_PUBLIC_GOOGLE_ADS_ID) && (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? process.env.NEXT_PUBLIC_GOOGLE_ADS_ID}`}
+              strategy="afterInteractive"
+            />
+            <Script id="gtag-init" strategy="afterInteractive">
+              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)};gtag('js',new Date());${process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ? `gtag('config','${process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID}');` : ""}${process.env.NEXT_PUBLIC_GOOGLE_ADS_ID ? `gtag('config','${process.env.NEXT_PUBLIC_GOOGLE_ADS_ID}');` : ""}`}
+            </Script>
+          </>
+        )}
         <Script id="impact-radius" strategy="afterInteractive">
           {`(function(i,m,p,a,c,t){c.ire_o=p;c[p]=c[p]||function(){(c[p].a=c[p].a||[]).push(arguments)};t=a.createElement(m);var z=a.getElementsByTagName(m)[0];t.async=1;t.src=i;z.parentNode.insertBefore(t,z)})('https://utt.impactcdn.com/P-A8348038-0c1d-4e84-9457-07b53084d4221.js','script','impactStat',document,window);impactStat('transformLinks');impactStat('trackImpression');`}
         </Script>

@@ -41,6 +41,8 @@ const envSchema = z.object({
 
   // Analytics (SPEC-17+)
   NEXT_PUBLIC_GA_MEASUREMENT_ID: optionalNonEmpty,
+  NEXT_PUBLIC_GOOGLE_ADS_ID: optionalNonEmpty,
+  NEXT_PUBLIC_GOOGLE_ADS_PURCHASE_LABEL: optionalNonEmpty,
 
   // Direct store — CJ Dropshipping fulfillment
   CJ_API_KEY: optionalNonEmpty,
@@ -78,6 +80,9 @@ function rawEnv(): Record<string, string | undefined> {
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
     NEXT_PUBLIC_GA_MEASUREMENT_ID: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID,
+    NEXT_PUBLIC_GOOGLE_ADS_ID: process.env.NEXT_PUBLIC_GOOGLE_ADS_ID,
+    NEXT_PUBLIC_GOOGLE_ADS_PURCHASE_LABEL:
+      process.env.NEXT_PUBLIC_GOOGLE_ADS_PURCHASE_LABEL,
   };
 }
 

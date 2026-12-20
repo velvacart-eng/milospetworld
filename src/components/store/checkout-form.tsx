@@ -9,6 +9,7 @@ import { useBundleDiscount } from "./use-bundle-discount";
 import { PayPalButtons, paypalEnabled } from "./paypal-buttons";
 import { OrderBump } from "./order-bump";
 import { PostPurchase } from "./post-purchase";
+import { PurchaseTracker } from "./purchase-tracker";
 
 const FREE_SHIPPING_CENTS = 7500;
 const FLAT_SHIPPING_CENTS = 599;
@@ -226,6 +227,10 @@ export function CheckoutForm() {
           Track your order anytime →
         </Link>
         <PostPurchase purchasedProductIds={result.productIds} />
+        <PurchaseTracker
+          orderNumber={result.orderNumber}
+          totalCents={result.totalCents}
+        />
         <div>
           <Link href="/store" className="mt-6 inline-block">
             <Button variant="outline">Continue shopping</Button>
