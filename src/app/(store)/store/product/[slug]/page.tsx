@@ -10,6 +10,7 @@ import { ProductGallery } from "@/components/store/product-gallery";
 import { ReviewsSection } from "@/components/store/reviews-section";
 import { BundleCard } from "@/components/store/bundle-card";
 import { StarRating } from "@/components/store/star-rating";
+import { SizeGuide } from "@/components/store/size-guide";
 import { MobileBuyBar } from "@/components/store/mobile-buy-bar";
 import { TrackRecentView } from "@/components/store/track-recent-view";
 import { PawIcon } from "@/components/ui/paw-icon";
@@ -306,6 +307,8 @@ export default async function StoreProductPage({ params }: { params: Params }) {
                 }))}
               />
             </div>
+
+            <SizeGuide productSlug={product.slug} />
 
             {/* Milo's verdict */}
             <div className="mt-5 flex gap-3 rounded-[var(--radius-card)] border border-primary/20 bg-primary-soft/50 p-4">
