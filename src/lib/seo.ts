@@ -13,10 +13,10 @@ export function isIndexable(): boolean {
 
 /** SERP budgets: ~60 visible chars for titles, ~160 for descriptions.
  *  Clamp at a word boundary; the layout adds " | <site name>" to titles. */
-export function clampTitle(title: string, max = 44): string {
+export function clampTitle(title: string, max = 50): string {
   const t = title.trim();
   if (t.length <= max) return t;
-  return `${t.slice(0, max).replace(/\s+\S*$/, "")}`;
+  return `${t.slice(0, max).replace(/\s+\S*$/, "").replace(/[\s,:;|&–—-]+$/, "")}`;
 }
 
 export function clampDesc(desc: string, max = 160): string {

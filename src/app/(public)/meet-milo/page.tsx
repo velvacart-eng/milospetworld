@@ -4,8 +4,8 @@ import { TrustPage, trustMetadata } from "@/components/content/trust-page";
 import { brandAssets } from "@/config/assets";
 
 export const metadata: Metadata = trustMetadata(
-  "Meet Milo",
-  "The story behind Milo, the golden retriever mascot of Milo's Pet World.",
+  "Meet Milo, the Golden Retriever Behind It All",
+  "Meet Milo — the golden retriever who test-drives every harness, bed and toy behind Milo's Pet World. The good boy in the green bandana.",
   "/meet-milo",
 );
 
