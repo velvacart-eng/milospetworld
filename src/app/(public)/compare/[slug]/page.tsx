@@ -17,6 +17,8 @@ import { getPublicComparison } from "@/lib/db/comparisons";
 import { pageMetadata } from "@/lib/seo";
 import { isSupabaseConfigured } from "@/lib/env";
 import { absoluteUrl } from "@/lib/seo";
+import { GUIDE_CONTEXT } from "@/config/guide-context";
+import { KeepExploring } from "@/components/content/keep-exploring";
 
 export const revalidate = 300;
 
@@ -203,6 +205,8 @@ export default async function ComparisonDetailPage({ params }: { params: Params 
             </div>
           </div>
         )}
+
+        {GUIDE_CONTEXT[slug] && <KeepExploring ctx={GUIDE_CONTEXT[slug]} />}
 
         <p className="mt-12 max-w-3xl text-sm text-muted-foreground">
           Comparisons are editorial content — we may earn affiliate commissions on

@@ -10,6 +10,8 @@ import { createPublicDbClient } from "@/lib/db/client";
 import { isSupabaseConfigured } from "@/lib/env";
 import { getContentBySlug } from "@/lib/db/catalogue";
 import { absoluteUrl, pageMetadata } from "@/lib/seo";
+import { GUIDE_CONTEXT } from "@/config/guide-context";
+import { KeepExploring } from "@/components/content/keep-exploring";
 
 export const revalidate = 300;
 
@@ -58,6 +60,7 @@ export default async function JournalArticlePage({ params }: { params: Params })
         <div className="mt-8">
           <ContentArticle content={content} />
         </div>
+        {GUIDE_CONTEXT[slug] && <KeepExploring ctx={GUIDE_CONTEXT[slug]} />}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

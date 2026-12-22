@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/ui/container";
@@ -22,6 +21,7 @@ export async function generateStaticParams() {
 const GUIDE_KINDS = ["buying_guide", "educational_guide", "customer_need_guide"];
 
 import { GUIDE_CONTEXT } from "@/config/guide-context";
+import { KeepExploring } from "@/components/content/keep-exploring";
 
 const infographicDescriptions: Record<string, string> = {
   "best-automatic-pet-feeders": "Automatic feeders. Portion control, Set schedules, Easy cleaning.",
@@ -84,49 +84,7 @@ export default async function GuidePage({ params }: { params: Params }) {
             className="mx-auto mt-8 h-auto w-full max-w-3xl rounded-[var(--radius-card)]"
           />
         )}
-        {ctx && (
-          <nav
-            aria-label="Keep exploring"
-            className="mt-12 rounded-[var(--radius-card)] border border-border bg-soft-green/50 p-6"
-          >
-            <h2 className="text-lg font-bold text-charcoal">Keep exploring</h2>
-            <ul className="mt-3 space-y-2 text-sm">
-              <li>
-                <Link href={`/dogs/${ctx.categorySlug}`} className="font-semibold text-primary hover:underline">
-                  Browse {ctx.categoryName} products and guides →
-                </Link>
-              </li>
-              <li>
-                <Link href="/products" className="font-semibold text-primary hover:underline">
-                  See our researched product picks →
-                </Link>
-              </li>
-              {ctx.related.map((r) => {
-                return (
-                  <li key={r.slug}>
-                    <Link
-                      href={`/guides/${r.slug}`}
-                      className="group flex items-center gap-3 rounded-lg p-2 -mx-2 transition-colors hover:bg-white"
-                    >
-                        <span className="relative size-14 shrink-0 overflow-hidden rounded-md bg-soft-green">
-                          <Image
-                            src={guideCover(r.slug)}
-                            alt=""
-                            fill
-                            sizes="56px"
-                            className="object-cover"
-                          />
-                        </span>
-                      <span className="text-sm text-muted-foreground group-hover:text-primary group-hover:underline">
-                        {r.title}
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
-        )}
+        {ctx && <KeepExploring ctx={ctx} />}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

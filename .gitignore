@@ -31,3 +31,6 @@ milo-graphics-package.zip
 scripts/amazon-enrichment/
 .tmp-export/
 .env.pulled
+
+.vercel
+.env*
