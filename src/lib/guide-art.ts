@@ -21,6 +21,7 @@ const illustratedGuides = new Set([
   "dog-walking-essentials",
   "essential-dog-grooming-tools-for-home-use",
   "essential-puppy-supplies-new-dog-owners",
+  "first-week-with-a-rescue-dog",
   "grooming-tools-for-long-haired-dogs",
   "helping-dogs-cope-with-fireworks",
   "holiday-food-hazards-for-dogs",

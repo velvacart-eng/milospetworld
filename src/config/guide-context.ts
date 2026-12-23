@@ -412,6 +412,15 @@ export const GUIDE_CONTEXT: Record<
       { slug: "how-to-keep-your-dog-mentally-stimulated", title: "How to Keep Your Dog Mentally Stimulated" },
     ],
   },
+  "first-week-with-a-rescue-dog": {
+    categorySlug: "training",
+    categoryName: "Training",
+    related: [
+      { slug: "crate-training-your-dog", title: "Crate Training Your Dog: A Step-by-Step Guide" },
+      { slug: "reading-dog-body-language", title: "Reading Dog Body Language: A Practical Guide" },
+      { slug: "separation-anxiety-in-dogs", title: "Separation Anxiety in Dogs: Signs & Help" },
+    ],
+  },
 
   // ---- Comparisons (money pages) ----
   "best-fetch-toys-compared": {
