@@ -40,6 +40,7 @@ const illustratedGuides = new Set([
   "positive-reinforcement-vs-dominance-training",
   "reactive-dog-training-online",
   "reading-dog-body-language",
+  "safe-chews-for-aggressive-chewers",
   "senior-dog-care-basics",
   "separation-anxiety-in-dogs",
   "signs-your-dog-is-in-pain",

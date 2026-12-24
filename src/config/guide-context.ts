@@ -421,6 +421,15 @@ export const GUIDE_CONTEXT: Record<
       { slug: "separation-anxiety-in-dogs", title: "Separation Anxiety in Dogs: Signs & Help" },
     ],
   },
+  "safe-chews-for-aggressive-chewers": {
+    categorySlug: "toys-enrichment",
+    categoryName: "Toys & Enrichment",
+    related: [
+      { slug: "best-toys-for-heavy-chewers", title: "Best Toys for Heavy Chewers That Survive" },
+      { slug: "how-to-choose-safe-dog-toys", title: "How to Choose Safe Dog Toys: Checklist" },
+      { slug: "kong-classic-vs-west-paw-toppl", title: "KONG Classic vs West Paw Toppl", type: "compare" },
+    ],
+  },
 
   // ---- Comparisons (money pages) ----
   "best-fetch-toys-compared": {
