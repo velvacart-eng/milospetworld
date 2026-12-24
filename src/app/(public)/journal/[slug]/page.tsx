@@ -12,6 +12,7 @@ import { getContentBySlug } from "@/lib/db/catalogue";
 import { absoluteUrl, pageMetadata } from "@/lib/seo";
 import { GUIDE_CONTEXT } from "@/config/guide-context";
 import { KeepExploring } from "@/components/content/keep-exploring";
+import { ContentSidebar } from "@/components/content/content-sidebar";
 
 export const revalidate = 300;
 
@@ -57,8 +58,11 @@ export default async function JournalArticlePage({ params }: { params: Params })
           className="mb-8"
         />
         <EditorialBanner src={guideCover(slug, "journal")} />
-        <div className="mt-8">
-          <ContentArticle content={content} />
+        <div className="mt-8 grid gap-12 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            <ContentArticle content={content} />
+          </div>
+          <ContentSidebar />
         </div>
         {GUIDE_CONTEXT[slug] && <KeepExploring ctx={GUIDE_CONTEXT[slug]} />}
         <script

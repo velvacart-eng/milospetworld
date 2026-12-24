@@ -133,6 +133,7 @@ const allNavSections: readonly NavEntry[] = [
   },
   { label: "Shop by Brand", href: "/brands", available: true },
   { label: "Dog Care Guides", href: "/guides", available: true },
+  { label: "Journal", href: "/journal", available: true },
   { label: "Free Tools", href: "/tools", available: true },
   { label: "Shop", href: "https://shop.milospetworld.com", available: true },
   { label: "About Milo", href: "/meet-milo", available: true },

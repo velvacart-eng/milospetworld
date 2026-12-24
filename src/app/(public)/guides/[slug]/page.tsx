@@ -5,6 +5,7 @@ import { Container } from "@/components/ui/container";
 import { Section } from "@/components/ui/section";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { ContentArticle } from "@/components/content/content-article";
+import { ContentSidebar } from "@/components/content/content-sidebar";
 import { EditorialBanner } from "@/components/content/editorial-banner";
 import { guideCover } from "@/lib/guide-art";
 import { createPublicDbClient } from "@/lib/db/client";
@@ -74,17 +75,22 @@ export default async function GuidePage({ params }: { params: Params }) {
           className="mb-8"
         />
         <div className="mb-8"><EditorialBanner src={guideCover(slug)} /></div>
-        <ContentArticle content={content} />
-        {infographicDescriptions[slug] && (
-          <Image
-            src={`/graphics/infographics/${slug}.webp`}
-            alt={infographicDescriptions[slug]}
-            width={1200}
-            height={800}
-            className="mx-auto mt-8 h-auto w-full max-w-3xl rounded-[var(--radius-card)]"
-          />
-        )}
-        {ctx && <KeepExploring ctx={ctx} />}
+        <div className="grid gap-12 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            <ContentArticle content={content} />
+            {infographicDescriptions[slug] && (
+              <Image
+                src={`/graphics/infographics/${slug}.webp`}
+                alt={infographicDescriptions[slug]}
+                width={1200}
+                height={800}
+                className="mx-auto mt-8 h-auto w-full max-w-3xl rounded-[var(--radius-card)]"
+              />
+            )}
+            {ctx && <KeepExploring ctx={ctx} />}
+          </div>
+          <ContentSidebar />
+        </div>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
