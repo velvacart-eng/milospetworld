@@ -430,6 +430,15 @@ export const GUIDE_CONTEXT: Record<
       { slug: "kong-classic-vs-west-paw-toppl", title: "KONG Classic vs West Paw Toppl", type: "compare" },
     ],
   },
+  "dog-anxiety-signs-owners-miss": {
+    categorySlug: "training",
+    categoryName: "Training",
+    related: [
+      { slug: "reading-dog-body-language", title: "Reading Dog Body Language: A Practical Guide" },
+      { slug: "separation-anxiety-in-dogs", title: "Separation Anxiety in Dogs: Signs & Help" },
+      { slug: "online-dog-training-programs-compared", title: "Online Dog Training Programs Compared", type: "compare" },
+    ],
+  },
 
   // ---- Comparisons (money pages) ----
   "best-fetch-toys-compared": {

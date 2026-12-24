@@ -17,6 +17,7 @@ const illustratedGuides = new Set([
   "best-travel-gear-for-dogs",
   "car-safety-for-dogs",
   "crate-training-your-dog",
+  "dog-anxiety-signs-owners-miss",
   "dog-nail-care-essentials",
   "dog-walking-essentials",
   "essential-dog-grooming-tools-for-home-use",
