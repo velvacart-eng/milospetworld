@@ -345,6 +345,15 @@ export const GUIDE_CONTEXT: Record<
       { slug: "signs-your-dog-is-in-pain", title: "Signs Your Dog Is in Pain: What Owners Miss", type: "journal" },
     ],
   },
+  "senior-dog-cognitive-decline-signs": {
+    categorySlug: "beds-comfort",
+    categoryName: "Beds & Comfort",
+    related: [
+      { slug: "senior-dog-care-basics", title: "Senior Dog Care Basics: Comfort & Health", type: "journal" },
+      { slug: "signs-your-dog-is-in-pain", title: "Signs Your Dog Is in Pain: What Owners Miss", type: "journal" },
+      { slug: "best-dog-beds-compared", title: "Best Dog Beds Compared: Cooling vs Orthopedic", type: "compare" },
+    ],
+  },
 
   // ---- Feeding cluster ----
   "best-automatic-pet-feeders": {
@@ -354,6 +363,15 @@ export const GUIDE_CONTEXT: Record<
       { slug: "best-slow-feeder-bowls-compared", title: "Best Slow Feeder Bowls Compared", type: "compare" },
       { slug: "best-portable-dog-bowls-and-bottles", title: "Best Portable Dog Bowls & Bottles" },
       { slug: "essential-puppy-supplies-new-dog-owners", title: "Essential Puppy Supplies for New Dog Owners" },
+    ],
+  },
+  "how-to-read-dog-food-labels": {
+    categorySlug: "feeding",
+    categoryName: "Feeding & Hydration",
+    related: [
+      { slug: "best-slow-feeder-bowls-compared", title: "Best Slow Feeder Bowls Compared", type: "compare" },
+      { slug: "best-automatic-pet-feeders", title: "Best Automatic Pet Feeders for Dogs" },
+      { slug: "best-portable-dog-bowls-and-bottles", title: "Best Portable Dog Bowls & Bottles" },
     ],
   },
   "holiday-food-hazards-for-dogs": {
